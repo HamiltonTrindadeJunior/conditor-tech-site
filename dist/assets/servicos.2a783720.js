@@ -35,6 +35,15 @@ const PF_I18N = {
       { id: 'slot-05', cat: 'hw', idx: 'CASE 05', tag: 'OVERCLOCK & TUNING', title: 'Overclock & Estabilidade Térmica', desc: 'Ajuste fino de CPU, GPU e memória validado sob carga contínua.' },
       { id: 'slot-06', cat: 'dig', idx: 'CASE 06', tag: 'DIGITAL / SOCIAL', title: 'Identidade & Presença Digital', desc: 'Sistema gráfico consistente, templates e direção visual técnica.' },
     ],
+    footerTagline: 'Sites, landing pages, sistemas, aplicativos, Hardware & Overclock e soluções digitais sob medida. Portfólio em atualização contínua.',
+    footerStatus: 'STATUS // RECEBENDO NOVOS PROJETOS',
+    footerNavTitle: 'NAVEGAÇÃO',
+    footerFronts: 'Frentes',
+    footerMethod: 'Método',
+    footerReviews: 'Avaliações',
+    footerChannelsTitle: 'CANAIS & ATENDIMENTO',
+    footerEmail: 'E-mail',
+    footerHours: 'Seg a Sáb (exceto feriados) · Remoto BR/Exterior & SP/Litoral',
     proverb: '“Consagre ao Senhor tudo o que você faz, e os seus planos serão bem-sucedidos.” — Provérbios 16:3',
     holiday: 'Feliz Natal e um próspero Ano Novo.',
     builtBy: 'Site criado pela própria Conditor Soluções Tecnológicas.',
@@ -73,6 +82,15 @@ const PF_I18N = {
       { id: 'slot-05', cat: 'hw', idx: 'CASE 05', tag: 'OVERCLOCK & TUNING', title: 'Overclock & Thermal Stability', desc: 'CPU, GPU and memory tuning validated under sustained load.' },
       { id: 'slot-06', cat: 'dig', idx: 'CASE 06', tag: 'DIGITAL / SOCIAL', title: 'Identity & Digital Presence', desc: 'Consistent graphic systems, reusable templates and technical direction.' },
     ],
+    footerTagline: 'Custom websites, landing pages, systems, apps, Hardware & Overclocking and digital solutions. Portfolio continuously updated.',
+    footerStatus: 'STATUS // ACCEPTING NEW PROJECTS',
+    footerNavTitle: 'NAVIGATION',
+    footerFronts: 'Divisions',
+    footerMethod: 'Method',
+    footerReviews: 'Reviews',
+    footerChannelsTitle: 'CHANNELS & HOURS',
+    footerEmail: 'Email',
+    footerHours: 'Mon–Sat (excl. holidays) · Remote Worldwide & SP/Coast',
     proverb: '“Commit to the Lord whatever you do, and he will establish your plans.” — Proverbs 16:3',
     holiday: 'Merry Christmas and a Happy New Year.',
     builtBy: 'Website built in-house by Conditor Soluções Tecnológicas.',
@@ -305,6 +323,27 @@ function initBootLoader() {
   }
   setTimeout(() => loader.classList.add('is-done'), 720);
 }
+const AUDIO_STATE_KEY = 'conditor.audio.v1';
+function readAudioState() {
+  const defaultPct = Math.round(SITE_CONFIG.audio.defaultVolume * 100);
+  try {
+    const raw = sessionStorage.getItem(AUDIO_STATE_KEY);
+    if (!raw) return { enabled: true, volume: defaultPct };
+    const parsed = JSON.parse(raw);
+    const vol = Number.isFinite(Number(parsed.volume))
+      ? Math.max(0, Math.min(100, Math.round(Number(parsed.volume))))
+      : defaultPct;
+    return { enabled: parsed.enabled !== false, volume: vol };
+  } catch {
+    return { enabled: true, volume: defaultPct };
+  }
+}
+function saveAudioState(enabled, volumePct) {
+  try {
+    const vol = Math.max(0, Math.min(100, Math.round(Number(volumePct) || 0)));
+    sessionStorage.setItem(AUDIO_STATE_KEY, JSON.stringify({ enabled: Boolean(enabled), volume: vol }));
+  } catch {  }
+}
 function initPageAudio() {
   const btn = document.getElementById('audio-toggle');
   const wrap = document.getElementById('audio-control');
@@ -320,7 +359,7 @@ function initPageAudio() {
   let vol = SITE_CONFIG.audio.defaultVolume;
   let pausedByUser = false;
   let timer = null;
-  const setVol = (v) => {
+  const setVol = (v, persist = false) => {
     const c = Math.max(0, Math.min(100, Number(v) || 0));
     const rounded = Math.round(c);
     vol = c / 100;
@@ -334,11 +373,20 @@ function initPageAudio() {
       gain.gain.cancelScheduledValues(now);
       gain.gain.setTargetAtTime(vol, now, 0.015);
     }
+    if (persist) saveAudioState(!pausedByUser, rounded);
+  };
+  const hidePop = () => {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (!pop) return;
+    pop.classList.remove('is-visible', 'is-dimmed');
+    pop.setAttribute('aria-hidden', 'true');
   };
   const scheduleFade = (delayMs = 2000) => {
     if (timer) clearTimeout(timer);
+    if (!playing || pausedByUser) { hidePop(); return; }
     timer = setTimeout(() => {
       if (!pop) return;
+      if (!playing || pausedByUser) { hidePop(); return; }
       pop.classList.remove('is-visible');
       pop.classList.add('is-dimmed');
       pop.setAttribute('aria-hidden', 'false');
@@ -346,6 +394,7 @@ function initPageAudio() {
   };
   const showPop = (delayMs = 2000) => {
     if (!pop) return;
+    if (!playing || pausedByUser) { hidePop(); return; }
     pop.classList.add('is-visible');
     pop.classList.remove('is-dimmed');
     pop.setAttribute('aria-hidden', 'false');
@@ -389,50 +438,83 @@ function initPageAudio() {
     playing = false;
     updateBtn();
   };
-  setVol(10);
+  const saved = readAudioState();
+  pausedByUser = !saved.enabled;
+  setVol(saved.volume, false);
+  hidePop();
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const bootOffset = document.getElementById('boot-loader') && !reducedMotion ? 720 : 0;
-  showPop(bootOffset + 2000);
   btn.addEventListener('click', async () => {
-    if (playing) { pausedByUser = true; stop(); }
-    else { pausedByUser = false; await start(); }
-    showPop(2000);
+    if (playing) {
+      pausedByUser = true;
+      stop();
+      saveAudioState(false, Math.round(vol * 100));
+      hidePop();
+    } else {
+      pausedByUser = false;
+      saveAudioState(true, Math.round(vol * 100));
+      const ok = await start();
+      if (ok) showPop(2000);
+      else hidePop();
+    }
   });
   if (slider) {
-    const onAdjust = () => { setVol(slider.value); showPop(2000); };
+    const onAdjust = () => {
+      setVol(slider.value, true);
+      if (playing && !pausedByUser) showPop(2000);
+    };
     slider.addEventListener('input', onAdjust);
     slider.addEventListener('change', onAdjust);
     slider.addEventListener('pointerdown', () => {
+      if (!playing || pausedByUser) return;
       if (timer) clearTimeout(timer);
       if (pop) { pop.classList.add('is-visible'); pop.classList.remove('is-dimmed'); }
     });
-    slider.addEventListener('pointerup', () => scheduleFade(2000));
+    slider.addEventListener('pointerup', () => { if (playing && !pausedByUser) scheduleFade(2000); });
     slider.addEventListener('focus', () => {
+      if (!playing || pausedByUser) return;
       if (timer) clearTimeout(timer);
       if (pop) { pop.classList.add('is-visible'); pop.classList.remove('is-dimmed'); }
     });
-    slider.addEventListener('blur', () => scheduleFade(2000));
+    slider.addEventListener('blur', () => { if (playing && !pausedByUser) scheduleFade(2000); });
   }
   if (wrap && pop) {
     wrap.addEventListener('pointerenter', () => {
+      if (!playing || pausedByUser) return;
       if (timer) clearTimeout(timer);
       pop.classList.add('is-visible');
       pop.classList.remove('is-dimmed');
     });
-    wrap.addEventListener('pointerleave', () => scheduleFade(2000));
+    wrap.addEventListener('pointerleave', () => { if (playing && !pausedByUser) scheduleFade(2000); });
   }
-  start().then((ok) => {
-    if (ok || pausedByUser) return;
-    const unlock = async (e) => {
-      if (pausedByUser || btn.contains(e.target)) { cleanup(); return; }
-      if (await start()) cleanup();
-    };
-    const cleanup = () => {
-      document.removeEventListener('pointerdown', unlock, true);
-      document.removeEventListener('keydown', unlock, true);
-    };
-    document.addEventListener('pointerdown', unlock, true);
-    document.addEventListener('keydown', unlock, true);
+  const tryAutoStart = (initialDelayMs = 2000) => {
+    if (pausedByUser) { stop(); hidePop(); return; }
+    start().then((ok) => {
+      if (ok && !pausedByUser) { showPop(initialDelayMs); return; }
+      if (pausedByUser) { hidePop(); return; }
+      const unlock = async (e) => {
+        if (pausedByUser || btn.contains(e.target)) { cleanup(); return; }
+        const started = await start();
+        if (started && !pausedByUser) { showPop(2000); cleanup(); }
+        else if (pausedByUser) cleanup();
+      };
+      const cleanup = () => {
+        document.removeEventListener('pointerdown', unlock, true);
+        document.removeEventListener('keydown', unlock, true);
+      };
+      document.addEventListener('pointerdown', unlock, true);
+      document.addEventListener('keydown', unlock, true);
+    });
+  };
+  tryAutoStart(bootOffset + 2000);
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    const latest = readAudioState();
+    pausedByUser = !latest.enabled;
+    setVol(latest.volume, false);
+    if (pausedByUser) { stop(); hidePop(); }
+    else if (playing) showPop(2000);
+    else tryAutoStart(2000);
   });
 }
 document.addEventListener('DOMContentLoaded', () => {

@@ -325,14 +325,35 @@ function initMobileDrawer() {
     }
   });
 }
+const AUDIO_STATE_KEY = 'conditor.audio.v1';
 let audioCtx = null;
 let audioGain = null;
 let audioBuffer = null;
 let audioSource = null;
 let audioLoading = null;
-let audioVolume = SITE_CONFIG.audio.defaultVolume; // 0.10 (10%)
+let audioVolume = SITE_CONFIG.audio.defaultVolume; // 0.10 (10% na primeira entrada)
 let userExplicitlyPaused = false;
 let popoverTimer = null;
+function readAudioState() {
+  const defaultPct = Math.round(SITE_CONFIG.audio.defaultVolume * 100);
+  try {
+    const raw = sessionStorage.getItem(AUDIO_STATE_KEY);
+    if (!raw) return { enabled: true, volume: defaultPct };
+    const parsed = JSON.parse(raw);
+    const vol = Number.isFinite(Number(parsed.volume))
+      ? Math.max(0, Math.min(100, Math.round(Number(parsed.volume))))
+      : defaultPct;
+    return { enabled: parsed.enabled !== false, volume: vol };
+  } catch {
+    return { enabled: true, volume: defaultPct };
+  }
+}
+function saveAudioState(enabled, volumePct = Math.round(audioVolume * 100)) {
+  try {
+    const vol = Math.max(0, Math.min(100, Math.round(Number(volumePct) || 0)));
+    sessionStorage.setItem(AUDIO_STATE_KEY, JSON.stringify({ enabled: Boolean(enabled), volume: vol }));
+  } catch {  }
+}
 function updateAudioBtn() {
   const btn = document.getElementById('audio-toggle');
   if (!btn) return;
@@ -340,9 +361,20 @@ function updateAudioBtn() {
   btn.setAttribute('aria-pressed', String(audioPlaying));
   btn.setAttribute('aria-label', audioPlaying ? I18N[currentLang].a11y.audioPause : I18N[currentLang].a11y.audioPlay);
 }
+function hideVolumePopover() {
+  if (popoverTimer) { clearTimeout(popoverTimer); popoverTimer = null; }
+  const pop = document.getElementById('volume-popover');
+  if (!pop) return;
+  pop.classList.remove('is-visible', 'is-dimmed');
+  pop.setAttribute('aria-hidden', 'true');
+}
 function showVolumePopover(delayMs = 2000) {
   const pop = document.getElementById('volume-popover');
   if (!pop) return;
+  if (!audioPlaying || userExplicitlyPaused) {
+    hideVolumePopover();
+    return;
+  }
   pop.classList.add('is-visible');
   pop.classList.remove('is-dimmed');
   pop.setAttribute('aria-hidden', 'false');
@@ -350,16 +382,23 @@ function showVolumePopover(delayMs = 2000) {
 }
 function scheduleVolumeFade(delayMs = 2000) {
   if (popoverTimer) clearTimeout(popoverTimer);
+  if (!audioPlaying || userExplicitlyPaused) {
+    hideVolumePopover();
+    return;
+  }
   popoverTimer = setTimeout(() => {
     const pop = document.getElementById('volume-popover');
-    if (pop) {
-      pop.classList.remove('is-visible');
-      pop.classList.add('is-dimmed');
-      pop.setAttribute('aria-hidden', 'false');
+    if (!pop) return;
+    if (!audioPlaying || userExplicitlyPaused) {
+      hideVolumePopover();
+      return;
     }
+    pop.classList.remove('is-visible');
+    pop.classList.add('is-dimmed');
+    pop.setAttribute('aria-hidden', 'false');
   }, delayMs);
 }
-function setMusicVolume(pct) {
+function setMusicVolume(pct, persist = false) {
   const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
   audioVolume = clamped / 100;
   const rounded = Math.round(clamped);
@@ -378,6 +417,7 @@ function setMusicVolume(pct) {
   if (audioEl) {
     audioEl.volume = audioVolume;
   }
+  if (persist) saveAudioState(!userExplicitlyPaused, rounded);
 }
 function applyCircularCrossfade(buffer, crossfadeSec = 0.14) {
   const sr = buffer.sampleRate;
@@ -490,62 +530,108 @@ function initAudioToggle() {
   const pop = document.getElementById('volume-popover');
   const slider = document.getElementById('volume-slider');
   if (!btn) return;
-  setMusicVolume(Math.round(SITE_CONFIG.audio.defaultVolume * 100));
+  const saved = readAudioState();
+  userExplicitlyPaused = !saved.enabled;
+  setMusicVolume(saved.volume, false);
+  hideVolumePopover();
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const bootOffset = document.getElementById('boot-loader') && !reducedMotion ? 940 : 0;
-  showVolumePopover(bootOffset + 2000);
   btn.addEventListener('click', async () => {
     if (audioPlaying) {
       userExplicitlyPaused = true;
       pauseAmbientPlayback();
+      saveAudioState(false);
+      hideVolumePopover();
     } else {
       userExplicitlyPaused = false;
-      await startAmbientPlayback();
+      saveAudioState(true);
+      const ok = await startAmbientPlayback();
+      if (ok) showVolumePopover(2000);
+      else hideVolumePopover();
     }
-    showVolumePopover(2000);
   });
   if (slider) {
     const onSliderAdjust = () => {
-      setMusicVolume(slider.value);
-      showVolumePopover(2000);
+      setMusicVolume(slider.value, true);
+      if (audioPlaying && !userExplicitlyPaused) showVolumePopover(2000);
     };
     slider.addEventListener('input', onSliderAdjust);
     slider.addEventListener('change', onSliderAdjust);
     slider.addEventListener('pointerdown', () => {
+      if (!audioPlaying || userExplicitlyPaused) return;
       if (popoverTimer) clearTimeout(popoverTimer);
       if (pop) { pop.classList.add('is-visible'); pop.classList.remove('is-dimmed'); }
     });
-    slider.addEventListener('pointerup', () => scheduleVolumeFade(2000));
+    slider.addEventListener('pointerup', () => {
+      if (audioPlaying && !userExplicitlyPaused) scheduleVolumeFade(2000);
+    });
     slider.addEventListener('focus', () => {
+      if (!audioPlaying || userExplicitlyPaused) return;
       if (popoverTimer) clearTimeout(popoverTimer);
       if (pop) { pop.classList.add('is-visible'); pop.classList.remove('is-dimmed'); }
     });
-    slider.addEventListener('blur', () => scheduleVolumeFade(2000));
+    slider.addEventListener('blur', () => {
+      if (audioPlaying && !userExplicitlyPaused) scheduleVolumeFade(2000);
+    });
   }
   if (wrap && pop) {
     wrap.addEventListener('pointerenter', () => {
+      if (!audioPlaying || userExplicitlyPaused) return;
       if (popoverTimer) clearTimeout(popoverTimer);
       pop.classList.add('is-visible');
       pop.classList.remove('is-dimmed');
     });
-    wrap.addEventListener('pointerleave', () => scheduleVolumeFade(2000));
+    wrap.addEventListener('pointerleave', () => {
+      if (audioPlaying && !userExplicitlyPaused) scheduleVolumeFade(2000);
+    });
   }
-  startAmbientPlayback().then((started) => {
-    if (started || userExplicitlyPaused) return;
-    const unlock = async (e) => {
-      if (userExplicitlyPaused) { cleanup(); return; }
-      if (btn.contains(e.target)) { cleanup(); return; }
-      const ok = await startAmbientPlayback();
-      if (ok || userExplicitlyPaused) cleanup();
-    };
-    const cleanup = () => {
-      document.removeEventListener('pointerdown', unlock, true);
-      document.removeEventListener('keydown', unlock, true);
-      document.removeEventListener('touchstart', unlock, true);
-    };
-    document.addEventListener('pointerdown', unlock, true);
-    document.addEventListener('keydown', unlock, true);
-    document.addEventListener('touchstart', unlock, true);
+  const tryAutoStart = (initialDelayMs = 2000) => {
+    if (userExplicitlyPaused) {
+      pauseAmbientPlayback();
+      hideVolumePopover();
+      return;
+    }
+    startAmbientPlayback().then((started) => {
+      if (started && !userExplicitlyPaused) {
+        showVolumePopover(initialDelayMs);
+        return;
+      }
+      if (userExplicitlyPaused) { hideVolumePopover(); return; }
+      const unlock = async (e) => {
+        if (userExplicitlyPaused) { cleanup(); return; }
+        if (btn.contains(e.target)) { cleanup(); return; }
+        const ok = await startAmbientPlayback();
+        if (ok && !userExplicitlyPaused) {
+          showVolumePopover(2000);
+          cleanup();
+        } else if (userExplicitlyPaused) {
+          cleanup();
+        }
+      };
+      const cleanup = () => {
+        document.removeEventListener('pointerdown', unlock, true);
+        document.removeEventListener('keydown', unlock, true);
+        document.removeEventListener('touchstart', unlock, true);
+      };
+      document.addEventListener('pointerdown', unlock, true);
+      document.addEventListener('keydown', unlock, true);
+      document.addEventListener('touchstart', unlock, true);
+    });
+  };
+  tryAutoStart(bootOffset + 2000);
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    const latest = readAudioState();
+    userExplicitlyPaused = !latest.enabled;
+    setMusicVolume(latest.volume, false);
+    if (userExplicitlyPaused) {
+      pauseAmbientPlayback();
+      hideVolumePopover();
+    } else if (audioPlaying) {
+      showVolumePopover(2000);
+    } else {
+      tryAutoStart(2000);
+    }
   });
 }
 function initInstallPwa() {
