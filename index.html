@@ -366,10 +366,16 @@
       </nav>
 
       <div class="header-actions">
-        <button type="button" id="audio-toggle" class="icon-toggle audio-toggle" aria-pressed="false" data-i18n-aria="a11y.audioPlay" aria-label="Ativar música ambiente">
-          <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
-          <span class="toggle-label" data-i18n="nav.music">Som</span>
-        </button>
+        <div class="audio-control" id="audio-control">
+          <button type="button" id="audio-toggle" class="icon-toggle audio-toggle" aria-pressed="false" data-i18n-aria="a11y.audioPlay" aria-label="Ativar música ambiente">
+            <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span class="toggle-label" data-i18n="nav.music">Som</span>
+          </button>
+          <div class="volume-popover" id="volume-popover" aria-hidden="true">
+            <input type="range" id="volume-slider" class="volume-slider" min="0" max="100" step="1" value="10" data-i18n-aria="a11y.audioVolume" aria-label="Volume da música ambiente">
+            <span class="volume-pct" id="volume-pct">10%</span>
+          </div>
+        </div>
         <button type="button" id="install-app-btn" class="icon-toggle install-btn" data-i18n-aria="a11y.installApp" aria-label="Adicionar aplicativo Conditor">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
           <span class="toggle-label" data-i18n="nav.app">App</span>
@@ -477,29 +483,29 @@
               <line x1="20" y1="20" x2="360" y2="20" stroke="var(--border)" stroke-width="1"/>
               <line x1="20" y1="202" x2="360" y2="202" stroke="var(--border)" stroke-width="1"/>
               <line x1="190" y1="20" x2="190" y2="202" stroke="var(--border)" stroke-dasharray="3 4" stroke-width="1"/>
-              <path d="M190,110 L76,66 M190,110 L304,66 M190,110 L190,168" stroke="var(--border-strong)" stroke-width="1.2" fill="none"/>
-              <text x="20" y="14" font-family="JetBrains Mono, monospace" font-size="7.5" fill="var(--ink-muted)">SYS.CORE // 23°32'S 46°34'W</text>
-              <text x="360" y="14" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="7.5" fill="var(--accent)">REV 2.0</text>
+              <path d="M190,110 L78,65 M190,110 L302,65 M190,110 L190,148" stroke="var(--border-strong)" stroke-width="1.2" fill="none"/>
+              <text x="10" y="14" font-family="JetBrains Mono, monospace" font-size="7.5" fill="var(--ink-muted)">SYS.CORE // 23°32'S 46°34'W</text>
+              <text x="370" y="14" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="7.5" fill="var(--accent)">REV 2.1</text>
               <circle cx="190" cy="110" r="14" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.6"/>
               <circle cx="190" cy="110" r="4" fill="var(--accent)"/>
 
               <g class="bp-node is-active" data-schematic-node="software" tabindex="0" role="button" aria-label="01 · SITES &amp; APPS REMOTE / GLOBAL">
-                <rect class="node-ring" x="22" y="42" width="112" height="46" rx="4"/>
-                <circle class="node-core" cx="35" cy="56" r="3"/>
-                <text class="node-label" x="43" y="59">01 · SITES &amp; APPS</text>
-                <text x="34" y="75" font-family="JetBrains Mono, monospace" font-size="7" fill="var(--ink-muted)">REMOTE / GLOBAL</text>
+                <rect class="node-ring" x="10" y="42" width="136" height="46" rx="4"/>
+                <circle class="node-core" cx="23" cy="56" r="3"/>
+                <text class="node-label" x="31" y="59" style="font-size:8px;letter-spacing:0.03em">01 · SITES &amp; APPS</text>
+                <text x="23" y="75" font-family="JetBrains Mono, monospace" font-size="7" fill="var(--ink-muted)">REMOTE / GLOBAL</text>
               </g>
               <g class="bp-node" data-schematic-node="hardware" tabindex="0" role="button" aria-label="02 · HARDWARE SP + LITORAL">
-                <rect class="node-ring" x="246" y="42" width="112" height="46" rx="4"/>
-                <circle class="node-core" cx="259" cy="56" r="3"/>
-                <text class="node-label" x="267" y="59">02 · HARDWARE</text>
-                <text x="258" y="75" font-family="JetBrains Mono, monospace" font-size="7" fill="var(--ink-muted)">SP + LITORAL</text>
+                <rect class="node-ring" x="234" y="42" width="136" height="46" rx="4"/>
+                <circle class="node-core" cx="247" cy="56" r="3"/>
+                <text class="node-label" x="255" y="59" style="font-size:8px;letter-spacing:0.03em">02 · HARDWARE</text>
+                <text x="247" y="75" font-family="JetBrains Mono, monospace" font-size="7" fill="var(--ink-muted)">SP + LITORAL</text>
               </g>
               <g class="bp-node" data-schematic-node="digital" tabindex="0" role="button" aria-label="03 · DIGITAL REMOTE / GLOBAL">
-                <rect class="node-ring" x="132" y="148" width="116" height="42" rx="4"/>
-                <circle class="node-core" cx="146" cy="163" r="3"/>
-                <text class="node-label" x="154" y="166">03 · DIGITAL</text>
-                <text x="144" y="181" font-family="JetBrains Mono, monospace" font-size="7" fill="var(--ink-muted)">REMOTE / GLOBAL</text>
+                <rect class="node-ring" x="124" y="148" width="132" height="42" rx="4"/>
+                <circle class="node-core" cx="137" cy="163" r="3"/>
+                <text class="node-label" x="145" y="166" style="font-size:8px;letter-spacing:0.03em">03 · DIGITAL</text>
+                <text x="137" y="181" font-family="JetBrains Mono, monospace" font-size="7" fill="var(--ink-muted)">REMOTE / GLOBAL</text>
               </g>
             </svg>
           </div>

@@ -76,6 +76,9 @@ function getDateBlockReason(iso, lang = 'pt-BR') {
   if (hol) {
     return { blocked: true, type: 'holiday', label: hol[lang] || hol['pt-BR'] || '' };
   }
+  if (parsed.month === 11 && parsed.day === 31) {
+    return { blocked: true, type: 'holiday', label: lang === 'en-US' ? "New Year's Eve" : 'Véspera de Ano Novo' };
+  }
   return { blocked: false, type: 'open', label: '' };
 }
 
@@ -756,7 +759,30 @@ export function initScheduler({ getLang, showToast }) {
     handleWhatsApp();
   });
 
-  // Inicializa UI
+  // Inicializa UI e monitora virada automática de dia/mês
+  let lastKnownToday = getTodaySP();
+  function checkCalendarRollover() {
+    const now = getTodaySP();
+    if (now.iso === lastKnownToday.iso) return;
+    const prevYear = lastKnownToday.year;
+    const prevMonth = lastKnownToday.month;
+    const monthChanged = now.year !== prevYear || now.month !== prevMonth;
+    const wasViewingOldCurrent = state.viewYear === prevYear && state.viewMonth === prevMonth;
+    const isViewingBeforeNow = state.viewYear < now.year || (state.viewYear === now.year && state.viewMonth < now.month);
+    lastKnownToday = now;
+
+    if ((monthChanged && wasViewingOldCurrent) || isViewingBeforeNow) {
+      state.viewYear = now.year;
+      state.viewMonth = now.month;
+    }
+    if (state.dateIso && getDateBlockReason(state.dateIso, getLang()).blocked) {
+      state.dateIso = '';
+      safeSaveState(state);
+    }
+    renderCalendar();
+    updateReview();
+  }
+
   syncInputsFromState();
   resetCepFeedback();
   updateCepUI();
@@ -765,7 +791,13 @@ export function initScheduler({ getLang, showToast }) {
   renderSlots();
   updateReview();
 
+  setInterval(checkCalendarRollover, 30000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkCalendarRollover();
+  });
+
   return {
+    checkRollover: checkCalendarRollover,
     selectFront(frontId) {
       if (!SITE_CONFIG.fronts.some((f) => f.id === frontId)) return;
       state.front = frontId;

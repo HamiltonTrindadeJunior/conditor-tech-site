@@ -380,7 +380,16 @@ function initMobileDrawer() {
   });
 }
 
-/* ---- Música Ambiente em Loop (carregada apenas no primeiro clique) ---- */
+/* ---- Música Ambiente Gapless (Web Audio API + autoplay 10% + slider auto-fade 1s) ---- */
+let audioCtx = null;
+let audioGain = null;
+let audioBuffer = null;
+let audioSource = null;
+let audioLoading = null;
+let audioVolume = SITE_CONFIG.audio.defaultVolume; // 0.10 (10%)
+let userExplicitlyPaused = false;
+let popoverTimer = null;
+
 function updateAudioBtn() {
   const btn = document.getElementById('audio-toggle');
   if (!btn) return;
@@ -389,28 +398,207 @@ function updateAudioBtn() {
   btn.setAttribute('aria-label', audioPlaying ? I18N[currentLang].a11y.audioPause : I18N[currentLang].a11y.audioPlay);
 }
 
-function initAudioToggle() {
-  const btn = document.getElementById('audio-toggle');
-  if (!btn) return;
-  btn.addEventListener('click', async () => {
+function showVolumePopover() {
+  const pop = document.getElementById('volume-popover');
+  if (!pop) return;
+  pop.classList.add('is-visible');
+  pop.setAttribute('aria-hidden', 'false');
+  scheduleVolumeFade();
+}
+
+function scheduleVolumeFade() {
+  if (popoverTimer) clearTimeout(popoverTimer);
+  popoverTimer = setTimeout(() => {
+    const pop = document.getElementById('volume-popover');
+    if (pop) {
+      pop.classList.remove('is-visible');
+      pop.setAttribute('aria-hidden', 'true');
+    }
+  }, 1000);
+}
+
+function setMusicVolume(pct) {
+  const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+  audioVolume = clamped / 100;
+  const pctOut = document.getElementById('volume-pct');
+  const slider = document.getElementById('volume-slider');
+  if (pctOut) pctOut.textContent = `${Math.round(clamped)}%`;
+  if (slider && Number(slider.value) !== Math.round(clamped)) slider.value = String(Math.round(clamped));
+  if (audioGain && audioCtx) {
+    audioGain.gain.setTargetAtTime(audioVolume, audioCtx.currentTime, 0.03);
+  }
+  if (audioEl) {
+    audioEl.volume = audioVolume;
+  }
+}
+
+function applyCircularCrossfade(buffer, crossfadeSec = 0.14) {
+  const sr = buffer.sampleRate;
+  const xf = Math.min(Math.floor(crossfadeSec * sr), Math.floor(buffer.length / 8));
+  for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+    const data = buffer.getChannelData(ch);
+    const len = data.length;
+    const headCopy = new Float32Array(xf);
+    for (let i = 0; i < xf; i++) headCopy[i] = data[i];
+    // Equal-power seamless blend at loop boundary (tail -> head)
+    for (let i = 0; i < xf; i++) {
+      const t = i / xf;
+      const gHead = Math.sin(t * Math.PI * 0.5);
+      const gTail = Math.cos(t * Math.PI * 0.5);
+      data[i] = headCopy[i] * gHead + data[len - xf + i] * gTail;
+    }
+  }
+  return buffer;
+}
+
+async function ensureGaplessBuffer() {
+  if (audioBuffer) return audioBuffer;
+  if (audioLoading) return audioLoading;
+  audioLoading = (async () => {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) {
+      audioCtx = new AC();
+      audioGain = audioCtx.createGain();
+      audioGain.gain.value = audioVolume;
+      audioGain.connect(audioCtx.destination);
+    }
+    const resp = await fetch(SITE_CONFIG.audio.src);
+    if (!resp.ok) return null;
+    const arr = await resp.arrayBuffer();
+    const decoded = await audioCtx.decodeAudioData(arr);
+    // Trim leading/trailing encoder silence padding before looping
+    const d0 = decoded.getChannelData(0);
+    let startIdx = 0;
+    let endIdx = d0.length - 1;
+    while (startIdx < d0.length - 1 && Math.abs(d0[startIdx]) < 0.002) startIdx++;
+    while (endIdx > startIdx + 1024 && Math.abs(d0[endIdx]) < 0.002) endIdx--;
+    const trimLen = Math.max(1024, endIdx - startIdx + 1);
+    const trimmed = audioCtx.createBuffer(decoded.numberOfChannels, trimLen, decoded.sampleRate);
+    for (let ch = 0; ch < decoded.numberOfChannels; ch++) {
+      trimmed.getChannelData(ch).set(decoded.getChannelData(ch).subarray(startIdx, endIdx + 1));
+    }
+    audioBuffer = applyCircularCrossfade(trimmed, 0.14);
+    return audioBuffer;
+  })().catch(() => null).finally(() => { audioLoading = null; });
+  return audioLoading;
+}
+
+async function startAmbientPlayback() {
+  if (audioPlaying) return true;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (AC) {
+    const buf = await ensureGaplessBuffer();
+    if (buf && audioCtx && audioGain) {
+      try {
+        if (audioCtx.state === 'suspended') await audioCtx.resume();
+        if (audioCtx.state !== 'running') return false;
+        if (audioSource) {
+          try { audioSource.stop(); } catch { /* noop */ }
+          audioSource.disconnect();
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        src.connect(audioGain);
+        audioGain.gain.setValueAtTime(audioVolume, audioCtx.currentTime);
+        src.start(0);
+        audioSource = src;
+        audioPlaying = true;
+        updateAudioBtn();
+        return true;
+      } catch {
+        return false;
+      }
+    }
+  }
+  // Fallback HTMLAudio caso Web Audio não esteja disponível
+  try {
     if (!audioEl) {
       audioEl = new Audio(SITE_CONFIG.audio.src);
       audioEl.loop = true;
-      audioEl.volume = SITE_CONFIG.audio.defaultVolume;
       audioEl.preload = 'auto';
-      audioEl.addEventListener('pause', () => { audioPlaying = false; updateAudioBtn(); });
-      audioEl.addEventListener('play', () => { audioPlaying = true; updateAudioBtn(); });
     }
-    try {
-      if (audioPlaying) {
-        audioEl.pause();
-      } else {
-        await audioEl.play();
-      }
-    } catch {
-      audioPlaying = false;
-      updateAudioBtn();
+    audioEl.volume = audioVolume;
+    await audioEl.play();
+    audioPlaying = true;
+    updateAudioBtn();
+    return true;
+  } catch {
+    audioPlaying = false;
+    updateAudioBtn();
+    return false;
+  }
+}
+
+function pauseAmbientPlayback() {
+  if (audioSource) {
+    try { audioSource.stop(); } catch { /* noop */ }
+    audioSource.disconnect();
+    audioSource = null;
+  }
+  if (audioEl) {
+    try { audioEl.pause(); } catch { /* noop */ }
+  }
+  audioPlaying = false;
+  updateAudioBtn();
+}
+
+function initAudioToggle() {
+  const btn = document.getElementById('audio-toggle');
+  const wrap = document.getElementById('audio-control');
+  const pop = document.getElementById('volume-popover');
+  const slider = document.getElementById('volume-slider');
+  if (!btn) return;
+
+  // Sempre inicia em 10% ao entrar no site
+  setMusicVolume(Math.round(SITE_CONFIG.audio.defaultVolume * 100));
+
+  btn.addEventListener('click', async () => {
+    if (audioPlaying) {
+      userExplicitlyPaused = true;
+      pauseAmbientPlayback();
+    } else {
+      userExplicitlyPaused = false;
+      await startAmbientPlayback();
     }
+    showVolumePopover();
+  });
+
+  if (slider) {
+    slider.addEventListener('input', () => {
+      setMusicVolume(slider.value);
+      showVolumePopover();
+    });
+    slider.addEventListener('pointerdown', () => { if (popoverTimer) clearTimeout(popoverTimer); });
+    slider.addEventListener('pointerup', scheduleVolumeFade);
+    slider.addEventListener('focus', () => { if (popoverTimer) clearTimeout(popoverTimer); });
+    slider.addEventListener('blur', scheduleVolumeFade);
+  }
+
+  if (wrap && pop) {
+    pop.addEventListener('pointerenter', () => { if (popoverTimer) clearTimeout(popoverTimer); });
+    pop.addEventListener('pointerleave', scheduleVolumeFade);
+  }
+
+  // Tenta tocar imediatamente ao entrar no site (10%); se o navegador bloquear autoplay,
+  // inicia silenciosamente no primeiro clique/toque/tecla do visitante
+  startAmbientPlayback().then((started) => {
+    if (started || userExplicitlyPaused) return;
+    const unlock = async (e) => {
+      if (userExplicitlyPaused) { cleanup(); return; }
+      if (btn.contains(e.target)) { cleanup(); return; }
+      const ok = await startAmbientPlayback();
+      if (ok || userExplicitlyPaused) cleanup();
+    };
+    const cleanup = () => {
+      document.removeEventListener('pointerdown', unlock, true);
+      document.removeEventListener('keydown', unlock, true);
+      document.removeEventListener('touchstart', unlock, true);
+    };
+    document.addEventListener('pointerdown', unlock, true);
+    document.addEventListener('keydown', unlock, true);
+    document.addEventListener('touchstart', unlock, true);
   });
 }
 

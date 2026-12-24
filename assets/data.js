@@ -36,7 +36,7 @@ export const SITE_CONFIG = {
 
   audio: {
     src: './assets/audio/conditor-ambient.mp3',
-    defaultVolume: 0.32,
+    defaultVolume: 0.10,
   },
 
   // Regras da agenda (fuso oficial usado internamente sem poluir a interface)
@@ -53,6 +53,7 @@ export const SITE_CONFIG = {
     // Feriados nacionais + estaduais/municipais de SP (final de 2026 e ano inteiro de 2027)
     holidays: {
       '2026-12-25': { 'pt-BR': 'Natal', 'en-US': 'Christmas Day' },
+      '2026-12-31': { 'pt-BR': 'Véspera de Ano Novo', 'en-US': "New Year's Eve" },
       '2027-01-01': { 'pt-BR': 'Confraternização Universal', 'en-US': "New Year's Day" },
       '2027-01-25': { 'pt-BR': 'Aniversário de São Paulo', 'en-US': 'São Paulo Anniversary' },
       '2027-02-08': { 'pt-BR': 'Carnaval', 'en-US': 'Carnival' },
@@ -68,6 +69,7 @@ export const SITE_CONFIG = {
       '2027-11-15': { 'pt-BR': 'Proclamação da República', 'en-US': 'Republic Proclamation Day' },
       '2027-11-20': { 'pt-BR': 'Consciência Negra', 'en-US': 'Black Consciousness Day' },
       '2027-12-25': { 'pt-BR': 'Natal', 'en-US': 'Christmas Day' },
+      '2027-12-31': { 'pt-BR': 'Véspera de Ano Novo', 'en-US': "New Year's Eve" },
     },
   },
 
@@ -162,6 +164,7 @@ export const I18N = {
       igQrLabel: 'QR Code para abrir o Instagram oficial da Conditor',
       audioPlay: 'Ativar música ambiente',
       audioPause: 'Pausar música ambiente',
+      audioVolume: 'Volume da música ambiente',
       installApp: 'Adicionar aplicativo Conditor',
       chatOpen: 'Abrir guia rápido',
       chatClose: 'Fechar guia rápido',
@@ -569,6 +572,7 @@ export const I18N = {
       igQrLabel: 'QR Code to open the official Conditor Instagram',
       audioPlay: 'Play ambient music',
       audioPause: 'Pause ambient music',
+      audioVolume: 'Ambient music volume',
       installApp: 'Install Conditor app',
       chatOpen: 'Open quick guide',
       chatClose: 'Close quick guide',
