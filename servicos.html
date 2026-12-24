@@ -133,12 +133,12 @@
       </nav>
 
       <div class="header-actions">
-        <div class="audio-control">
+        <div class="audio-control" id="audio-control">
           <button type="button" id="audio-toggle" class="icon-toggle audio-toggle" aria-pressed="false" aria-label="Música ambiente">
             <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
             <span class="toggle-label">Som</span>
           </button>
-          <div class="volume-popover" id="volume-popover" aria-hidden="true">
+          <div class="volume-popover is-visible" id="volume-popover" aria-hidden="false">
             <input type="range" id="volume-slider" class="volume-slider" min="0" max="100" step="1" value="10" aria-label="Volume da música">
             <span class="volume-pct" id="volume-pct">10%</span>
           </div>

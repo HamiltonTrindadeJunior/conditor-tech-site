@@ -307,6 +307,7 @@ function initBootLoader() {
 }
 function initPageAudio() {
   const btn = document.getElementById('audio-toggle');
+  const wrap = document.getElementById('audio-control');
   const pop = document.getElementById('volume-popover');
   const slider = document.getElementById('volume-slider');
   const pctOut = document.getElementById('volume-pct');
@@ -321,17 +322,34 @@ function initPageAudio() {
   let timer = null;
   const setVol = (v) => {
     const c = Math.max(0, Math.min(100, Number(v) || 0));
+    const rounded = Math.round(c);
     vol = c / 100;
-    if (pctOut) pctOut.textContent = `${Math.round(c)}%`;
-    if (slider) slider.value = String(Math.round(c));
-    if (gain && audioCtx) gain.gain.setTargetAtTime(vol, audioCtx.currentTime, 0.03);
+    if (pctOut) pctOut.textContent = `${rounded}%`;
+    if (slider) {
+      if (Number(slider.value) !== rounded) slider.value = String(rounded);
+      slider.style.setProperty('--vol-pct', `${rounded}%`);
+    }
+    if (gain && audioCtx) {
+      const now = audioCtx.currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setTargetAtTime(vol, now, 0.015);
+    }
   };
-  const showPop = () => {
+  const scheduleFade = (delayMs = 2000) => {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!pop) return;
+      pop.classList.remove('is-visible');
+      pop.classList.add('is-dimmed');
+      pop.setAttribute('aria-hidden', 'false');
+    }, delayMs);
+  };
+  const showPop = (delayMs = 2000) => {
     if (!pop) return;
     pop.classList.add('is-visible');
+    pop.classList.remove('is-dimmed');
     pop.setAttribute('aria-hidden', 'false');
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(() => { pop.classList.remove('is-visible'); pop.setAttribute('aria-hidden', 'true'); }, 1000);
+    scheduleFade(delayMs);
   };
   const updateBtn = () => {
     btn.classList.toggle('is-playing', playing);
@@ -372,19 +390,36 @@ function initPageAudio() {
     updateBtn();
   };
   setVol(10);
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bootOffset = document.getElementById('boot-loader') && !reducedMotion ? 720 : 0;
+  showPop(bootOffset + 2000);
   btn.addEventListener('click', async () => {
     if (playing) { pausedByUser = true; stop(); }
     else { pausedByUser = false; await start(); }
-    showPop();
+    showPop(2000);
   });
   if (slider) {
-    slider.addEventListener('input', () => { setVol(slider.value); showPop(); });
-    slider.addEventListener('pointerdown', () => { if (timer) clearTimeout(timer); });
-    slider.addEventListener('pointerup', showPop);
+    const onAdjust = () => { setVol(slider.value); showPop(2000); };
+    slider.addEventListener('input', onAdjust);
+    slider.addEventListener('change', onAdjust);
+    slider.addEventListener('pointerdown', () => {
+      if (timer) clearTimeout(timer);
+      if (pop) { pop.classList.add('is-visible'); pop.classList.remove('is-dimmed'); }
+    });
+    slider.addEventListener('pointerup', () => scheduleFade(2000));
+    slider.addEventListener('focus', () => {
+      if (timer) clearTimeout(timer);
+      if (pop) { pop.classList.add('is-visible'); pop.classList.remove('is-dimmed'); }
+    });
+    slider.addEventListener('blur', () => scheduleFade(2000));
   }
-  if (pop) {
-    pop.addEventListener('pointerenter', () => { if (timer) clearTimeout(timer); });
-    pop.addEventListener('pointerleave', showPop);
+  if (wrap && pop) {
+    wrap.addEventListener('pointerenter', () => {
+      if (timer) clearTimeout(timer);
+      pop.classList.add('is-visible');
+      pop.classList.remove('is-dimmed');
+    });
+    wrap.addEventListener('pointerleave', () => scheduleFade(2000));
   }
   start().then((ok) => {
     if (ok || pausedByUser) return;

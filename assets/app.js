@@ -398,34 +398,42 @@ function updateAudioBtn() {
   btn.setAttribute('aria-label', audioPlaying ? I18N[currentLang].a11y.audioPause : I18N[currentLang].a11y.audioPlay);
 }
 
-function showVolumePopover() {
+function showVolumePopover(delayMs = 2000) {
   const pop = document.getElementById('volume-popover');
   if (!pop) return;
   pop.classList.add('is-visible');
+  pop.classList.remove('is-dimmed');
   pop.setAttribute('aria-hidden', 'false');
-  scheduleVolumeFade();
+  scheduleVolumeFade(delayMs);
 }
 
-function scheduleVolumeFade() {
+function scheduleVolumeFade(delayMs = 2000) {
   if (popoverTimer) clearTimeout(popoverTimer);
   popoverTimer = setTimeout(() => {
     const pop = document.getElementById('volume-popover');
     if (pop) {
       pop.classList.remove('is-visible');
-      pop.setAttribute('aria-hidden', 'true');
+      pop.classList.add('is-dimmed');
+      pop.setAttribute('aria-hidden', 'false');
     }
-  }, 1000);
+  }, delayMs);
 }
 
 function setMusicVolume(pct) {
   const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
   audioVolume = clamped / 100;
+  const rounded = Math.round(clamped);
   const pctOut = document.getElementById('volume-pct');
   const slider = document.getElementById('volume-slider');
-  if (pctOut) pctOut.textContent = `${Math.round(clamped)}%`;
-  if (slider && Number(slider.value) !== Math.round(clamped)) slider.value = String(Math.round(clamped));
+  if (pctOut) pctOut.textContent = `${rounded}%`;
+  if (slider) {
+    if (Number(slider.value) !== rounded) slider.value = String(rounded);
+    slider.style.setProperty('--vol-pct', `${rounded}%`);
+  }
   if (audioGain && audioCtx) {
-    audioGain.gain.setTargetAtTime(audioVolume, audioCtx.currentTime, 0.03);
+    const now = audioCtx.currentTime;
+    audioGain.gain.cancelScheduledValues(now);
+    audioGain.gain.setTargetAtTime(audioVolume, now, 0.015);
   }
   if (audioEl) {
     audioEl.volume = audioVolume;
@@ -551,8 +559,11 @@ function initAudioToggle() {
   const slider = document.getElementById('volume-slider');
   if (!btn) return;
 
-  // Sempre inicia em 10% ao entrar no site
+  // Sempre inicia em 10% com o slider aberto; esmaece 2s após a tela de loading sair (sem sumir)
   setMusicVolume(Math.round(SITE_CONFIG.audio.defaultVolume * 100));
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bootOffset = document.getElementById('boot-loader') && !reducedMotion ? 940 : 0;
+  showVolumePopover(bootOffset + 2000);
 
   btn.addEventListener('click', async () => {
     if (audioPlaying) {
@@ -562,23 +573,35 @@ function initAudioToggle() {
       userExplicitlyPaused = false;
       await startAmbientPlayback();
     }
-    showVolumePopover();
+    showVolumePopover(2000);
   });
 
   if (slider) {
-    slider.addEventListener('input', () => {
+    const onSliderAdjust = () => {
       setMusicVolume(slider.value);
-      showVolumePopover();
+      showVolumePopover(2000);
+    };
+    slider.addEventListener('input', onSliderAdjust);
+    slider.addEventListener('change', onSliderAdjust);
+    slider.addEventListener('pointerdown', () => {
+      if (popoverTimer) clearTimeout(popoverTimer);
+      if (pop) { pop.classList.add('is-visible'); pop.classList.remove('is-dimmed'); }
     });
-    slider.addEventListener('pointerdown', () => { if (popoverTimer) clearTimeout(popoverTimer); });
-    slider.addEventListener('pointerup', scheduleVolumeFade);
-    slider.addEventListener('focus', () => { if (popoverTimer) clearTimeout(popoverTimer); });
-    slider.addEventListener('blur', scheduleVolumeFade);
+    slider.addEventListener('pointerup', () => scheduleVolumeFade(2000));
+    slider.addEventListener('focus', () => {
+      if (popoverTimer) clearTimeout(popoverTimer);
+      if (pop) { pop.classList.add('is-visible'); pop.classList.remove('is-dimmed'); }
+    });
+    slider.addEventListener('blur', () => scheduleVolumeFade(2000));
   }
 
   if (wrap && pop) {
-    pop.addEventListener('pointerenter', () => { if (popoverTimer) clearTimeout(popoverTimer); });
-    pop.addEventListener('pointerleave', scheduleVolumeFade);
+    wrap.addEventListener('pointerenter', () => {
+      if (popoverTimer) clearTimeout(popoverTimer);
+      pop.classList.add('is-visible');
+      pop.classList.remove('is-dimmed');
+    });
+    wrap.addEventListener('pointerleave', () => scheduleVolumeFade(2000));
   }
 
   // Tenta tocar imediatamente ao entrar no site (10%); se o navegador bloquear autoplay,
