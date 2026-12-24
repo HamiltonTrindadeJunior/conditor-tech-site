@@ -109,10 +109,13 @@ function build() {
   }
   fs.writeFileSync(path.join(DIST, 'index.html'), html, 'utf8');
 
-  // 5. Copia arquivos raiz (manifest, sitemap, CNAME) e versiona sw.js
+  // 5. Copia arquivos raiz (manifest, sitemap, CNAME apenas quando --custom-domain) e versiona sw.js
+  const withCustomDomain = process.argv.includes('--custom-domain');
   fs.copyFileSync(path.join(ROOT, 'manifest.webmanifest'), path.join(DIST, 'manifest.webmanifest'));
   fs.copyFileSync(path.join(ROOT, 'sitemap.xml'), path.join(DIST, 'sitemap.xml'));
-  if (fs.existsSync(path.join(ROOT, 'CNAME'))) {
+  if (withCustomDomain && fs.existsSync(path.join(ROOT, 'CNAME.pending'))) {
+    fs.copyFileSync(path.join(ROOT, 'CNAME.pending'), path.join(DIST, 'CNAME'));
+  } else if (withCustomDomain && fs.existsSync(path.join(ROOT, 'CNAME'))) {
     fs.copyFileSync(path.join(ROOT, 'CNAME'), path.join(DIST, 'CNAME'));
   }
   if (isProd) {

@@ -2,7 +2,7 @@ name: Deploy Conditor Tecnologia to GitHub Pages
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "feat/conditor-v1"]
   workflow_dispatch:
 
 permissions:
@@ -26,11 +26,15 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Build production bundle
-        run: node scripts/build.mjs --prod
-
-      - name: Verify production integrity
-        run: node scripts/verify-build.mjs --prod
+      - name: Build bundle (preview on branch, prod on main)
+        run: |
+          if [ "${{ github.ref_name }}" = "main" ]; then
+            node scripts/build.mjs --prod
+            node scripts/verify-build.mjs --prod
+          else
+            node scripts/build.mjs
+            node scripts/verify-build.mjs
+          fi
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

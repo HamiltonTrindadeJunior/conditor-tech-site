@@ -138,13 +138,14 @@ async function main() {
   if (jsInitGz > 35 * 1024) fail(`JS inicial acima de 35 KB gzip: ${(jsInitGz/1024).toFixed(1)} KB`);
   if (jsTotalGz > 90 * 1024) fail(`JS total acima de 90 KB gzip: ${(jsTotalGz/1024).toFixed(1)} KB`);
 
-  // 9. Prévia deve conter noindex, nofollow; produção deve conter index, follow + CNAME + zero [VALIDAR:]
+  // 9. Prévia deve conter noindex, nofollow; produção deve conter index, follow (CNAME exigido com --custom-domain)
   const isProd = process.argv.includes('--prod');
+  const withCustomDomain = process.argv.includes('--custom-domain');
   if (isProd) {
     if (!/name="robots"\s+content="index,\s*follow"/.test(html)) {
       fail('Build de produção exige meta robots index, follow.');
     }
-    if (!fs.existsSync(path.join(DIST, 'CNAME'))) {
+    if (withCustomDomain && !fs.existsSync(path.join(DIST, 'CNAME'))) {
       fail('Arquivo CNAME ausente em dist/ (necessário para domínio customizado no GitHub Pages).');
     }
   } else if (!/name="robots"\s+content="noindex,\s*nofollow"/.test(html)) {
