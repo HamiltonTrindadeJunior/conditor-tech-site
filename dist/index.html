@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0B0D10">
+  <meta name="color-scheme" content="dark light">
+
+  <title>Conditor Tecnologia — Software, Hardware &amp; Digital</title>
+  <meta name="description" content="Engenharia de precisão sob medida em Software &amp; Bots, Hardware &amp; Overclock (Grande SP e Litoral) e Digital / Social Media. Atendimento direto com Hamilton Trindade Junior.">
+
+  <!-- Prévia: canonical aponta para placeholder até confirmação do domínio conditor.com.br [VALIDAR: domínio final confirmado] -->
+  <link rel="canonical" href="https://conditor.com.br/">
+  <link rel="alternate" hreflang="pt-BR" href="https://conditor.com.br/">
+  <link rel="alternate" hreflang="en-US" href="https://conditor.com.br/">
+  <link rel="alternate" hreflang="x-default" href="https://conditor.com.br/">
+
+  <!-- Open Graph / Twitter -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Conditor Tecnologia">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Conditor Tecnologia — Software, Hardware &amp; Digital">
+  <meta property="og:description" content="Três frentes técnicas sob uma única direção: Software &amp; Bots, Hardware &amp; Overclock e Digital / Social Media. Serviços sob consulta.">
+  <meta property="og:url" content="https://conditor.com.br/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Conditor Tecnologia — Software, Hardware &amp; Digital">
+  <meta name="twitter:description" content="Engenharia de precisão sob medida em software, hardware e digital.">
+
+  <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="./assets/img/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+
+  <!-- Preload apenas das fontes críticas da primeira dobra (WOFF2 locais, total 3 famílias <= 80 KB) -->
+  <link rel="preload" href="./assets/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+
+  <!-- Tema inicial sem flicker (Dark-first + localStorage defensivo) -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('conditor.theme.v1');
+        if (t !== 'dark' && t !== 'light') {
+          t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', t === 'light' ? '#F4F5F7' : '#0B0D10');
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+
+  <!-- Dados estruturados (somente fatos confirmados; sem preços ou avaliações) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "name": "Conditor Tecnologia",
+        "alternateName": "Conditor",
+        "url": "https://conditor.com.br/",
+        "email": "hamiltontri@gmail.com",
+        "telephone": "+55-11-99346-1802",
+        "founder": {
+          "@type": "Person",
+          "name": "Hamilton Trindade Junior"
+        },
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "São Paulo",
+          "addressRegion": "SP",
+          "addressCountry": "BR"
+        },
+        "sameAs": [
+          "https://www.instagram.com/hamiltontrindade/?hl=pt-br"
+        ]
+      },
+      {
+        "@type": "ProfessionalService",
+        "name": "Conditor Tecnologia",
+        "url": "https://conditor.com.br/",
+        "telephone": "+55-11-99346-1802",
+        "email": "hamiltontri@gmail.com",
+        "areaServed": [
+          { "@type": "Country", "name": "Brazil" },
+          { "@type": "AdministrativeArea", "name": "Região Metropolitana de São Paulo" },
+          { "@type": "AdministrativeArea", "name": "Litoral Paulista" }
+        ],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Frentes de atuação Conditor Tecnologia",
+          "itemListElement": [
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Software & Bots", "areaServed": "Remote (Brazil & Worldwide)" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Hardware & Overclock", "areaServed": "Greater São Paulo & Paulista Coast" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Digital / Social Media", "areaServed": "Remote (Brazil & Worldwide)" } }
+          ]
+        }
+      }
+    ]
+  }
+  </script>
+
+  <!-- CSS Crítico Inline (tokens, tipografia, cabeçalho, hero e botões) -->
+  <style id="critical-css">@font-face{font-family:'Sora';font-style:normal;font-weight:600 700;font-display:swap;src:url('./assets/fonts/sora.woff2') format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400 600;font-display:swap;src:url('./assets/fonts/ibm-plex-sans.woff2') format('woff2')}@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 500;font-display:swap;src:url('./assets/fonts/jetbrains-mono.woff2') format('woff2')}:root{--font-display:'Sora',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--font-body:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Consolas,monospace;--text-hero:clamp(2.15rem,1.4rem + 2.6vw,3.55rem);--text-h1:clamp(1.75rem,1.35rem + 1.45vw,2.55rem);--text-h2:clamp(1.45rem,1.2rem + 0.85vw,2rem);--text-h3:clamp(1.2rem,1.08rem + 0.45vw,1.45rem);--text-lead:clamp(1.02rem,0.96rem + 0.25vw,1.16rem);--header-h:68px;--radius-xs:3px;--radius-sm:5px;--ease:cubic-bezier(0.2,0.8,0.2,1);--t-fast:140ms;--container:1240px;--bg:#0B0D10;--surface:#12151B;--surface-alt:#171A21;--surface-band:#0E1116;--surface-code:#0F1218;--ink:#F4F5F7;--ink-muted:#98A0AE;--accent:#E5A00D;--accent-ink:#0B0D10;--accent-soft:rgba(229,160,13,0.10);--border:rgba(244,245,247,0.11);--border-strong:rgba(244,245,247,0.22);--danger:#F87171;--danger-soft:rgba(248,113,113,0.10);--ok:#4ADE80}html[data-theme="light"]{--bg:#F4F5F7;--surface:#ECEEF2;--surface-alt:#E4E7EC;--surface-band:#ECEDF0;--surface-code:#E6E9EE;--ink:#0B0D10;--ink-muted:#5A616E;--accent:#835200;--accent-ink:#F4F5F7;--accent-soft:rgba(131,82,0,0.09);--border:rgba(11,13,16,0.12);--border-strong:rgba(11,13,16,0.24);--danger:#B42318;--danger-soft:rgba(180,35,24,0.08);--ok:#067647}*,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:1rem;line-height:1.6;letter-spacing:0.005em;-webkit-font-smoothing:antialiased;overflow-x:clip}html[data-theme="light"] body{letter-spacing:0}body.no-scroll{overflow:hidden}h1,h2,h3,p,figure{margin:0}svg{display:block;max-width:100%}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.skip-link{position:fixed;top:-100px;left:16px;z-index:200;background:var(--accent);color:var(--accent-ink);padding:0.65rem 1rem;border-radius:var(--radius-xs);font-family:var(--font-mono);font-size:0.8rem;font-weight:500;text-decoration:none}.skip-link:focus{top:12px}.container{width:min(var(--container),calc(100% - clamp(2rem,5vw,4rem)));margin-inline:auto}.eyebrow{display:inline-flex;align-items:center;gap:0.55rem;font-family:var(--font-mono);font-size:0.74rem;font-weight:500;text-transform:uppercase;letter-spacing:0.09em;color:var(--accent)}.eyebrow::before{content:"";width:7px;height:7px;background:var(--accent);flex-shrink:0}.btn{display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;min-height:46px;padding:0.7rem 1.3rem;border-radius:var(--radius-xs);border:1px solid transparent;font-family:var(--font-body);font-size:0.9375rem;font-weight:600;line-height:1.1;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}.btn:active{transform:translateY(1px)}.btn-primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.btn-primary:hover{filter:brightness(1.07)}.btn-primary:disabled{opacity:0.65;cursor:wait}.btn-ghost{background:transparent;color:var(--ink);border-color:var(--border-strong)}.btn-ghost:hover{border-color:var(--ink);background:var(--surface)}.btn-sm{min-height:38px;padding:0.45rem 0.85rem;font-size:0.84rem}.site-header{position:sticky;top:0;z-index:80;height:var(--header-h);background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}.scroll-progress{position:absolute;bottom:0;left:0;width:100%;height:2px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}.header-inner{height:100%;display:flex;align-items:center;justify-content:space-between;gap:1rem}.brand-link{display:inline-flex;align-items:center;gap:0.7rem;text-decoration:none;color:var(--ink);flex-shrink:0}.brand-mark{width:34px;height:34px;flex-shrink:0}.brand-wordmark{display:grid;line-height:1;gap:0.16rem}.brand-wordmark-top{font-family:var(--font-display);font-size:1.08rem;font-weight:700;letter-spacing:-0.01em;color:var(--ink)}.brand-wordmark-sub{font-family:var(--font-mono);font-size:0.61rem;font-weight:500;letter-spacing:0.24em;color:var(--ink-muted)}.desktop-nav{display:none;align-items:center;gap:1.5rem}.desktop-nav a{color:var(--ink-muted);text-decoration:none;font-size:0.875rem;font-weight:500;transition:color var(--t-fast) var(--ease)}.desktop-nav a:hover{color:var(--ink)}.header-actions{display:flex;align-items:center;gap:0.45rem}.icon-toggle{min-height:36px;min-width:36px;padding:0 0.6rem;display:inline-flex;align-items:center;justify-content:center;gap:0.35rem;border:1px solid var(--border-strong);border-radius:var(--radius-xs);background:transparent;color:var(--ink);font-family:var(--font-mono);font-size:0.72rem;font-weight:500;letter-spacing:0.04em;cursor:pointer;transition:border-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}.icon-toggle:hover{border-color:var(--accent);color:var(--accent)}.theme-dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}.header-cta{display:none}.menu-open-btn{width:38px;height:36px;border:1px solid var(--border-strong);border-radius:var(--radius-xs);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}@media (min-width:1000px){.desktop-nav{display:flex}.header-cta{display:inline-flex}.menu-open-btn{display:none}}@media (max-width:479px){.toggle-label{display:none}.brand-wordmark-top{font-size:0.98rem}.brand-mark{width:30px;height:30px}}.drawer-backdrop{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,0.62);opacity:0;transition:opacity 180ms var(--ease)}.drawer-backdrop.is-open{opacity:1}.mobile-drawer{position:fixed;top:0;right:0;bottom:0;z-index:120;width:min(320px,88vw);background:var(--surface);border-left:1px solid var(--border-strong);padding:1.25rem 1.5rem 2rem;display:flex;flex-direction:column;gap:1.5rem;transform:translateX(100%);transition:transform 180ms var(--ease)}.mobile-drawer.is-open{transform:translateX(0)}.drawer-backdrop[hidden],.mobile-drawer[hidden]{display:none}.drawer-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:1rem;border-bottom:1px solid var(--border)}.drawer-nav{display:grid;gap:0.25rem}.drawer-nav a{padding:0.8rem 0;border-bottom:1px solid var(--border);color:var(--ink);text-decoration:none;font-family:var(--font-display);font-size:1.15rem;font-weight:600}.drawer-cta{margin-top:auto}.hero{position:relative;padding-block:clamp(2.5rem,5vw,4.75rem) clamp(2.75rem,5vw,4.5rem);overflow:hidden}.hero-grid-bg{position:absolute;inset:0;pointer-events:none;opacity:0.35;background-image:linear-gradient(to right,var(--border) 1px,transparent 1px),linear-gradient(to bottom,var(--border) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse 80% 75% at 70% 35%,#000 0%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 80% 75% at 70% 35%,#000 0%,transparent 75%)}.hero-layout{position:relative;display:grid;grid-template-columns:1fr;gap:clamp(2rem,4vw,3rem);align-items:center}@media (min-width:960px){.hero-layout{grid-template-columns:minmax(0,1.22fr) minmax(360px,0.88fr);gap:clamp(2.5rem,4.5vw,4.25rem)}}.hero-copy{display:grid;gap:1.25rem;align-content:start}.hero-title{font-family:var(--font-display);font-size:var(--text-hero);font-weight:700;line-height:1.06;letter-spacing:-0.03em;text-wrap:balance;color:var(--ink);max-width:17ch}.hero-lead{font-size:var(--text-lead);line-height:1.58;color:var(--ink-muted);max-width:56ch}.hero-actions{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:0.35rem}.hero-specs{margin-top:1rem;padding-top:1.25rem;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr;gap:0.85rem 1.5rem}@media (min-width:600px){.hero-specs{grid-template-columns:repeat(3,minmax(0,1fr))}}.hero-spec-item{display:grid;gap:0.2rem}.hero-spec-k{font-family:var(--font-mono);font-size:0.68rem;letter-spacing:0.08em;color:var(--ink-muted);text-transform:uppercase}.hero-spec-v{font-size:0.84rem;font-weight:500;color:var(--ink);line-height:1.38}.hero-blueprint{background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-sm);overflow:hidden;display:grid}.bp-bar{display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.7rem 1rem;border-bottom:1px solid var(--border);background:var(--surface-code);font-family:var(--font-mono);font-size:0.68rem;letter-spacing:0.07em;color:var(--ink-muted)}.bp-status{display:inline-flex;align-items:center;gap:0.4rem;color:var(--accent)}.bp-status::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}.bp-stage{padding:1.1rem 1rem 0.65rem;background:var(--surface-code)}.bp-svg{width:100%;aspect-ratio:16/10;display:block}.bp-node{cursor:pointer;transition:opacity var(--t-fast) var(--ease)}.bp-node .node-ring{stroke:var(--border-strong);fill:var(--bg);stroke-width:1.2}.bp-node .node-core{fill:var(--ink-muted)}.bp-node .node-label{font-family:var(--font-mono);font-size:9px;fill:var(--ink-muted);letter-spacing:0.06em}.bp-node.is-active .node-ring{stroke:var(--accent);stroke-width:1.8}.bp-node.is-active .node-core{fill:var(--accent)}.bp-node.is-active .node-label{fill:var(--ink);font-weight:500}.bp-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--border);border-bottom:1px solid var(--border)}.bp-tab{appearance:none;border:0;border-right:1px solid var(--border);background:var(--bg);color:var(--ink-muted);padding:0.65rem 0.45rem;font-family:var(--font-mono);font-size:0.68rem;font-weight:500;letter-spacing:0.05em;cursor:pointer;transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}.bp-tab:last-child{border-right:0}.bp-tab:hover{color:var(--ink)}.bp-tab.is-active{background:var(--accent-soft);color:var(--accent)}.bp-readout{padding:1rem 1.15rem 1.15rem;display:grid;gap:0.45rem}.bp-readout-head{display:flex;justify-content:space-between;align-items:baseline;gap:0.75rem}.bp-readout-title{font-family:var(--font-display);font-size:1rem;font-weight:600;color:var(--ink)}.bp-readout-idx{font-family:var(--font-mono);font-size:0.72rem;color:var(--accent);font-variant-numeric:tabular-nums}.bp-readout-sub{font-size:0.86rem;color:var(--ink-muted)}.bp-readout-specs{margin-top:0.35rem;padding-top:0.65rem;border-top:1px solid var(--border);display:grid;gap:0.25rem;font-family:var(--font-mono);font-size:0.72rem;color:var(--ink)}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}</style>
+
+  <!-- Estilos complementares das seções inferiores -->
+  <link rel="stylesheet" href="./assets/styles.0218147d.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link" data-i18n="a11y.skipToContent">Pular para o conteúdo principal</a>
+
+  <!-- Cabeçalho -->
+  <header class="site-header" id="site-header">
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+    <div class="container header-inner">
+      <a href="#topo" class="brand-link" data-i18n-aria="a11y.logoHome" aria-label="Conditor Tecnologia — voltar ao topo">
+        <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <mask id="hdr-c-mask">
+              <rect width="100" height="100" rx="27" fill="#fff"/>
+              <rect x="22.8" y="22.8" width="54.4" height="54.4" rx="9.5" fill="#000"/>
+              <rect x="65" y="36.8" width="40" height="26.4" fill="#000"/>
+              <polygon points="82.8,-2 106,-2 106,38.5 63.2,38.5 63.2,24.8 61.7,24.8" fill="#000"/>
+              <polygon points="35.1,75.2 48.7,75.2 21.8,107 8.2,107" fill="#000"/>
+            </mask>
+            <clipPath id="hdr-c-clip">
+              <rect width="100" height="100" rx="27"/>
+            </clipPath>
+          </defs>
+          <rect width="100" height="100" style="fill:var(--ink)" mask="url(#hdr-c-mask)"/>
+          <polygon points="38.7,68.1 91.5,5.0 104,5.0 104,36.8" style="fill:var(--accent)" clip-path="url(#hdr-c-clip)"/>
+        </svg>
+        <span class="brand-wordmark">
+          <span class="brand-wordmark-top">CONDITOR</span>
+          <span class="brand-wordmark-sub">TECNOLOGIA</span>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" data-i18n-aria="a11y.mainNav" aria-label="Navegação principal">
+        <a href="#frentes" data-i18n="nav.fronts">Frentes</a>
+        <a href="#metodo" data-i18n="nav.method">Método</a>
+        <a href="#fundador" data-i18n="nav.founder">Fundador</a>
+        <a href="#canais" data-i18n="nav.channels">Canais</a>
+        <a href="#faq" data-i18n="nav.faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="lang-toggle" class="icon-toggle" aria-label="EN — Alternar idioma para inglês">EN</button>
+        <button type="button" id="theme-toggle" class="icon-toggle" aria-label="Ativar modo claro" aria-pressed="false">
+          <span class="theme-dot" aria-hidden="true"></span>
+          <span class="toggle-label">DARK</span>
+        </button>
+        <a href="#agendamento" class="btn btn-primary btn-sm header-cta" data-i18n="nav.cta">Agendar</a>
+        <button type="button" id="menu-open" class="menu-open-btn" aria-expanded="false" aria-controls="mobile-drawer" data-i18n-aria="a11y.mobileMenuOpen" aria-label="Abrir menu de navegação">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <line x1="2" y1="4.5" x2="16" y2="4.5"/>
+            <line x1="2" y1="9" x2="16" y2="9"/>
+            <line x1="2" y1="13.5" x2="16" y2="13.5"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Drawer Mobile -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="mobile-drawer" id="mobile-drawer" role="dialog" aria-modal="true" data-i18n-aria="a11y.mainNav" aria-label="Navegação principal" hidden>
+    <div class="drawer-head">
+      <span class="eyebrow">CONDITOR</span>
+      <button type="button" id="menu-close" class="icon-toggle" data-i18n-aria="a11y.mobileMenuClose" aria-label="Fechar menu de navegação">×</button>
+    </div>
+    <nav class="drawer-nav">
+      <a href="#frentes" data-i18n="nav.fronts">Frentes</a>
+      <a href="#metodo" data-i18n="nav.method">Método</a>
+      <a href="#fundador" data-i18n="nav.founder">Fundador</a>
+      <a href="#canais" data-i18n="nav.channels">Canais</a>
+      <a href="#faq" data-i18n="nav.faq">FAQ</a>
+    </nav>
+    <a href="#agendamento" class="btn btn-primary drawer-cta" data-i18n="hero.primaryCta">Agendar conversa técnica</a>
+  </aside>
+
+  <!-- Área de notificações toast (sem colidir com o cabeçalho) -->
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <main id="main-content">
+    <!-- HERO (Primeira Dobra — 58/42 Assimétrico) -->
+    <section class="hero" id="topo">
+      <div class="hero-grid-bg" aria-hidden="true"></div>
+      <div class="container hero-layout">
+        <div class="hero-copy">
+          <span class="eyebrow" data-i18n="hero.eyebrow">CONDITOR TECNOLOGIA · SÃO PAULO / SP</span>
+          <h1 class="hero-title" data-i18n="hero.title">Engenharia de precisão para software, hardware e digital.</h1>
+          <p class="hero-lead" data-i18n="hero.lead">Três frentes técnicas sob uma única direção: desenvolvimento sob medida, montagem e overclock de PCs e soluções digitais — sempre direto com quem projeta e constrói.</p>
+          <div class="hero-actions">
+            <a href="#agendamento" class="btn btn-primary" data-i18n="hero.primaryCta">Agendar conversa técnica</a>
+            <a href="#frentes" class="btn btn-ghost" data-i18n="hero.secondaryCta">Explorar frentes</a>
+          </div>
+          <div class="hero-specs">
+            <div class="hero-spec-item">
+              <span class="hero-spec-k" data-i18n="hero.metaCoverageLabel">COBERTURA</span>
+              <span class="hero-spec-v" data-i18n="hero.metaCoverageValue">Remoto BR &amp; Exterior · Hardware em SP/Litoral</span>
+            </div>
+            <div class="hero-spec-item">
+              <span class="hero-spec-k" data-i18n="hero.metaPricingLabel">ORÇAMENTO</span>
+              <span class="hero-spec-v" data-i18n="hero.metaPricingValue">Exclusivamente sob consulta</span>
+            </div>
+            <div class="hero-spec-item">
+              <span class="hero-spec-k" data-i18n="hero.metaHoursLabel">AGENDA</span>
+              <span class="hero-spec-v" data-i18n="hero.metaHoursValue">Solicitação 24h · BRT (America/Sao_Paulo)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Esquema Interativo Autoral da Arquitetura Conditor -->
+        <aside class="hero-blueprint" aria-label="Arquitetura modular Conditor">
+          <div class="bp-bar">
+            <span data-i18n="hero.blueprintCaption">ARQ // SISTEMA MODULAR CONDITOR</span>
+            <span class="bp-status" data-i18n="hero.blueprintStatus">ATIVO · SOB CONSULTA</span>
+          </div>
+          <div class="bp-stage">
+            <svg class="bp-svg" viewBox="0 0 380 238" role="img" aria-label="Diagrama esquemático das três frentes técnicas da Conditor">
+              <!-- Linhas técnicas de referência -->
+              <line x1="20" y1="22" x2="360" y2="22" stroke="var(--border)" stroke-width="1"/>
+              <line x1="20" y1="216" x2="360" y2="216" stroke="var(--border)" stroke-width="1"/>
+              <line x1="190" y1="22" x2="190" y2="216" stroke="var(--border)" stroke-dasharray="3 4" stroke-width="1"/>
+              <line x1="20" y1="119" x2="360" y2="119" stroke="var(--border)" stroke-dasharray="3 4" stroke-width="1"/>
+              <!-- Conexões do núcleo -->
+              <path d="M190,119 L74,72 M190,119 L306,72 M190,119 L190,178" stroke="var(--border-strong)" stroke-width="1.2" fill="none"/>
+              <!-- Rótulos técnicos -->
+              <text x="20" y="15" font-family="JetBrains Mono, monospace" font-size="8" fill="var(--ink-muted)">SYS.CORE // 23°32'S 46°34'W</text>
+              <text x="360" y="15" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="8" fill="var(--accent)">REV 1.0</text>
+              <text x="20" y="230" font-family="JetBrains Mono, monospace" font-size="8" fill="var(--ink-muted)">BRT · UTC-03</text>
+              <text x="360" y="230" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="8" fill="var(--ink-muted)">SOLO · SP</text>
+
+              <!-- Núcleo central (mini Arco de Forja) -->
+              <rect x="164" y="93" width="52" height="52" rx="12" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.4"/>
+              <g transform="translate(174,103) scale(0.32)">
+                <defs>
+                  <mask id="bp-c-mask">
+                    <rect width="100" height="100" rx="27" fill="#fff"/>
+                    <rect x="22.8" y="22.8" width="54.4" height="54.4" rx="9.5" fill="#000"/>
+                    <rect x="65" y="36.8" width="40" height="26.4" fill="#000"/>
+                    <polygon points="82.8,-2 106,-2 106,38.5 63.2,38.5 63.2,24.8 61.7,24.8" fill="#000"/>
+                    <polygon points="35.1,75.2 48.7,75.2 21.8,107 8.2,107" fill="#000"/>
+                  </mask>
+                  <clipPath id="bp-c-clip">
+                    <rect width="100" height="100" rx="27"/>
+                  </clipPath>
+                </defs>
+                <rect width="100" height="100" style="fill:var(--ink)" mask="url(#bp-c-mask)"/>
+                <polygon points="38.7,68.1 91.5,5.0 104,5.0 104,36.8" style="fill:var(--accent)" clip-path="url(#bp-c-clip)"/>
+              </g>
+
+              <!-- Nó 01: Software & Bots -->
+              <g class="bp-node is-active" data-schematic-node="software" tabindex="0" role="button" aria-label="01 · SOFTWARE REMOTE / GLOBAL">
+                <rect class="node-ring" x="28" y="46" width="96" height="46" rx="4"/>
+                <circle class="node-core" cx="42" cy="60" r="3"/>
+                <text class="node-label" x="50" y="63">01 · SOFTWARE</text>
+                <text x="40" y="79" font-family="JetBrains Mono, monospace" font-size="7.5" fill="var(--ink-muted)">REMOTE / GLOBAL</text>
+              </g>
+
+              <!-- Nó 02: Hardware & Overclock -->
+              <g class="bp-node" data-schematic-node="hardware" tabindex="0" role="button" aria-label="02 · HARDWARE SP + LITORAL">
+                <rect class="node-ring" x="256" y="46" width="96" height="46" rx="4"/>
+                <circle class="node-core" cx="270" cy="60" r="3"/>
+                <text class="node-label" x="278" y="63">02 · HARDWARE</text>
+                <text x="268" y="79" font-family="JetBrains Mono, monospace" font-size="7.5" fill="var(--ink-muted)">SP + LITORAL</text>
+              </g>
+
+              <!-- Nó 03: Digital / Social Media -->
+              <g class="bp-node" data-schematic-node="digital" tabindex="0" role="button" aria-label="03 · DIGITAL REMOTE / GLOBAL">
+                <rect class="node-ring" x="132" y="162" width="116" height="42" rx="4"/>
+                <circle class="node-core" cx="146" cy="177" r="3"/>
+                <text class="node-label" x="154" y="180">03 · DIGITAL</text>
+                <text x="144" y="195" font-family="JetBrains Mono, monospace" font-size="7.5" fill="var(--ink-muted)">REMOTE / GLOBAL</text>
+              </g>
+            </svg>
+          </div>
+          <div class="bp-tabs" role="tablist" data-i18n-aria="a11y.schematicTabs" aria-label="Selecionar esquema técnico da frente">
+            <button type="button" class="bp-tab is-active" role="tab" aria-selected="true" data-schematic-tab="software">01 // SOFTWARE</button>
+            <button type="button" class="bp-tab" role="tab" aria-selected="false" data-schematic-tab="hardware">02 // HARDWARE</button>
+            <button type="button" class="bp-tab" role="tab" aria-selected="false" data-schematic-tab="digital">03 // DIGITAL</button>
+          </div>
+          <div class="bp-readout" aria-live="polite">
+            <div class="bp-readout-head">
+              <strong class="bp-readout-title" id="sch-readout-title">SOFTWARE &amp; BOTS</strong>
+              <span class="bp-readout-idx" id="sch-readout-idx">01 / 03</span>
+            </div>
+            <span class="bp-readout-sub" id="sch-readout-sub">Apps · Jogos · Landing Pages · Automações</span>
+            <div class="bp-readout-specs">
+              <span id="sch-readout-s1">Escopo remoto · Brasil e exterior</span>
+              <span id="sch-readout-s2">Arquitetura modular e código auditável</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 01. VITRINE GUARDA-CHUVA (Ledger Técnico em 1px) -->
+    <section class="section section-alt" id="frentes">
+      <div class="container">
+        <div class="section-head section-head--split">
+          <div>
+            <span class="eyebrow" data-i18n="fronts.eyebrow">01 // VITRINE GUARDA-CHUVA</span>
+            <h2 class="section-title" data-i18n="fronts.title">Três frentes técnicas, um único padrão de execução.</h2>
+          </div>
+          <p class="section-lead" data-i18n="fronts.lead">Cada divisão atua com escopo enxuto, requisitos claros e atendimento direto. Sem pacotes engessados ou valores estimados sem diagnóstico prévio.</p>
+        </div>
+
+        <div class="front-filters" role="tablist" data-i18n-aria="a11y.frontFilter" aria-label="Filtrar frentes de atuação">
+          <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-filter-front="all" data-i18n="fronts.filterAll">Todas as frentes</button>
+          <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter-front="software" data-i18n="fronts.filterSoftware">Software &amp; Bots</button>
+          <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter-front="hardware" data-i18n="fronts.filterHardware">Hardware &amp; Overclock</button>
+          <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter-front="digital" data-i18n="fronts.filterDigital">Digital / Social Media</button>
+        </div>
+
+        <div class="fronts-ledger">
+          <!-- Frente 01: Software & Bots -->
+          <article class="front-row" data-front-row="software">
+            <div class="front-visual">
+              <div class="front-index-bar">
+                <span>01 // CODE</span>
+                <span class="pricing-pill" data-i18n="fronts.pricingTag">Sob consulta</span>
+              </div>
+              <svg class="front-schematic" viewBox="0 0 220 138" aria-hidden="true">
+                <rect class="sch-muted" x="10" y="12" width="200" height="114" rx="3"/>
+                <line class="sch-muted" x1="10" y1="30" x2="210" y2="30"/>
+                <circle class="sch-accent-fill" cx="24" cy="21" r="2.5"/>
+                <rect class="sch-muted" x="22" y="44" width="76" height="32" rx="2"/>
+                <rect class="sch-ink" x="122" y="44" width="76" height="32" rx="2"/>
+                <line class="sch-accent" x1="98" y1="60" x2="122" y2="60" stroke-width="1.5"/>
+                <rect class="sch-muted" x="22" y="88" width="176" height="24" rx="2"/>
+                <line class="sch-accent" x1="34" y1="100" x2="96" y2="100" stroke-width="2"/>
+                <text x="28" y="63">UI / APP</text>
+                <text x="130" y="63">BOT / API</text>
+                <text x="190" y="103" text-anchor="end">ESM · BUILD</text>
+              </svg>
+            </div>
+            <div class="front-body">
+              <span class="eyebrow" data-i18n="fronts.items.software.tag">01 // SOFTWARE &amp; BOTS</span>
+              <h3 class="front-title" data-i18n="fronts.items.software.title">Software, aplicativos, jogos, landing pages e bots.</h3>
+              <p class="front-summary" data-i18n="fronts.items.software.summary">Desenvolvimento sob medida para projetos que exigem performance previsível, interface limpa e automação confiável.</p>
+              <span class="front-list-label" data-i18n="fronts.scopeLabel">ESCOPO PRINCIPAL</span>
+              <ul class="front-deliverables" data-deliverables="software"></ul>
+            </div>
+            <div class="front-meta">
+              <div class="meta-stack">
+                <div class="meta-item">
+                  <span class="meta-k" data-i18n="fronts.coverageLabel">ATENDIMENTO</span>
+                  <span class="meta-v" data-i18n="fronts.items.software.coverage">Remoto — Brasil e exterior</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-k" data-i18n="fronts.divisionLabel">ESCALA PREVISTA</span>
+                  <span class="meta-v meta-v--mono">Conditor Labs / Games</span>
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" data-select-front="software" data-i18n="fronts.items.software.cta">Solicitar conversa: Software &amp; Bots</button>
+            </div>
+          </article>
+
+          <!-- Frente 02: Hardware & Overclock -->
+          <article class="front-row" data-front-row="hardware">
+            <div class="front-visual">
+              <div class="front-index-bar">
+                <span>02 // THERMAL</span>
+                <span class="pricing-pill" data-i18n="fronts.pricingTag">Sob consulta</span>
+              </div>
+              <svg class="front-schematic" viewBox="0 0 220 138" aria-hidden="true">
+                <rect class="sch-muted" x="28" y="10" width="164" height="118" rx="4"/>
+                <!-- Fluxo de ar horizontal -->
+                <path class="sch-accent" d="M12,42 L106,42 M12,68 L106,68 M12,94 L106,94" stroke-width="1.2" stroke-dasharray="4 3"/>
+                <!-- CPU/Die central -->
+                <rect class="sch-ink" x="88" y="38" width="44" height="44" rx="2"/>
+                <rect class="sch-accent" x="98" y="48" width="24" height="24" rx="1"/>
+                <!-- GPU bar -->
+                <rect class="sch-muted" x="62" y="92" width="108" height="20" rx="2"/>
+                <line class="sch-accent" x1="70" y1="102" x2="112" y2="102" stroke-width="2"/>
+                <!-- Ventoinhas frontais -->
+                <circle class="sch-muted" cx="44" cy="42" r="9"/>
+                <circle class="sch-muted" cx="44" cy="68" r="9"/>
+                <text x="110" y="25" text-anchor="middle">AIRFLOW · OC</text>
+                <text x="172" y="64" text-anchor="end">ΔT</text>
+              </svg>
+            </div>
+            <div class="front-body">
+              <span class="eyebrow" data-i18n="fronts.items.hardware.tag">02 // HARDWARE &amp; OVERCLOCK</span>
+              <h3 class="front-title" data-i18n="fronts.items.hardware.title">Montagem customizada, tuning térmico e overclock de PCs.</h3>
+              <p class="front-summary" data-i18n="fronts.items.hardware.summary">Arquitetura física e sintonia fina de CPU, GPU e memória para máxima estabilidade, silêncio e temperaturas controladas.</p>
+              <span class="front-list-label" data-i18n="fronts.scopeLabel">ESCOPO PRINCIPAL</span>
+              <ul class="front-deliverables" data-deliverables="hardware"></ul>
+            </div>
+            <div class="front-meta">
+              <div class="meta-stack">
+                <div class="meta-item">
+                  <span class="meta-k" data-i18n="fronts.coverageLabel">ATENDIMENTO</span>
+                  <span class="meta-v" data-i18n="fronts.items.hardware.coverage">Grande São Paulo e Litoral Paulista</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-k" data-i18n="fronts.divisionLabel">ESCALA PREVISTA</span>
+                  <span class="meta-v meta-v--mono">Conditor Hardware / Rig</span>
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" data-select-front="hardware" data-i18n="fronts.items.hardware.cta">Solicitar conversa: Hardware &amp; Overclock</button>
+            </div>
+          </article>
+
+          <!-- Frente 03: Digital / Social Media -->
+          <article class="front-row" data-front-row="digital">
+            <div class="front-visual">
+              <div class="front-index-bar">
+                <span>03 // SYSTEM</span>
+                <span class="pricing-pill" data-i18n="fronts.pricingTag">Sob consulta</span>
+              </div>
+              <svg class="front-schematic" viewBox="0 0 220 138" aria-hidden="true">
+                <rect class="sch-muted" x="14" y="14" width="192" height="110" rx="3"/>
+                <rect class="sch-ink" x="28" y="28" width="76" height="82" rx="2"/>
+                <rect class="sch-accent" x="116" y="28" width="76" height="36" rx="2"/>
+                <rect class="sch-muted" x="116" y="74" width="34" height="36" rx="2"/>
+                <rect class="sch-muted" x="158" y="74" width="34" height="36" rx="2"/>
+                <line class="sch-muted" x1="38" y1="88" x2="94" y2="88"/>
+                <line class="sch-muted" x1="38" y1="98" x2="78" y2="98"/>
+                <text x="66" y="54" text-anchor="middle">GRID</text>
+                <text x="154" y="50" text-anchor="middle">BRAND</text>
+              </svg>
+            </div>
+            <div class="front-body">
+              <span class="eyebrow" data-i18n="fronts.items.digital.tag">03 // DIGITAL / SOCIAL MEDIA</span>
+              <h3 class="front-title" data-i18n="fronts.items.digital.title">Presença digital, social media e direção de identidade.</h3>
+              <p class="front-summary" data-i18n="fronts.items.digital.summary">Estruturação digital para marcas, criadores e projetos de tecnologia que buscam consistência visual e posicionamento técnico.</p>
+              <span class="front-list-label" data-i18n="fronts.scopeLabel">ESCOPO PRINCIPAL</span>
+              <ul class="front-deliverables" data-deliverables="digital"></ul>
+            </div>
+            <div class="front-meta">
+              <div class="meta-stack">
+                <div class="meta-item">
+                  <span class="meta-k" data-i18n="fronts.coverageLabel">ATENDIMENTO</span>
+                  <span class="meta-v" data-i18n="fronts.items.digital.coverage">Remoto — Brasil e exterior</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-k" data-i18n="fronts.divisionLabel">ESCALA PREVISTA</span>
+                  <span class="meta-v meta-v--mono">Conditor Digital</span>
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" data-select-front="digital" data-i18n="fronts.items.digital.cta">Solicitar conversa: Digital / Social Media</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. MÉTODO DE ENGENHARIA (Trilho 01-04) -->
+    <section class="section" id="metodo">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-i18n="method.eyebrow">02 // MÉTODO DE ENGENHARIA</span>
+          <h2 class="section-title" data-i18n="method.title">Do diagnóstico à entrega sem intermediários.</h2>
+          <p class="section-lead" data-i18n="method.lead">Um processo objetivo em quatro etapas para reduzir retrabalho, alinhar expectativas técnicas e entregar o que foi especificado.</p>
+        </div>
+
+        <div class="method-grid">
+          <div class="method-step">
+            <span class="method-num">01</span>
+            <h3 class="method-title" data-i18n="method.steps.01.title">Diagnóstico técnico</h3>
+            <p class="method-desc" data-i18n="method.steps.01.desc">Conversa inicial para entender o objetivo real, restrições de uso, ambiente atual e critérios de sucesso antes de qualquer proposta.</p>
+          </div>
+          <div class="method-step">
+            <span class="method-num">02</span>
+            <h3 class="method-title" data-i18n="method.steps.02.title">Arquitetura e escopo</h3>
+            <p class="method-desc" data-i18n="method.steps.02.desc">Definição clara de entregas, dependências, região de atendimento e formato de execução. Orçamento sempre fechado sob consulta.</p>
+          </div>
+          <div class="method-step">
+            <span class="method-num">03</span>
+            <h3 class="method-title" data-i18n="method.steps.03.title">Execução e validação</h3>
+            <p class="method-desc" data-i18n="method.steps.03.desc">Construção enxuta em código, hardware ou direção digital com testes reais de funcionamento, estabilidade térmica ou legibilidade.</p>
+          </div>
+          <div class="method-step">
+            <span class="method-num">04</span>
+            <h3 class="method-title" data-i18n="method.steps.04.title">Entrega documentada</h3>
+            <p class="method-desc" data-i18n="method.steps.04.desc">Repasse direto do projeto com parâmetros, instruções de uso e registro objetivo do que foi ajustado ou construído.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. MOTOR INTERATIVO DE AGENDAMENTO -->
+    <section class="section section-alt" id="agendamento">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-i18n="scheduler.eyebrow">03 // AGENDAMENTO GUIADO</span>
+          <h2 class="section-title" data-i18n="scheduler.title">Solicitar conversa técnica.</h2>
+          <p class="section-lead" data-i18n="scheduler.lead">Escolha a frente, descreva seu projeto ou setup e indique uma preferência de horário em Brasília (America/Sao_Paulo). Ao final, abrimos o resumo pronto no WhatsApp — nada é cobrado agora.</p>
+        </div>
+
+        <!-- Faixa compacta mobile (não encobre campos) -->
+        <div class="mobile-summary-strip">
+          <span class="mss-info" id="mobile-strip-text">Software &amp; Bots</span>
+          <a href="#revisao-resumo" class="btn btn-ghost btn-sm" data-i18n="scheduler.mobileBarCta">Revisar resumo</a>
+        </div>
+
+        <div class="scheduler-grid">
+          <form id="scheduler-form" class="scheduler-form" novalidate>
+            <!-- Etapa 01 -->
+            <fieldset class="form-stage">
+              <legend class="stage-legend" data-i18n="scheduler.step1">01 · Escolha a frente de interesse</legend>
+              <div class="front-radio-grid">
+                <label class="front-radio">
+                  <input type="radio" name="front" value="software" checked>
+                  <span class="fr-idx">01 //</span>
+                  <span class="fr-name" data-i18n="fronts.filterSoftware">Software &amp; Bots</span>
+                  <span class="fr-cov" data-i18n="fronts.items.software.coverage">Remoto — Brasil e exterior</span>
+                </label>
+                <label class="front-radio">
+                  <input type="radio" name="front" value="hardware">
+                  <span class="fr-idx">02 //</span>
+                  <span class="fr-name" data-i18n="fronts.filterHardware">Hardware &amp; Overclock</span>
+                  <span class="fr-cov" data-i18n="fronts.items.hardware.coverage">Grande São Paulo e Litoral Paulista</span>
+                </label>
+                <label class="front-radio">
+                  <input type="radio" name="front" value="digital">
+                  <span class="fr-idx">03 //</span>
+                  <span class="fr-name" data-i18n="fronts.filterDigital">Digital / Social Media</span>
+                  <span class="fr-cov" data-i18n="fronts.items.digital.coverage">Remoto — Brasil e exterior</span>
+                </label>
+              </div>
+              <span class="field-error" id="err-front" role="alert"></span>
+
+              <!-- Verificação opcional de cobertura regional para Hardware -->
+              <div class="cep-box" id="cep-box" hidden>
+                <label for="sch-cep" data-i18n="scheduler.cepLabel">CEP para verificar cobertura de Hardware (opcional)</label>
+                <div class="cep-controls">
+                  <input type="text" id="sch-cep" class="input input--mono" inputmode="numeric" maxlength="9" autocomplete="postal-code" data-i18n-placeholder="scheduler.cepPlaceholder" placeholder="00000-000">
+                  <button type="button" id="cep-check-btn" class="btn btn-ghost btn-sm" data-i18n="scheduler.cepCheckBtn">Verificar CEP</button>
+                </div>
+                <p class="cep-status" id="cep-status" aria-live="polite" data-i18n="scheduler.cepHint">Atendimento de hardware restrito à Grande São Paulo e Litoral Paulista.</p>
+              </div>
+            </fieldset>
+
+            <!-- Etapa 02 -->
+            <div class="form-stage">
+              <span class="stage-legend" data-i18n="scheduler.step2">02 · Contexto e identificação</span>
+              <div class="field-row field-row--2">
+                <div class="field">
+                  <label for="sch-name" data-i18n="scheduler.nameLabel">Seu nome</label>
+                  <input type="text" id="sch-name" class="input" autocomplete="name" maxlength="120" data-i18n-placeholder="scheduler.namePlaceholder" placeholder="Ex.: Lucas Ferreira" aria-describedby="err-name">
+                  <span class="field-error" id="err-name" role="alert"></span>
+                </div>
+                <div class="field">
+                  <label for="sch-contact" data-i18n="scheduler.contactLabel">WhatsApp ou e-mail para retorno</label>
+                  <input type="text" id="sch-contact" class="input" autocomplete="email" maxlength="140" data-i18n-placeholder="scheduler.contactPlaceholder" placeholder="Ex.: (11) 90000-0000 ou voce@email.com" aria-describedby="err-contact">
+                  <span class="field-error" id="err-contact" role="alert"></span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="sch-scope" data-i18n="scheduler.scopeLabel">Resumo do projeto ou setup atual</label>
+                <textarea id="sch-scope" class="textarea" maxlength="1000" data-i18n-placeholder="scheduler.scopePlaceholder" placeholder="Descreva o objetivo, sistema/hardware envolvido ou o que precisa resolver." aria-describedby="err-scope"></textarea>
+                <span class="field-error" id="err-scope" role="alert"></span>
+              </div>
+              <div class="field">
+                <label for="sch-notes" data-i18n="scheduler.notesLabel">Observações adicionais (opcional)</label>
+                <input type="text" id="sch-notes" class="input" maxlength="500" data-i18n-placeholder="scheduler.notesPlaceholder" placeholder="Links de referência, restrições de prazo ou preferência de canal.">
+              </div>
+            </div>
+
+            <!-- Etapa 03: Calendário America/Sao_Paulo -->
+            <div class="form-stage">
+              <span class="stage-legend" data-i18n="scheduler.step3">03 · Preferência de data e horário (BRT)</span>
+              <p class="field-hint" data-i18n="scheduler.availabilityLegend">Atendimento 24h por dia · Horário de Brasília (America/Sao_Paulo)</p>
+
+              <div class="calendar-wrap">
+                <div class="calendar-panel" role="region" data-i18n-aria="a11y.calendarGrid" aria-label="Calendário de solicitação de horário em horário de Brasília">
+                  <div class="cal-header">
+                    <span class="cal-month-label" id="cal-month-label" aria-live="polite"></span>
+                    <div class="cal-nav-group">
+                      <button type="button" id="cal-prev" class="cal-nav-btn" data-i18n-aria="a11y.calendarPrev" aria-label="Mês anterior">‹</button>
+                      <button type="button" id="cal-next" class="cal-nav-btn" data-i18n-aria="a11y.calendarNext" aria-label="Próximo mês">›</button>
+                    </div>
+                  </div>
+                  <div class="cal-weekdays" id="cal-weekdays" aria-hidden="true"></div>
+                  <div class="cal-grid" id="cal-grid" role="group" data-i18n-aria="a11y.calendarGrid" aria-label="Calendário de solicitação de horário em horário de Brasília"></div>
+                  <span class="field-error" id="err-date" role="alert"></span>
+                </div>
+
+                <div class="slots-panel">
+                  <div class="slots-meta">
+                    <span class="meta-k" data-i18n="scheduler.selectedDateLabel">Data selecionada</span>
+                    <strong class="meta-v meta-v--mono" id="selected-date-out">—</strong>
+                  </div>
+                  <div class="slots-meta">
+                    <span class="meta-k" data-i18n="scheduler.selectedSlotLabel">Horário preferencial (BRT)</span>
+                    <strong class="meta-v meta-v--mono" id="selected-slot-out">—</strong>
+                  </div>
+                  <div class="slots-grid" id="slots-grid"></div>
+                  <span class="field-error" id="err-slot" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="disclaimer-box" data-i18n="scheduler.confirmationDisclaimer">
+                O horário escolhido é uma solicitação sujeita a confirmação. Abrir o WhatsApp apenas prepara a mensagem — não confirma reserva automática.
+              </div>
+              <div class="validation-banner" id="validation-banner" role="alert" hidden></div>
+            </div>
+          </form>
+
+          <!-- Coluna Direita: Revisão Editável + Encaminhamento + QR Code Local -->
+          <aside class="review-panel" id="revisao-resumo" aria-label="Resumo da solicitação">
+            <div class="review-head">
+              <h3 class="review-title" data-i18n="scheduler.reviewTitle">Resumo da solicitação</h3>
+              <span class="pricing-pill" data-i18n="scheduler.reviewBadge">PRÉVIA EDITÁVEL</span>
+            </div>
+
+            <div class="review-kv">
+              <div class="rkv">
+                <span class="rkv-k" data-i18n="scheduler.reviewFrontLabel">FRENTE</span>
+                <span class="rkv-v" id="rkv-front">—</span>
+              </div>
+              <div class="rkv">
+                <span class="rkv-k" data-i18n="scheduler.reviewPricingLabel">VALOR</span>
+                <span class="rkv-v" data-i18n="scheduler.reviewPricingValue">Sob consulta</span>
+              </div>
+              <div class="rkv">
+                <span class="rkv-k" data-i18n="scheduler.reviewCoverageLabel">COBERTURA</span>
+                <span class="rkv-v" id="rkv-coverage">—</span>
+              </div>
+              <div class="rkv">
+                <span class="rkv-k" data-i18n="scheduler.reviewWhenLabel">PREFERÊNCIA</span>
+                <span class="rkv-v" id="rkv-when">—</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="review-message" class="field-hint" data-i18n="scheduler.reviewHint">Revise ou edite o texto antes de encaminhar. Ele será usado no WhatsApp, na cópia rápida e no QR Code.</label>
+              <textarea id="review-message" class="textarea review-preview-area"></textarea>
+            </div>
+
+            <div class="review-actions">
+              <button type="button" id="btn-whatsapp" class="btn btn-primary" data-i18n="scheduler.actionWhatsApp">Abrir no WhatsApp</button>
+              <div class="review-actions-secondary">
+                <button type="button" id="btn-copy" class="btn btn-ghost btn-sm" data-i18n="scheduler.actionCopy">Copiar resumo</button>
+                <button type="button" id="btn-email" class="btn btn-ghost btn-sm" data-i18n="scheduler.actionEmail">Enviar por e-mail</button>
+              </div>
+              <button type="button" id="btn-clear" class="btn-clear" data-i18n="scheduler.actionClear">Limpar tudo</button>
+            </div>
+
+            <div class="qr-card">
+              <div class="qr-frame" id="qr-container"></div>
+              <div class="qr-copy">
+                <span class="qr-title" data-i18n="scheduler.qrTitle">Continuar no celular</span>
+                <p class="qr-desc" data-i18n="scheduler.qrDesc">Escaneie para abrir este mesmo resumo direto no WhatsApp do seu aparelho (gerado localmente, sem API externa).</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. QUEM LIDERA O PROJETO -->
+    <section class="section" id="fundador">
+      <div class="container founder-grid">
+        <div class="founder-plate">
+          <div class="plate-monogram">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <defs>
+                <mask id="plt-c-mask">
+                  <rect width="100" height="100" rx="27" fill="#fff"/>
+                  <rect x="22.8" y="22.8" width="54.4" height="54.4" rx="9.5" fill="#000"/>
+                  <rect x="65" y="36.8" width="40" height="26.4" fill="#000"/>
+                  <polygon points="82.8,-2 106,-2 106,38.5 63.2,38.5 63.2,24.8 61.7,24.8" fill="#000"/>
+                  <polygon points="35.1,75.2 48.7,75.2 21.8,107 8.2,107" fill="#000"/>
+                </mask>
+                <clipPath id="plt-c-clip">
+                  <rect width="100" height="100" rx="27"/>
+                </clipPath>
+              </defs>
+              <rect width="100" height="100" style="fill:var(--ink)" mask="url(#plt-c-mask)"/>
+              <polygon points="38.7,68.1 91.5,5.0 104,5.0 104,36.8" style="fill:var(--accent)" clip-path="url(#plt-c-clip)"/>
+            </svg>
+            <div>
+              <div class="plate-initials">HTJ</div>
+              <div class="plate-sub" data-i18n="founder.plateEntity">CONDITOR TECNOLOGIA</div>
+            </div>
+          </div>
+
+          <div class="plate-grid-lines">
+            <div class="plate-line">
+              <span data-i18n="founder.plateLabel">SEDE OPERACIONAL</span>
+              <strong data-i18n="founder.plateLocation">Tatuapé · São Paulo / SP</strong>
+            </div>
+            <div class="plate-line">
+              <span>COORDS</span>
+              <strong data-i18n="founder.plateCoords">23°32'S · 46°34'W</strong>
+            </div>
+            <div class="plate-line">
+              <span>OPERAÇÃO</span>
+              <strong data-i18n="founder.plateMeta">OPERAÇÃO SOLO · EXECUÇÃO DIRETA</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="founder-content">
+          <span class="eyebrow" data-i18n="founder.eyebrow">04 // QUEM LIDERA</span>
+          <h2 class="section-title" data-i18n="founder.title">Atendimento direto com quem projeta e executa.</h2>
+          <div>
+            <h3 class="founder-name">Hamilton Trindade Junior</h3>
+            <p class="founder-role" data-i18n="founder.role">Fundador · Engenharia, Software &amp; Hardware</p>
+          </div>
+          <p class="founder-prose" data-i18n="founder.p1">A Conditor Tecnologia foi criada por Hamilton Trindade Junior (32 anos, São Paulo/SP) para reunir sob uma mesma marca rigor de engenharia, comunicação objetiva e acabamento limpo.</p>
+          <p class="founder-prose" data-i18n="founder.p2">Por operar de forma solo nesta fase inicial, não existe ruído entre quem entende o pedido e quem executa o trabalho.</p>
+          <div class="founder-facts" id="founder-facts"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. CANAIS DIRETOS E COBERTURA -->
+    <section class="section section-alt" id="canais">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-i18n="channels.eyebrow">05 // CANAIS E COBERTURA</span>
+          <h2 class="section-title" data-i18n="channels.title">Acesso direto e área de atendimento por frente.</h2>
+          <p class="section-lead" data-i18n="channels.lead">Sem formulários perdidos ou filas genéricas. Escolha o canal direto ou confira se sua região é atendida para serviços físicos de hardware.</p>
+        </div>
+
+        <div class="channels-layout">
+          <div class="channels-list">
+            <a class="channel-row" href="https://wa.me/5511993461802" target="_blank" rel="noopener noreferrer">
+              <div>
+                <div class="channel-k" data-i18n="channels.waLabel">WHATSAPP OFICIAL</div>
+                <div class="channel-v">+55 11 99346-1802</div>
+                <div class="channel-d" data-i18n="channels.waDesc">Canal principal para alinhamento e agendamento</div>
+              </div>
+              <span class="channel-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="channel-row" href="mailto:hamiltontri@gmail.com">
+              <div>
+                <div class="channel-k" data-i18n="channels.emailLabel">E-MAIL DIRETO</div>
+                <div class="channel-v">hamiltontri@gmail.com</div>
+                <div class="channel-d" data-i18n="channels.emailDesc">Alternativa para escopos mais extensos ou anexos</div>
+              </div>
+              <span class="channel-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="channel-row" href="https://www.instagram.com/hamiltontrindade/?hl=pt-br" target="_blank" rel="noopener noreferrer">
+              <div>
+                <div class="channel-k" data-i18n="channels.igLabel">INSTAGRAM</div>
+                <div class="channel-v">@hamiltontrindade</div>
+                <div class="channel-d" data-i18n="channels.igDesc">Acompanhamento direto e contato rápido</div>
+              </div>
+              <span class="channel-arrow" aria-hidden="true">→</span>
+            </a>
+            <div class="channel-row">
+              <div>
+                <div class="channel-k" data-i18n="channels.hoursLabel">HORÁRIO E FUSO</div>
+                <div class="channel-v" data-i18n="channels.hoursValue">Atendimento 24h por dia · America/Sao_Paulo</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="coverage-card">
+            <span class="eyebrow" data-i18n="channels.mapTitle">Matriz de cobertura</span>
+            <svg class="coverage-svg" viewBox="0 0 360 202" role="img" aria-label="Mapa esquemático: atendimento remoto Brasil e exterior; hardware na Grande São Paulo e Litoral Paulista">
+              <!-- Grade global -->
+              <path d="M0,40 H360 M0,80 H360 M0,120 H360 M0,160 H360 M60,0 V202 M120,0 V202 M180,0 V202 M240,0 V202 M300,0 V202" stroke="var(--border)" stroke-width="1"/>
+              <!-- Raio remoto -->
+              <circle cx="180" cy="108" r="78" fill="none" stroke="var(--border-strong)" stroke-dasharray="4 4" stroke-width="1.2"/>
+              <circle cx="180" cy="108" r="46" fill="none" stroke="var(--border-strong)" stroke-width="1"/>
+              <!-- Zona local Grande SP & Litoral -->
+              <path d="M164,98 L198,94 L206,118 L188,128 L160,118 Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+              <circle cx="180" cy="108" r="4" fill="var(--accent)"/>
+              <text x="16" y="24" font-family="JetBrains Mono, monospace" font-size="8" fill="var(--ink-muted)">SCOPE // REMOTE: BR + WORLD</text>
+              <text x="192" y="106" font-family="JetBrains Mono, monospace" font-size="8" fill="var(--accent)">SP + LITORAL</text>
+              <text x="16" y="188" font-family="JetBrains Mono, monospace" font-size="8" fill="var(--ink-muted)">HQ: TATUAPÉ · 23°32'S 46°34'W</text>
+            </svg>
+            <div class="coverage-legend">
+              <div class="cov-item">
+                <span class="meta-k" data-i18n="channels.mapRemoteLabel">REMOTO · BRASIL E EXTERIOR</span>
+                <span class="field-hint" data-i18n="channels.mapRemoteScope">Software &amp; Bots · Jogos · Landing Pages · Digital / Social Media</span>
+              </div>
+              <div class="cov-item cov-item--local">
+                <span class="meta-k" data-i18n="channels.mapLocalLabel">LOCAL · GRANDE SP E LITORAL</span>
+                <span class="field-hint" data-i18n="channels.mapLocalScope">Hardware &amp; Overclock · Montagem · Tuning térmico e acústico</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06. FAQ ACESSÍVEL (<details>) -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-i18n="faq.eyebrow">06 // DÚVIDAS FREQUENTES</span>
+          <h2 class="section-title" data-i18n="faq.title">Respostas diretas antes da conversa técnica.</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>
+              <span class="faq-idx">01</span>
+              <span data-i18n="faq.items.coverage.q">Quais regiões vocês atendem presencialmente e quais são remotas?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <p class="faq-answer" data-i18n="faq.items.coverage.a">Software &amp; Bots, jogos, landing pages e Digital / Social Media são atendidos remotamente para todo o Brasil e exterior. Hardware &amp; Overclock atende Grande São Paulo e Litoral Paulista.</p>
+          </details>
+          <details class="faq-item">
+            <summary>
+              <span class="faq-idx">02</span>
+              <span data-i18n="faq.items.pricing.q">Por que não há preços fixos na página?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <p class="faq-answer" data-i18n="faq.items.pricing.a">Todos os serviços operam exclusivamente sob consulta. O orçamento só é fechado após o diagnóstico técnico inicial.</p>
+          </details>
+          <details class="faq-item">
+            <summary>
+              <span class="faq-idx">03</span>
+              <span data-i18n="faq.items.call.q">O horário escolhido no calendário confirma a reunião automaticamente?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <p class="faq-answer" data-i18n="faq.items.call.a">Não. O seletor prepara uma solicitação de horário em Brasília (America/Sao_Paulo) para o WhatsApp. A confirmação acontece na resposta direta de Hamilton.</p>
+          </details>
+          <details class="faq-item">
+            <summary>
+              <span class="faq-idx">04</span>
+              <span data-i18n="faq.items.overclock.q">O overclock e tuning priorizam segurança e durabilidade?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <p class="faq-answer" data-i18n="faq.items.overclock.a">Sim. O foco é estabilidade real sob carga contínua, controle térmico e perfil acústico equilibrado.</p>
+          </details>
+          <details class="faq-item">
+            <summary>
+              <span class="faq-idx">05</span>
+              <span data-i18n="faq.items.timeline.q">Qual é o prazo médio de execução dos projetos?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <p class="faq-answer" data-i18n="faq.items.timeline.a">O prazo varia conforme o escopo validado na conversa técnica e disponibilidade de peças no caso de hardware.</p>
+          </details>
+          <details class="faq-item">
+            <summary>
+              <span class="faq-idx">06</span>
+              <span data-i18n="faq.items.direct.q">Quem vai executar o meu projeto na prática?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <p class="faq-answer" data-i18n="faq.items.direct.a">Diretamente Hamilton Trindade Junior, fundador da Conditor Tecnologia em São Paulo/SP.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07. CHAMADA FINAL -->
+    <section class="closing-band">
+      <div class="container closing-inner">
+        <div class="section-head" style="margin-bottom:0">
+          <span class="eyebrow" data-i18n="closing.eyebrow">PRÓXIMO PASSO</span>
+          <h2 class="closing-title" data-i18n="closing.title">Traga o contexto técnico. Definimos o caminho direto.</h2>
+          <p class="section-lead" data-i18n="closing.lead">Escolha a frente e envie sua solicitação de horário em menos de dois minutos. Retorno direto e sem compromisso comercial.</p>
+        </div>
+        <div class="closing-actions">
+          <a href="#agendamento" class="btn btn-primary" data-i18n="closing.cta">Agendar conversa técnica</a>
+          <a href="https://wa.me/5511993461802" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" data-i18n="closing.secondary">Falar no WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div style="display:grid;gap:0.9rem;align-content:start">
+          <a href="#topo" class="brand-link" data-i18n-aria="a11y.logoHome" aria-label="Conditor Tecnologia — voltar ao topo">
+            <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true">
+              <defs>
+                <mask id="ftr-c-mask">
+                  <rect width="100" height="100" rx="27" fill="#fff"/>
+                  <rect x="22.8" y="22.8" width="54.4" height="54.4" rx="9.5" fill="#000"/>
+                  <rect x="65" y="36.8" width="40" height="26.4" fill="#000"/>
+                  <polygon points="82.8,-2 106,-2 106,38.5 63.2,38.5 63.2,24.8 61.7,24.8" fill="#000"/>
+                  <polygon points="35.1,75.2 48.7,75.2 21.8,107 8.2,107" fill="#000"/>
+                </mask>
+                <clipPath id="ftr-c-clip">
+                  <rect width="100" height="100" rx="27"/>
+                </clipPath>
+              </defs>
+              <rect width="100" height="100" style="fill:var(--ink)" mask="url(#ftr-c-mask)"/>
+              <polygon points="38.7,68.1 91.5,5.0 104,5.0 104,36.8" style="fill:var(--accent)" clip-path="url(#ftr-c-clip)"/>
+            </svg>
+            <span class="brand-wordmark">
+              <span class="brand-wordmark-top">CONDITOR</span>
+              <span class="brand-wordmark-sub">TECNOLOGIA</span>
+            </span>
+          </a>
+          <p class="footer-text" style="max-width:34ch" data-i18n="footer.tagline">Engenharia de precisão sob medida em Software &amp; Bots, Hardware &amp; Overclock e Digital / Social Media.</p>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title" data-i18n="footer.navTitle">NAVEGAÇÃO</h3>
+          <ul class="footer-links">
+            <li><a href="#frentes" data-i18n="nav.fronts">Frentes</a></li>
+            <li><a href="#metodo" data-i18n="nav.method">Método</a></li>
+            <li><a href="#agendamento" data-i18n="nav.cta">Agendar</a></li>
+            <li><a href="#fundador" data-i18n="nav.founder">Fundador</a></li>
+            <li><a href="#faq" data-i18n="nav.faq">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title" data-i18n="footer.contactTitle">CANAIS</h3>
+          <ul class="footer-links">
+            <li><a href="https://wa.me/5511993461802" target="_blank" rel="noopener noreferrer">+55 11 99346-1802</a></li>
+            <li><a href="mailto:hamiltontri@gmail.com">hamiltontri@gmail.com</a></li>
+            <li><a href="https://www.instagram.com/hamiltontrindade/?hl=pt-br" target="_blank" rel="noopener noreferrer">@hamiltontrindade</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title" data-i18n="footer.legalTitle">INSTITUCIONAL</h3>
+          <ul class="footer-links">
+            <li class="footer-text" data-i18n="footer.hoursLine">Atendimento 24h · Fuso America/Sao_Paulo (BRT)</li>
+            <li class="footer-text" data-i18n="footer.coverageLine">Remoto: Brasil e exterior · Hardware: Grande SP e Litoral</li>
+            <li class="pending-marker" data-i18n="footer.entityPending">[VALIDAR: razão social / CNPJ após registro]</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span data-i18n="footer.copyright">© 2026 Conditor Tecnologia. Todos os direitos reservados.</span>
+        <span class="pending-marker" data-i18n="footer.pendingNotice">Prévia técnica — domínio oficial conditor.com.br [VALIDAR: domínio final confirmado]</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./assets/app.9546a30f.js"></script>
+</body>
+</html>

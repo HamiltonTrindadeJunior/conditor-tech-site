@@ -1,0 +1,236 @@
+{
+  "console_errors": [
+    "Failed to load resource: net::ERR_FAILED"
+  ],
+  "page_errors": [],
+  "failed_requests": [],
+  "viewports": [
+    {
+      "size": "360x740",
+      "theme": "dark",
+      "overflow_px": 0
+    },
+    {
+      "size": "360x740",
+      "theme": "light",
+      "overflow_px": 0
+    },
+    {
+      "size": "390x844",
+      "theme": "dark",
+      "overflow_px": 0
+    },
+    {
+      "size": "390x844",
+      "theme": "light",
+      "overflow_px": 0
+    },
+    {
+      "size": "768x1024",
+      "theme": "dark",
+      "overflow_px": 0
+    },
+    {
+      "size": "768x1024",
+      "theme": "light",
+      "overflow_px": 0
+    },
+    {
+      "size": "1024x768",
+      "theme": "dark",
+      "overflow_px": 0
+    },
+    {
+      "size": "1024x768",
+      "theme": "light",
+      "overflow_px": 0
+    },
+    {
+      "size": "1366x768",
+      "theme": "dark",
+      "overflow_px": 0
+    },
+    {
+      "size": "1366x768",
+      "theme": "light",
+      "overflow_px": 0
+    },
+    {
+      "size": "1920x1080",
+      "theme": "dark",
+      "overflow_px": 0
+    },
+    {
+      "size": "1920x1080",
+      "theme": "light",
+      "overflow_px": 0
+    },
+    {
+      "size": "3440x1440",
+      "theme": "dark",
+      "overflow_px": 0
+    },
+    {
+      "size": "3440x1440",
+      "theme": "light",
+      "overflow_px": 0
+    }
+  ],
+  "functional": {
+    "corrupt_storage_boot_theme": "dark",
+    "hero_tab_hardware": "HARDWARE & OVERCLOCK",
+    "filter_hardware_only": [
+      "hardware"
+    ],
+    "cep_box_visible_for_hardware": true,
+    "empty_validation_blocked": true,
+    "empty_err_name": "Informe seu nome (mínimo 2 caracteres).",
+    "cep_invalid": "Formato inválido. Informe exatamente 8 dígitos (ex.: 03306-000).",
+    "cep_inside": "Cobertura confirmada: São Paulo/SP está dentro da região Grande SP / Litoral.",
+    "cep_outside": "Atenção: Rio de Janeiro/RJ parece estar fora da Grande SP e do Litoral Paulista. Envie mesmo assim para avaliar viabilidade ou atendimento remoto.",
+    "calendar_month_changed": true,
+    "qr_svg_rendered": true,
+    "midform_en_lang": "en-US",
+    "midform_en_name_preserved": true,
+    "midform_en_slot_preserved": true,
+    "midform_en_date_formatted": true,
+    "midform_theme_light": true,
+    "whatsapp_opened_count": 1,
+    "whatsapp_url_valid": true,
+    "whatsapp_url_sample": "https://wa.me/5511993461802?text=Hi%20Hamilton!%20I%20would%20like%20to%20request%20a%20technical%20call%20with%20Conditor%20Tecnologia.%0A%",
+    "clear_reset_name": true,
+    "clear_preserved_lang": true,
+    "clear_preserved_theme": true,
+    "mobile_drawer_esc": true,
+    "cep_offline_handled": "Não foi possível consultar agora (falha de conexão ou tempo esgotado). Você ainda pode enviar a solicitação para consulta direta."
+  },
+  "contrast": {
+    "dark": [
+      {
+        "name": "hero-title",
+        "fg": "rgb(244, 245, 247)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 17.84
+      },
+      {
+        "name": "hero-lead",
+        "fg": "rgb(152, 160, 174)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 7.39
+      },
+      {
+        "name": "eyebrow",
+        "fg": "rgb(229, 160, 13)",
+        "bg": "rgb(18, 21, 27)",
+        "ratio": 8.15
+      },
+      {
+        "name": "btn-primary",
+        "fg": "rgb(11, 13, 16)",
+        "bg": "rgb(229, 160, 13)",
+        "ratio": 8.68
+      },
+      {
+        "name": "btn-ghost",
+        "fg": "rgb(244, 245, 247)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 17.84
+      },
+      {
+        "name": "front-summary",
+        "fg": "rgb(152, 160, 174)",
+        "bg": "rgb(18, 21, 27)",
+        "ratio": 6.94
+      },
+      {
+        "name": "method-desc",
+        "fg": "rgb(152, 160, 174)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 7.39
+      },
+      {
+        "name": "footer-text",
+        "fg": "rgb(152, 160, 174)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 7.39
+      }
+    ],
+    "light": [
+      {
+        "name": "hero-title",
+        "fg": "rgb(11, 13, 16)",
+        "bg": "rgb(244, 245, 247)",
+        "ratio": 17.84
+      },
+      {
+        "name": "hero-lead",
+        "fg": "rgb(90, 97, 110)",
+        "bg": "rgb(244, 245, 247)",
+        "ratio": 5.71
+      },
+      {
+        "name": "eyebrow",
+        "fg": "rgb(131, 82, 0)",
+        "bg": "rgb(236, 238, 242)",
+        "ratio": 5.7
+      },
+      {
+        "name": "btn-primary",
+        "fg": "rgb(244, 245, 247)",
+        "bg": "rgb(131, 82, 0)",
+        "ratio": 6.07
+      },
+      {
+        "name": "btn-ghost",
+        "fg": "rgb(11, 13, 16)",
+        "bg": "rgb(244, 245, 247)",
+        "ratio": 17.84
+      },
+      {
+        "name": "front-summary",
+        "fg": "rgb(90, 97, 110)",
+        "bg": "rgb(236, 238, 242)",
+        "ratio": 5.36
+      },
+      {
+        "name": "method-desc",
+        "fg": "rgb(90, 97, 110)",
+        "bg": "rgb(244, 245, 247)",
+        "ratio": 5.71
+      },
+      {
+        "name": "footer-text",
+        "fg": "rgb(90, 97, 110)",
+        "bg": "rgb(244, 245, 247)",
+        "ratio": 5.71
+      }
+    ]
+  },
+  "fonts": [
+    "Sora (600 700)",
+    "IBM Plex Sans (400 600)",
+    "JetBrains Mono (400 500)"
+  ],
+  "headings": [
+    "H1: Engenharia de precisão para software, hardware e",
+    "H2: Três frentes técnicas, um único padrão de execuç",
+    "H3: Software, aplicativos, jogos, landing pages e bo",
+    "H3: Montagem customizada, tuning térmico e overclock",
+    "H3: Presença digital, social media e direção de iden",
+    "H2: Do diagnóstico à entrega sem intermediários.",
+    "H3: Diagnóstico técnico",
+    "H3: Arquitetura e escopo",
+    "H3: Execução e validação",
+    "H3: Entrega documentada",
+    "H2: Solicitar conversa técnica.",
+    "H3: Resumo da solicitação",
+    "H2: Atendimento direto com quem projeta e executa.",
+    "H3: Hamilton Trindade Junior",
+    "H2: Acesso direto e área de atendimento por frente.",
+    "H2: Respostas diretas antes da conversa técnica.",
+    "H2: Traga o contexto técnico. Definimos o caminho di",
+    "H3: NAVEGAÇÃO",
+    "H3: CANAIS",
+    "H3: INSTITUCIONAL"
+  ]
+}
