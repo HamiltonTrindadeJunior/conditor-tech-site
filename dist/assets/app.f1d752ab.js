@@ -1,4 +1,4 @@
-import { SITE_CONFIG, I18N } from './data.6b37b96b.js';
+import { SITE_CONFIG, I18N } from './data.da2366e7.js';
 import { renderQRSvgElement } from './qrcode.20f10181.js';
 const THEME_KEY = 'conditor.theme.v1';
 const LANG_KEY = 'conditor.lang.v1';
@@ -805,7 +805,7 @@ function initStudioClock() {
 }
 async function ensureSchedulerLoaded() {
   if (schedulerApi) return schedulerApi;
-  const mod = await import('./scheduler.a09fd770.js');
+  const mod = await import('./scheduler.5696376e.js');
   schedulerApi = mod.initScheduler({ getLang: () => currentLang, showToast });
   return schedulerApi;
 }
@@ -840,7 +840,32 @@ function registerServiceWorker() {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
+function initBootLoader() {
+  const loader = document.getElementById('boot-loader');
+  const fill = document.getElementById('boot-bar-fill');
+  const status = document.getElementById('boot-status-text');
+  const pct = document.getElementById('boot-pct');
+  if (!loader) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    loader.classList.add('is-done');
+    return;
+  }
+  const steps = [
+    { p: 36, t: 'INIT // CONDITOR.CORE', d: 80 },
+    { p: 72, t: 'MOD // WEB · HW · DIGITAL', d: 340 },
+    { p: 100, t: 'SYS // READY', d: 680 },
+  ];
+  for (const s of steps) {
+    setTimeout(() => {
+      if (fill) fill.style.width = `${s.p}%`;
+      if (status) status.textContent = s.t;
+      if (pct) pct.textContent = `${s.p}%`;
+    }, s.d);
+  }
+  setTimeout(() => loader.classList.add('is-done'), 940);
+}
 document.addEventListener('DOMContentLoaded', () => {
+  initBootLoader();
   currentLang = getInitialLang();
   applyTheme(getInitialTheme());
   applyLanguage(currentLang);

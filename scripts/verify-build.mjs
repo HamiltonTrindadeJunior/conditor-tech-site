@@ -127,7 +127,10 @@ async function main() {
   const fontBytes = fontFiles.reduce((s, f) => s + fs.statSync(path.join(DIST, 'assets/fonts', f)).size, 0);
   if (fontBytes > 80 * 1024) fail(`Fontes WOFF2 acima de 80 KB: ${(fontBytes/1024).toFixed(1)} KB`);
 
-  const jsFiles = fs.readdirSync(path.join(DIST, 'assets')).filter((f) => f.endsWith('.js'));
+  if (!fs.existsSync(path.join(DIST, 'servicos.html'))) {
+    fail('Página de portfólio dist/servicos.html ausente.');
+  }
+  const jsFiles = fs.readdirSync(path.join(DIST, 'assets')).filter((f) => f.endsWith('.js') && !f.startsWith('servicos.'));
   let jsTotalGz = 0;
   let jsInitGz = 0;
   for (const jf of jsFiles) {

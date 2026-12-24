@@ -951,7 +951,33 @@ function registerServiceWorker() {
   });
 }
 
+function initBootLoader() {
+  const loader = document.getElementById('boot-loader');
+  const fill = document.getElementById('boot-bar-fill');
+  const status = document.getElementById('boot-status-text');
+  const pct = document.getElementById('boot-pct');
+  if (!loader) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    loader.classList.add('is-done');
+    return;
+  }
+  const steps = [
+    { p: 36, t: 'INIT // CONDITOR.CORE', d: 80 },
+    { p: 72, t: 'MOD // WEB · HW · DIGITAL', d: 340 },
+    { p: 100, t: 'SYS // READY', d: 680 },
+  ];
+  for (const s of steps) {
+    setTimeout(() => {
+      if (fill) fill.style.width = `${s.p}%`;
+      if (status) status.textContent = s.t;
+      if (pct) pct.textContent = `${s.p}%`;
+    }, s.d);
+  }
+  setTimeout(() => loader.classList.add('is-done'), 940);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  initBootLoader();
   currentLang = getInitialLang();
   applyTheme(getInitialTheme());
   applyLanguage(currentLang);

@@ -26,6 +26,7 @@
   <meta name="twitter:description" content="Sites, sistemas, apps e engenharia de precisão sob medida.">
 
   <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/img/favicon-32.png">
   <link rel="apple-touch-icon" href="./assets/img/icon-192.png">
   <link rel="manifest" href="./manifest.webmanifest">
 
@@ -323,8 +324,38 @@
   </style>
 
   <link rel="stylesheet" href="./assets/styles.css">
+  <link rel="stylesheet" href="./assets/servicos.css">
 </head>
 <body>
+  <!-- Tela de Loading Tecnológica Conditor -->
+  <div class="boot-loader" id="boot-loader" role="status" aria-label="Inicializando Conditor Tecnologia">
+    <div class="boot-loader-grid" aria-hidden="true"></div>
+    <div class="boot-scanline" aria-hidden="true"></div>
+    <div class="boot-core">
+      <span class="boot-corner boot-corner--tl" aria-hidden="true"></span>
+      <span class="boot-corner boot-corner--tr" aria-hidden="true"></span>
+      <span class="boot-corner boot-corner--bl" aria-hidden="true"></span>
+      <span class="boot-corner boot-corner--br" aria-hidden="true"></span>
+      <div class="boot-logo-wrap">
+        <span class="boot-orbit" aria-hidden="true"></span>
+        <svg class="boot-logo-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <mask id="idx-bl-mask"><rect width="100" height="100" rx="27" fill="#fff"/><rect x="22.8" y="22.8" width="54.4" height="54.4" rx="9.5" fill="#000"/><rect x="65" y="36.8" width="40" height="26.4" fill="#000"/><polygon points="82.8,-2 106,-2 106,38.5 63.2,38.5 63.2,24.8 61.7,24.8" fill="#000"/><polygon points="35.1,75.2 48.7,75.2 21.8,107 8.2,107" fill="#000"/></mask>
+            <clipPath id="idx-bl-clip"><rect width="100" height="100" rx="27"/></clipPath>
+          </defs>
+          <rect width="100" height="100" style="fill:var(--ink)" mask="url(#idx-bl-mask)"/>
+          <polygon points="38.7,68.1 91.5,5.0 104,5.0 104,36.8" style="fill:var(--accent)" clip-path="url(#idx-bl-clip)"/>
+        </svg>
+      </div>
+      <div class="boot-brand"><strong>CONDITOR</strong><span>TECNOLOGIA</span></div>
+      <div class="boot-bar-track"><div class="boot-bar-fill" id="boot-bar-fill"></div></div>
+      <div class="boot-status-row">
+        <span id="boot-status-text">INIT // CONDITOR.CORE</span>
+        <span id="boot-pct">12%</span>
+      </div>
+    </div>
+  </div>
+
   <a href="#main-content" class="skip-link" data-i18n="a11y.skipToContent">Pular para o conteúdo principal</a>
 
   <!-- Efeitos sutis de cursor (GPU, apenas desktop pointer:fine) -->
@@ -358,6 +389,7 @@
 
       <nav class="desktop-nav" data-i18n-aria="a11y.mainNav" aria-label="Navegação principal">
         <a href="#frentes" data-i18n="nav.fronts">Frentes</a>
+        <a href="./servicos.html" data-i18n="nav.services">Serviços</a>
         <a href="#metodo" data-i18n="nav.method">Método</a>
         <a href="#avaliacoes" data-i18n="nav.reviews">Avaliações</a>
         <a href="#fundador" data-i18n="nav.founder">Fundador</a>
@@ -404,6 +436,7 @@
     </div>
     <nav class="drawer-nav">
       <a href="#frentes" data-i18n="nav.fronts">Frentes</a>
+      <a href="./servicos.html" data-i18n="nav.services">Serviços</a>
       <a href="#metodo" data-i18n="nav.method">Método</a>
       <a href="#avaliacoes" data-i18n="nav.reviews">Avaliações</a>
       <a href="#instagram" data-i18n="instagramSpot.cta">Instagram</a>
@@ -645,6 +678,15 @@
               <button type="button" class="btn btn-primary btn-sm" data-select-front="digital" data-i18n="fronts.items.digital.cta">Solicitar: Digital / Social Media</button>
             </div>
           </article>
+        </div>
+
+        <div class="portfolio-bridge spotlight-card" data-reveal>
+          <div class="portfolio-bridge-copy">
+            <span class="eyebrow" data-i18n="fronts.portfolioBridgeEyebrow">PORTFÓLIO DE SERVIÇOS</span>
+            <h3 class="portfolio-bridge-title" data-i18n="fronts.portfolioBridgeTitle">Conheça a página dedicada de Serviços &amp; Portfólio.</h3>
+            <p class="field-hint" data-i18n="fronts.portfolioBridgeDesc">Vitrine em construção com a linha completa de projetos da Conditor em Sites, Sistemas, Apps, Hardware e Digital.</p>
+          </div>
+          <a href="./servicos.html" class="btn btn-primary" data-i18n="fronts.portfolioBridgeCta">Abrir Serviços →</a>
         </div>
       </div>
     </section>
@@ -1042,6 +1084,7 @@
           <h3 class="footer-col-title" data-i18n="footer.navTitle">NAVEGAÇÃO</h3>
           <ul class="footer-links">
             <li><a href="#frentes" data-i18n="nav.fronts">Frentes</a></li>
+            <li><a href="./servicos.html" data-i18n="nav.services">Serviços</a></li>
             <li><a href="#metodo" data-i18n="nav.method">Método</a></li>
             <li><a href="#avaliacoes" data-i18n="nav.reviews">Avaliações</a></li>
             <li><a href="#agendamento" data-i18n="nav.cta">Agendar</a></li>

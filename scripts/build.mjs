@@ -72,12 +72,16 @@ function build() {
     copyDir(path.join(ROOT, 'assets/audio'), path.join(DIST, 'assets/audio'));
   }
 
-  // 2. Processa CSS complementar com hash
+  // 2. Processa CSS complementar e portfólio com hash
   const rawCss = fs.readFileSync(path.join(ROOT, 'assets/styles.css'), 'utf8');
   const minCss = minifyCss(rawCss);
-  const cssHash = sha8(minCss);
-  const cssOutName = `styles.${cssHash}.css`;
+  const cssOutName = `styles.${sha8(minCss)}.css`;
   fs.writeFileSync(path.join(DIST, 'assets', cssOutName), minCss, 'utf8');
+
+  const rawPfCss = fs.readFileSync(path.join(ROOT, 'assets/servicos.css'), 'utf8');
+  const minPfCss = minifyCss(rawPfCss);
+  const pfCssOutName = `servicos.${sha8(minPfCss)}.css`;
+  fs.writeFileSync(path.join(DIST, 'assets', pfCssOutName), minPfCss, 'utf8');
 
   // 3. Processa módulos JS em ordem topológica para resolver hashes de import
   const dataMin = stripJsCommentsLightweight(fs.readFileSync(path.join(ROOT, 'assets/data.js'), 'utf8'));
@@ -101,17 +105,35 @@ function build() {
   const appOut = `app.${sha8(appRaw)}.js`;
   fs.writeFileSync(path.join(DIST, 'assets', appOut), appRaw, 'utf8');
 
-  // 4. Processa index.html (minifica CSS inline crítico + atualiza referências com hash)
+  const pfJsRaw = stripJsCommentsLightweight(fs.readFileSync(path.join(ROOT, 'assets/servicos.js'), 'utf8'))
+    .replace('./data.js', `./${dataOut}`);
+  const pfJsOut = `servicos.${sha8(pfJsRaw)}.js`;
+  fs.writeFileSync(path.join(DIST, 'assets', pfJsOut), pfJsRaw, 'utf8');
+
+  // 4. Processa index.html e servicos.html (minifica CSS inline crítico + atualiza hashes)
   let html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   html = html.replace(/<style id="critical-css">([\s\S]*?)<\/style>/, (_, inner) => {
     return `<style id="critical-css">${minifyCss(inner)}</style>`;
   });
   html = html.replace('./assets/styles.css', `./assets/${cssOutName}`);
+  html = html.replace('./assets/servicos.css', `./assets/${pfCssOutName}`);
   html = html.replace('./assets/app.js', `./assets/${appOut}`);
   if (isProd) {
     html = html.replace('<meta name="robots" content="noindex, nofollow">', '<meta name="robots" content="index, follow">');
   }
   fs.writeFileSync(path.join(DIST, 'index.html'), html, 'utf8');
+
+  let pfHtml = fs.readFileSync(path.join(ROOT, 'servicos.html'), 'utf8');
+  pfHtml = pfHtml.replace(/<style id="critical-css">([\s\S]*?)<\/style>/, (_, inner) => {
+    return `<style id="critical-css">${minifyCss(inner)}</style>`;
+  });
+  pfHtml = pfHtml.replace('./assets/styles.css', `./assets/${cssOutName}`);
+  pfHtml = pfHtml.replace('./assets/servicos.css', `./assets/${pfCssOutName}`);
+  pfHtml = pfHtml.replace('./assets/servicos.js', `./assets/${pfJsOut}`);
+  if (isProd) {
+    pfHtml = pfHtml.replace('<meta name="robots" content="noindex, nofollow">', '<meta name="robots" content="index, follow">');
+  }
+  fs.writeFileSync(path.join(DIST, 'servicos.html'), pfHtml, 'utf8');
 
   // 5. Copia arquivos raiz (manifest, sitemap, CNAME apenas quando --custom-domain) e versiona sw.js
   const withCustomDomain = process.argv.includes('--custom-domain');

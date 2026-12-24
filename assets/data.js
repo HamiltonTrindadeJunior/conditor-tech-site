@@ -172,6 +172,7 @@ export const I18N = {
     },
     nav: {
       fronts: 'Frentes',
+      services: 'Serviços',
       method: 'Método',
       reviews: 'Avaliações',
       founder: 'Fundador',
@@ -230,6 +231,10 @@ export const I18N = {
       divisionLabel: 'ESCALA PREVISTA',
       featuredTag: 'MAIS PROCURADA',
       ctaPrefix: 'Solicitar conversa:',
+      portfolioBridgeEyebrow: 'PORTFÓLIO DE SERVIÇOS',
+      portfolioBridgeTitle: 'Conheça a página dedicada de Serviços & Portfólio.',
+      portfolioBridgeDesc: 'Vitrine em construção com a linha completa de projetos da Conditor em Sites, Sistemas, Apps, Hardware e Digital.',
+      portfolioBridgeCta: 'Abrir Serviços →',
       items: {
         software: {
           tag: '01 // SITES, SISTEMAS, APPS & BOTS',
@@ -580,6 +585,7 @@ export const I18N = {
     },
     nav: {
       fronts: 'Divisions',
+      services: 'Services',
       method: 'Method',
       reviews: 'Reviews',
       founder: 'Founder',
@@ -638,6 +644,10 @@ export const I18N = {
       divisionLabel: 'PLANNED SCALE',
       featuredTag: 'HIGH DEMAND',
       ctaPrefix: 'Request call:',
+      portfolioBridgeEyebrow: 'SERVICE PORTFOLIO',
+      portfolioBridgeTitle: 'Explore our dedicated Services & Portfolio page.',
+      portfolioBridgeDesc: 'Showcase under construction covering Conditor work across Websites, Systems, Apps, Hardware and Digital.',
+      portfolioBridgeCta: 'Open Services →',
       items: {
         software: {
           tag: '01 // WEBSITES, SYSTEMS, APPS & BOTS',
