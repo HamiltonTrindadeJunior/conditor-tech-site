@@ -65,9 +65,12 @@ function build() {
   ensureCleanDir(DIST);
   fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
 
-  // 1. Copia fontes e imagens estáticas
+  // 1. Copia fontes, imagens e áudio estático
   copyDir(path.join(ROOT, 'assets/fonts'), path.join(DIST, 'assets/fonts'));
   copyDir(path.join(ROOT, 'assets/img'), path.join(DIST, 'assets/img'));
+  if (fs.existsSync(path.join(ROOT, 'assets/audio'))) {
+    copyDir(path.join(ROOT, 'assets/audio'), path.join(DIST, 'assets/audio'));
+  }
 
   // 2. Processa CSS complementar com hash
   const rawCss = fs.readFileSync(path.join(ROOT, 'assets/styles.css'), 'utf8');
@@ -93,6 +96,7 @@ function build() {
 
   const appRaw = stripJsCommentsLightweight(fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8'))
     .replace('./data.js', `./${dataOut}`)
+    .replace('./qrcode.js', `./${qrOut}`)
     .replace('./scheduler.js', `./${schOut}`);
   const appOut = `app.${sha8(appRaw)}.js`;
   fs.writeFileSync(path.join(DIST, 'assets', appOut), appRaw, 'utf8');

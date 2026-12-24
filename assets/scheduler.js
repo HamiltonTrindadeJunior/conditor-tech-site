@@ -64,6 +64,21 @@ function formatMonthLabel(year, month, lang) {
   return raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : raw;
 }
 
+function getDateBlockReason(iso, lang = 'pt-BR') {
+  const parsed = parseISO(iso);
+  if (!parsed) return { blocked: true, type: 'invalid', label: '' };
+  const spToday = getTodaySP();
+  if (iso < spToday.iso) return { blocked: true, type: 'past', label: '' };
+  if (SITE_CONFIG.schedule.blockSundays && parsed.date.getUTCDay() === 0) {
+    return { blocked: true, type: 'sunday', label: '' };
+  }
+  const hol = SITE_CONFIG.schedule.holidays && SITE_CONFIG.schedule.holidays[iso];
+  if (hol) {
+    return { blocked: true, type: 'holiday', label: hol[lang] || hol['pt-BR'] || '' };
+  }
+  return { blocked: false, type: 'open', label: '' };
+}
+
 function safeLoadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -71,7 +86,7 @@ function safeLoadState() {
     const obj = JSON.parse(raw);
     if (!obj || typeof obj !== 'object') return {};
     const validFronts = new Set(SITE_CONFIG.fronts.map((f) => f.id));
-    const todayIso = getTodaySP().iso;
+    const dateOk = typeof obj.dateIso === 'string' && !getDateBlockReason(obj.dateIso).blocked;
     return {
       front: validFronts.has(obj.front) ? obj.front : 'software',
       name: typeof obj.name === 'string' ? obj.name.slice(0, 120) : '',
@@ -79,7 +94,7 @@ function safeLoadState() {
       scope: typeof obj.scope === 'string' ? obj.scope.slice(0, 1000) : '',
       notes: typeof obj.notes === 'string' ? obj.notes.slice(0, 500) : '',
       cep: typeof obj.cep === 'string' ? obj.cep.replace(/\D/g, '').slice(0, 8) : '',
-      dateIso: typeof obj.dateIso === 'string' && parseISO(obj.dateIso) && obj.dateIso >= todayIso ? obj.dateIso : '',
+      dateIso: dateOk ? obj.dateIso : '',
       slot: typeof obj.slot === 'string' && SITE_CONFIG.schedule.timeSlots.includes(obj.slot) ? obj.slot : '',
     };
   } catch {
@@ -250,7 +265,7 @@ export function initScheduler({ getLang, showToast }) {
       d.greeting,
       `${d.front}: ${getFrontTitle(state.front)}`,
       state.name.trim() ? `${d.name}: ${state.name.trim()}` : '',
-      state.dateIso ? `${d.schedule}: ${formatReadableDate(state.dateIso, getLang())}${state.slot ? ` ${state.slot}` : ''} BRT` : '',
+      state.dateIso ? `${d.schedule}: ${formatReadableDate(state.dateIso, getLang())}${state.slot ? ` ${state.slot}` : ''}` : '',
       d.pricing,
     ].filter(Boolean).join('\n');
     return buildWhatsAppUrl(shortLines);
@@ -385,24 +400,34 @@ export function initScheduler({ getLang, showToast }) {
 
     for (let day = 1; day <= daysInMonth; day++) {
       const iso = toISO(state.viewYear, state.viewMonth, day);
-      const isPast = iso < spToday.iso;
+      const reason = getDateBlockReason(iso, lang);
+      const isDisabled = reason.blocked;
       const isToday = iso === spToday.iso;
-      const isSelected = iso === state.dateIso;
+      const isSelected = iso === state.dateIso && !isDisabled;
 
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'cal-day';
       if (isToday) btn.classList.add('is-today');
       if (isSelected) btn.classList.add('is-selected');
+      if (reason.type === 'holiday') btn.classList.add('is-holiday');
+      if (reason.type === 'sunday') btn.classList.add('is-sunday');
       btn.dataset.iso = iso;
       btn.textContent = String(day);
-      btn.disabled = isPast;
+      btn.disabled = isDisabled;
       btn.setAttribute('aria-pressed', String(isSelected));
-      btn.setAttribute('aria-label', `${day} — ${formatReadableDate(iso, lang)}, ${isPast ? d.dayPast : d.dayAvailable}`);
+      let statusLabel = d.dayAvailable;
+      if (reason.type === 'past') statusLabel = d.dayPast;
+      else if (reason.type === 'sunday') statusLabel = d.daySunday;
+      else if (reason.type === 'holiday') {
+        statusLabel = d.dayHoliday.replace('{name}', reason.label);
+        btn.title = reason.label;
+      }
+      btn.setAttribute('aria-label', `${day} — ${formatReadableDate(iso, lang)}, ${statusLabel}`);
       if (isToday) btn.setAttribute('aria-current', 'date');
 
       btn.addEventListener('click', () => {
-        if (isPast) return;
+        if (isDisabled) return;
         state.dateIso = iso;
         clearFieldError(els.errDate);
         safeSaveState(state);
@@ -444,7 +469,7 @@ export function initScheduler({ getLang, showToast }) {
       btn.className = 'slot-btn';
       btn.textContent = slot;
       btn.setAttribute('aria-pressed', String(state.slot === slot));
-      btn.setAttribute('aria-label', `${slot} BRT — ${dict().scheduler.slotAvailable}`);
+      btn.setAttribute('aria-label', `${slot} — ${dict().scheduler.slotAvailable}`);
       btn.addEventListener('click', () => {
         state.slot = slot;
         clearFieldError(els.errSlot);
@@ -466,7 +491,7 @@ export function initScheduler({ getLang, showToast }) {
       : d.reviewNone;
 
     els.selectedDateOut.textContent = state.dateIso ? formatReadableDate(state.dateIso, lang) : d.noDateSelected;
-    els.selectedSlotOut.textContent = state.slot ? `${state.slot} BRT` : d.noSlotSelected;
+    els.selectedSlotOut.textContent = state.slot ? state.slot : d.noSlotSelected;
 
     els.reviewFront.textContent = frontTitle;
     els.reviewCoverage.textContent = cov;
@@ -477,10 +502,8 @@ export function initScheduler({ getLang, showToast }) {
       els.reviewMessage.value = msg;
     }
 
-    // Faixa compacta mobile
     els.mobileStripText.textContent = `${frontTitle}${state.dateIso ? ` · ${whenText}` : ''}`;
 
-    // QR code local atualizado
     const qrUrl = buildCompactQrUrl();
     const svg = renderQRSvgElement(qrUrl, { label: dict().a11y.qrLabel, sizePx: 104 });
     els.qrContainer.replaceChildren(svg);
@@ -517,7 +540,6 @@ export function initScheduler({ getLang, showToast }) {
     const d = dict().scheduler;
     clearAllErrors();
     let firstInvalid = null;
-    const spToday = getTodaySP();
 
     if (!SITE_CONFIG.fronts.some((f) => f.id === state.front)) {
       setFieldError(els.errFront, d.errFront);
@@ -539,8 +561,8 @@ export function initScheduler({ getLang, showToast }) {
       setFieldError(els.errScope, d.errScope, els.scope);
       firstInvalid = firstInvalid || els.scope;
     }
-    // Revalida data no momento da submissão (bloqueia datas passadas mesmo se a aba ficar aberta após meia-noite)
-    if (!state.dateIso || !parseISO(state.dateIso) || state.dateIso < spToday.iso) {
+    // Revalida data no momento da submissão (bloqueia passadas, domingos e feriados)
+    if (!state.dateIso || getDateBlockReason(state.dateIso, getLang()).blocked) {
       setFieldError(els.errDate, d.errDate);
       firstInvalid = firstInvalid || els.calGrid.querySelector('button:not(:disabled)');
     }

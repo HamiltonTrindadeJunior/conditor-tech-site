@@ -1,22 +1,30 @@
 /**
- * Conditor Tecnologia — Controlador Principal da Interface
+ * Conditor Tecnologia — Controlador Principal da Interface (v2)
  * ----------------------------------------------------------------------------
- * - Tema Dark-first (#0B0D10) / Light (#F4F5F7) com localStorage seguro
- *   e suporte à View Transitions API (com AbortError guard + reduced motion)
- * - Troca instantânea de idioma (pt-BR <-> en-US) sem recarregar a página,
- *   preservando integralmente estado do formulário, agenda e tema
- * - Menu mobile drawer acessível com focus trap e Esc
- * - Esquema interativo do Hero e filtros da vitrine de frentes
- * - Carregamento modular do motor de agendamento
+ * - Tema Dark-first / Light com View Transitions API e localStorage seguro
+ * - Troca instantânea de idioma (pt-BR <-> en-US) preservando estado
+ * - Botão de música ambiente em loop (preload none, carrega sob demanda)
+ * - Botão de adicionar aplicativo (PWA beforeinstallprompt + guia iOS/Android)
+ * - Chat flutuante "Guia rápido" local (sem API externa)
+ * - Efeito sutil no mouse (spotlight + retículo) e spotlight nos cards
+ * - Efeito de rolagem (Scroll Reveal + parallax no grid + barra de progresso)
+ * - Emblema 3D "Arco de Forja" respondendo ao mouse e ao scroll
+ * - QR Code local do Instagram na seção temática
+ * - Renderização dinâmica de pills, reviews, destaques e relógio local
  */
 
 import { SITE_CONFIG, I18N } from './data.js';
+import { renderQRSvgElement } from './qrcode.js';
 
 const THEME_KEY = 'conditor.theme.v1';
 const LANG_KEY = 'conditor.lang.v1';
 
 let currentLang = 'pt-BR';
 let schedulerApi = null;
+let deferredInstallPrompt = null;
+let audioEl = null;
+let audioPlaying = false;
+let chatHistory = [];
 
 function readStorage(key) {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -33,16 +41,13 @@ function lookupKey(obj, path) {
 function getInitialTheme() {
   const saved = readStorage(THEME_KEY);
   if (saved === 'dark' || saved === 'light') return saved;
-  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-    return 'light';
-  }
-  return 'dark'; // Dark-first oficial Conditor
+  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) return 'light';
+  return 'dark';
 }
 
 function getInitialLang() {
   const saved = readStorage(LANG_KEY);
-  if (saved === 'pt-BR' || saved === 'en-US') return saved;
-  return 'pt-BR';
+  return saved === 'en-US' ? 'en-US' : 'pt-BR';
 }
 
 function showToast(message, type = 'info') {
@@ -64,10 +69,7 @@ function showToast(message, type = 'info') {
 
   toast.append(text, close);
   region.appendChild(toast);
-
-  setTimeout(() => {
-    if (toast.parentNode) toast.remove();
-  }, 5500);
+  setTimeout(() => { if (toast.parentNode) toast.remove(); }, 5500);
 }
 
 function runViewTransition(fn) {
@@ -75,15 +77,9 @@ function runViewTransition(fn) {
   if (!reduce && typeof document.startViewTransition === 'function') {
     try {
       const t = document.startViewTransition(fn);
-      if (t && t.finished) {
-        t.finished.catch((err) => {
-          if (err && err.name === 'AbortError') return;
-        });
-      }
+      if (t && t.finished) t.finished.catch(() => {});
       return;
-    } catch {
-      // Fallback instantâneo
-    }
+    } catch { /* fallback */ }
   }
   fn();
 }
@@ -92,10 +88,8 @@ function applyTheme(theme) {
   const safe = theme === 'light' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', safe);
   writeStorage(THEME_KEY, safe);
-
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) metaTheme.setAttribute('content', safe === 'light' ? '#F4F5F7' : '#0B0D10');
-
   const btn = document.getElementById('theme-toggle');
   if (btn) {
     const a11y = I18N[currentLang].a11y;
@@ -106,71 +100,39 @@ function applyTheme(theme) {
   }
 }
 
-function applyLanguage(lang) {
-  currentLang = lang === 'en-US' ? 'en-US' : 'pt-BR';
-  const d = I18N[currentLang];
-  document.documentElement.lang = currentLang;
-  writeStorage(LANG_KEY, currentLang);
-
-  // Metadados SEO dinâmicos
-  document.title = d.meta.title;
-  const metaDesc = document.querySelector('meta[name="description"]');
-  if (metaDesc) metaDesc.setAttribute('content', d.meta.description);
-  const ogTitle = document.querySelector('meta[property="og:title"]');
-  if (ogTitle) ogTitle.setAttribute('content', d.meta.title);
-  const ogDesc = document.querySelector('meta[property="og:description"]');
-  if (ogDesc) ogDesc.setAttribute('content', d.meta.description);
-  const ogLocale = document.querySelector('meta[property="og:locale"]');
-  if (ogLocale) ogLocale.setAttribute('content', d.meta.ogLocale);
-
-  // Textos declarativos via data-i18n
-  document.querySelectorAll('[data-i18n]').forEach((el) => {
-    const val = lookupKey(d, el.dataset.i18n);
-    if (typeof val === 'string') {
-      el.textContent = val.replace('{year}', String(new Date().getFullYear()));
-    }
-  });
-
-  // Placeholders via data-i18n-placeholder
-  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
-    const val = lookupKey(d, el.dataset.i18nPlaceholder);
-    if (typeof val === 'string') el.setAttribute('placeholder', val);
-  });
-
-  // Atributos aria-label via data-i18n-aria
-  document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
-    const val = lookupKey(d, el.dataset.i18nAria);
-    if (typeof val === 'string') el.setAttribute('aria-label', val);
-  });
-
-  // Botão idioma
-  const langBtn = document.getElementById('lang-toggle');
-  if (langBtn) {
-    langBtn.textContent = currentLang === 'pt-BR' ? 'EN' : 'PT';
-    langBtn.setAttribute('aria-label', d.a11y.langSwitch);
+function renderHeroTags() {
+  const strip = document.getElementById('hero-tag-strip');
+  if (!strip) return;
+  strip.replaceChildren();
+  for (const tag of I18N[currentLang].hero.highlightTags) {
+    const span = document.createElement('span');
+    span.className = 'hero-tag';
+    span.textContent = tag;
+    strip.appendChild(span);
   }
-
-  // Atualiza rótulo acessível do botão de tema
-  applyTheme(document.documentElement.getAttribute('data-theme') || 'dark');
-
-  // Re-renderiza listas dinâmicas (deliverables, facts)
-  renderFrontDeliverables();
-  renderFounderFacts();
-  updateHeroSchematic(activeSchematic);
-
-  if (schedulerApi) schedulerApi.refreshLanguage();
 }
 
-function renderFrontDeliverables() {
+function renderFrontDeliverablesAndPills() {
   const d = I18N[currentLang];
   for (const front of SITE_CONFIG.fronts) {
     const ul = document.querySelector(`[data-deliverables="${front.id}"]`);
-    if (!ul) continue;
-    ul.replaceChildren();
-    for (const item of d.fronts.items[front.id].deliverables) {
-      const li = document.createElement('li');
-      li.textContent = item;
-      ul.appendChild(li);
+    if (ul) {
+      ul.replaceChildren();
+      for (const item of d.fronts.items[front.id].deliverables) {
+        const li = document.createElement('li');
+        li.textContent = item;
+        ul.appendChild(li);
+      }
+    }
+    const pillsWrap = document.querySelector(`[data-pills="${front.id}"]`);
+    if (pillsWrap) {
+      pillsWrap.replaceChildren();
+      for (const pill of d.fronts.items[front.id].pills) {
+        const sp = document.createElement('span');
+        sp.className = 'front-pill';
+        sp.textContent = pill;
+        pillsWrap.appendChild(sp);
+      }
     }
   }
 }
@@ -178,9 +140,8 @@ function renderFrontDeliverables() {
 function renderFounderFacts() {
   const grid = document.getElementById('founder-facts');
   if (!grid) return;
-  const facts = I18N[currentLang].founder.facts;
   grid.replaceChildren();
-  for (const f of facts) {
+  for (const f of I18N[currentLang].founder.facts) {
     const cell = document.createElement('div');
     cell.className = 'fact-cell';
     const k = document.createElement('span');
@@ -194,45 +155,94 @@ function renderFounderFacts() {
   }
 }
 
+function renderReviews() {
+  const grid = document.getElementById('reviews-grid');
+  if (!grid || !SITE_CONFIG.flags.showReviews) return;
+  const d = I18N[currentLang].reviews;
+  const NS = 'http://www.w3.org/2000/svg';
+  grid.replaceChildren();
+  for (const rev of SITE_CONFIG.reviews) {
+    const copy = d.items[rev.id];
+    if (!copy) continue;
+    const card = document.createElement('article');
+    card.className = 'review-card spotlight-card';
+    card.setAttribute('data-reveal', '');
+
+    const top = document.createElement('div');
+    top.style.display = 'grid';
+    top.style.gap = '0.9rem';
+
+    const stars = document.createElement('div');
+    stars.className = 'review-stars';
+    stars.setAttribute('aria-label', `${rev.rating} / 5`);
+    for (let i = 0; i < rev.rating; i++) {
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('width', '14');
+      svg.setAttribute('height', '14');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('fill', 'currentColor');
+      svg.setAttribute('aria-hidden', 'true');
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5-4.8-4.6 6.6-.9L12 2.5z');
+      svg.appendChild(p);
+      stars.appendChild(svg);
+    }
+
+    const q = document.createElement('p');
+    q.className = 'review-quote';
+    q.textContent = copy.quote;
+    top.append(stars, q);
+
+    const author = document.createElement('div');
+    author.className = 'review-author';
+    const av = document.createElement('span');
+    av.className = 'review-avatar';
+    av.setAttribute('aria-hidden', 'true');
+    av.textContent = rev.initials;
+    const info = document.createElement('div');
+    const name = document.createElement('div');
+    name.className = 'review-name';
+    name.textContent = copy.name;
+    const meta = document.createElement('div');
+    meta.className = 'review-meta';
+    meta.textContent = `${copy.role} · ${rev.city}`;
+    info.append(name, meta);
+    author.append(av, info);
+
+    card.append(top, author);
+    grid.appendChild(card);
+  }
+  bindRevealElements();
+  bindSpotlightCards();
+}
+
+function renderInstagramQr() {
+  const box = document.getElementById('ig-qr-box');
+  if (!box) return;
+  const svg = renderQRSvgElement(SITE_CONFIG.channels.instagramUrl, {
+    label: I18N[currentLang].a11y.igQrLabel,
+    sizePx: 220,
+  });
+  box.replaceChildren(svg);
+}
+
 let activeSchematic = 'software';
 
 function updateHeroSchematic(frontId) {
   activeSchematic = frontId;
   const d = I18N[currentLang].hero;
   const map = {
-    software: {
-      title: d.schematicSoftwareTitle,
-      sub: d.schematicSoftwareSub,
-      s1: d.schematicSoftwareSpec1,
-      s2: d.schematicSoftwareSpec2,
-      idx: '01 / 03',
-    },
-    hardware: {
-      title: d.schematicHardwareTitle,
-      sub: d.schematicHardwareSub,
-      s1: d.schematicHardwareSpec1,
-      s2: d.schematicHardwareSpec2,
-      idx: '02 / 03',
-    },
-    digital: {
-      title: d.schematicDigitalTitle,
-      sub: d.schematicDigitalSub,
-      s1: d.schematicDigitalSpec1,
-      s2: d.schematicDigitalSpec2,
-      idx: '03 / 03',
-    },
+    software: { title: d.schematicSoftwareTitle, sub: d.schematicSoftwareSub, s1: d.schematicSoftwareSpec1, s2: d.schematicSoftwareSpec2, idx: '01 / 03' },
+    hardware: { title: d.schematicHardwareTitle, sub: d.schematicHardwareSub, s1: d.schematicHardwareSpec1, s2: d.schematicHardwareSpec2, idx: '02 / 03' },
+    digital: { title: d.schematicDigitalTitle, sub: d.schematicDigitalSub, s1: d.schematicDigitalSpec1, s2: d.schematicDigitalSpec2, idx: '03 / 03' },
   };
   const info = map[frontId] || map.software;
-  const elTitle = document.getElementById('sch-readout-title');
-  const elSub = document.getElementById('sch-readout-sub');
-  const elS1 = document.getElementById('sch-readout-s1');
-  const elS2 = document.getElementById('sch-readout-s2');
-  const elIdx = document.getElementById('sch-readout-idx');
-  if (elTitle) elTitle.textContent = info.title;
-  if (elSub) elSub.textContent = info.sub;
-  if (elS1) elS1.textContent = info.s1;
-  if (elS2) elS2.textContent = info.s2;
-  if (elIdx) elIdx.textContent = info.idx;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('sch-readout-title', info.title);
+  set('sch-readout-sub', info.sub);
+  set('sch-readout-s1', info.s1);
+  set('sch-readout-s2', info.s2);
+  set('sch-readout-idx', info.idx);
 
   document.querySelectorAll('[data-schematic-tab]').forEach((tab) => {
     const isAct = tab.dataset.schematicTab === frontId;
@@ -242,6 +252,54 @@ function updateHeroSchematic(frontId) {
   document.querySelectorAll('[data-schematic-node]').forEach((node) => {
     node.classList.toggle('is-active', node.dataset.schematicNode === frontId);
   });
+}
+
+function applyLanguage(lang) {
+  currentLang = lang === 'en-US' ? 'en-US' : 'pt-BR';
+  const d = I18N[currentLang];
+  document.documentElement.lang = currentLang;
+  writeStorage(LANG_KEY, currentLang);
+
+  document.title = d.meta.title;
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc) metaDesc.setAttribute('content', d.meta.description);
+  const ogTitle = document.querySelector('meta[property="og:title"]');
+  if (ogTitle) ogTitle.setAttribute('content', d.meta.title);
+  const ogDesc = document.querySelector('meta[property="og:description"]');
+  if (ogDesc) ogDesc.setAttribute('content', d.meta.description);
+  const ogLocale = document.querySelector('meta[property="og:locale"]');
+  if (ogLocale) ogLocale.setAttribute('content', d.meta.ogLocale);
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const val = lookupKey(d, el.dataset.i18n);
+    if (typeof val === 'string') el.textContent = val.replace('{year}', String(new Date().getFullYear()));
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const val = lookupKey(d, el.dataset.i18nPlaceholder);
+    if (typeof val === 'string') el.setAttribute('placeholder', val);
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+    const val = lookupKey(d, el.dataset.i18nAria);
+    if (typeof val === 'string') el.setAttribute('aria-label', val);
+  });
+
+  const langBtn = document.getElementById('lang-toggle');
+  if (langBtn) {
+    langBtn.textContent = currentLang === 'pt-BR' ? 'EN' : 'PT';
+    langBtn.setAttribute('aria-label', d.a11y.langSwitch);
+  }
+
+  applyTheme(document.documentElement.getAttribute('data-theme') || 'dark');
+  updateAudioBtn();
+  renderHeroTags();
+  renderFrontDeliverablesAndPills();
+  renderFounderFacts();
+  renderReviews();
+  renderInstagramQr();
+  updateHeroSchematic(activeSchematic);
+  renderChatChips();
+
+  if (schedulerApi) schedulerApi.refreshLanguage();
 }
 
 function initFrontFilters() {
@@ -291,10 +349,7 @@ function initMobileDrawer() {
   }
 
   function closeDrawer() {
-    if (openRaf) {
-      cancelAnimationFrame(openRaf);
-      openRaf = 0;
-    }
+    if (openRaf) { cancelAnimationFrame(openRaf); openRaf = 0; }
     drawer.classList.remove('is-open');
     backdrop.classList.remove('is-open');
     openBtn.setAttribute('aria-expanded', 'false');
@@ -311,141 +366,416 @@ function initMobileDrawer() {
   openBtn.addEventListener('click', openDrawer);
   closeBtn.addEventListener('click', closeDrawer);
   backdrop.addEventListener('click', closeDrawer);
-  drawer.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', closeDrawer);
-  });
+  drawer.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeDrawer));
 
   document.addEventListener('keydown', (e) => {
     if (drawer.hidden) return;
-    if (e.key === 'Escape') {
-      closeDrawer();
-      return;
-    }
+    if (e.key === 'Escape') { closeDrawer(); return; }
     if (e.key === 'Tab') {
       const items = [...drawer.querySelectorAll(focusableSel)];
       if (!items.length) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
+      if (e.shiftKey && document.activeElement === items[0]) { e.preventDefault(); items[items.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === items[items.length - 1]) { e.preventDefault(); items[0].focus(); }
     }
   });
 }
 
-function initScrollProgress() {
+/* ---- Música Ambiente em Loop (carregada apenas no primeiro clique) ---- */
+function updateAudioBtn() {
+  const btn = document.getElementById('audio-toggle');
+  if (!btn) return;
+  btn.classList.toggle('is-playing', audioPlaying);
+  btn.setAttribute('aria-pressed', String(audioPlaying));
+  btn.setAttribute('aria-label', audioPlaying ? I18N[currentLang].a11y.audioPause : I18N[currentLang].a11y.audioPlay);
+}
+
+function initAudioToggle() {
+  const btn = document.getElementById('audio-toggle');
+  if (!btn) return;
+  btn.addEventListener('click', async () => {
+    if (!audioEl) {
+      audioEl = new Audio(SITE_CONFIG.audio.src);
+      audioEl.loop = true;
+      audioEl.volume = SITE_CONFIG.audio.defaultVolume;
+      audioEl.preload = 'auto';
+      audioEl.addEventListener('pause', () => { audioPlaying = false; updateAudioBtn(); });
+      audioEl.addEventListener('play', () => { audioPlaying = true; updateAudioBtn(); });
+    }
+    try {
+      if (audioPlaying) {
+        audioEl.pause();
+      } else {
+        await audioEl.play();
+      }
+    } catch {
+      audioPlaying = false;
+      updateAudioBtn();
+    }
+  });
+}
+
+/* ---- Botão Instalar App (PWA) ---- */
+function initInstallPwa() {
+  const btnHeader = document.getElementById('install-app-btn');
+  const btnDrawer = document.getElementById('install-app-drawer');
+  const modal = document.getElementById('install-modal-backdrop');
+  const btnNative = document.getElementById('install-native-btn');
+  const btnClose = document.getElementById('install-modal-close');
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (btnNative) btnNative.hidden = false;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    if (modal) modal.hidden = true;
+    showToast(I18N[currentLang].install.installedToast, 'ok');
+  });
+
+  function openModal() {
+    if (!modal) return;
+    if (btnNative) btnNative.hidden = !deferredInstallPrompt;
+    modal.hidden = false;
+    if (btnClose) btnClose.focus();
+  }
+
+  function closeModal() {
+    if (modal) modal.hidden = true;
+  }
+
+  async function triggerInstall() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch { /* noop */ }
+      deferredInstallPrompt = null;
+      if (btnNative) btnNative.hidden = true;
+      return;
+    }
+    openModal();
+  }
+
+  if (btnHeader) btnHeader.addEventListener('click', triggerInstall);
+  if (btnDrawer) btnDrawer.addEventListener('click', triggerInstall);
+  if (btnNative) btnNative.addEventListener('click', async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt = null;
+      closeModal();
+    } else {
+      showToast(I18N[currentLang].install.alreadyToast, 'info');
+    }
+  });
+  if (btnClose) btnClose.addEventListener('click', closeModal);
+  if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal && !modal.hidden) closeModal();
+  });
+}
+
+/* ---- Chat Flutuante: Guia Rápido ---- */
+function matchChatIntent(text) {
+  const t = text.toLowerCase();
+  if (/site|landing|página|pagina|web|seo|portf/.test(t)) return 'sites';
+  if (/app|aplicativo|sistema|painel|bot|autom|api|jogo|game/.test(t)) return 'apps';
+  if (/hardware|pc|overclock|undervolt|montag|t[eé]rm|gabinete|cep/.test(t)) return 'hardware';
+  if (/social|digital|insta|marca|identidade|design|conte[uú]do/.test(t)) return 'digital';
+  if (/pre[cç]o|valor|quanto|or[cç]amento|custa|price|cost|quote/.test(t)) return 'pricing';
+  if (/domingo|feriado|agenda|hor[aá]rio|sunday|holiday|schedule|24h/.test(t)) return 'agenda';
+  return 'fallback';
+}
+
+function appendChatMessage(role, text, showActions = false) {
+  const body = document.getElementById('chat-body');
+  if (!body) return;
+  const wrap = document.createElement('div');
+  wrap.className = `chat-msg chat-msg--${role}`;
+  const p = document.createElement('span');
+  p.textContent = text;
+  wrap.appendChild(p);
+
+  if (showActions) {
+    const acts = document.createElement('div');
+    acts.className = 'chat-msg-actions';
+    const d = I18N[currentLang].chat;
+    const links = [
+      { label: d.actionSchedule, href: '#agendamento', ext: false },
+      { label: d.actionWhatsApp, href: SITE_CONFIG.channels.whatsappBaseUrl, ext: true },
+      { label: d.actionInstagram, href: SITE_CONFIG.channels.instagramUrl, ext: true },
+    ];
+    for (const l of links) {
+      const a = document.createElement('a');
+      a.className = 'chat-action-link';
+      a.href = l.href;
+      a.textContent = l.label;
+      if (l.ext) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      acts.appendChild(a);
+    }
+    wrap.appendChild(acts);
+  }
+  body.appendChild(wrap);
+  body.scrollTop = body.scrollHeight;
+}
+
+function renderChatChips() {
+  const chipsWrap = document.getElementById('chat-chips');
+  if (!chipsWrap) return;
+  chipsWrap.replaceChildren();
+  for (const chip of I18N[currentLang].chat.chips) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chat-chip';
+    b.textContent = chip.label;
+    b.addEventListener('click', () => {
+      appendChatMessage('user', chip.label);
+      const ans = I18N[currentLang].chat.answers[chip.id] || I18N[currentLang].chat.answers.fallback;
+      appendChatMessage('bot', ans, true);
+    });
+    chipsWrap.appendChild(b);
+  }
+}
+
+function initQuickChat() {
+  const trigger = document.getElementById('chat-trigger');
+  const panel = document.getElementById('chat-panel');
+  const closeBtn = document.getElementById('chat-close');
+  const form = document.getElementById('chat-form');
+  const input = document.getElementById('chat-input');
+  if (!trigger || !panel || !closeBtn || !form || !input) return;
+
+  let initialized = false;
+  function openChat() {
+    panel.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    if (!initialized) {
+      initialized = true;
+      appendChatMessage('bot', I18N[currentLang].chat.welcome, false);
+    }
+    input.focus();
+  }
+  function closeChat() {
+    panel.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.focus();
+  }
+
+  trigger.addEventListener('click', () => (panel.hidden ? openChat() : closeChat()));
+  closeBtn.addEventListener('click', closeChat);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = input.value.trim();
+    if (!val) return;
+    input.value = '';
+    appendChatMessage('user', val);
+    const intent = matchChatIntent(val);
+    appendChatMessage('bot', I18N[currentLang].chat.answers[intent], true);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panel.hidden) closeChat();
+  });
+}
+
+/* ---- Mouse FX, Emblema 3D e Parallax de Scroll ---- */
+function initMouseAnd3DEffects() {
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+  const glow = document.getElementById('cursor-glow');
+  const dot = document.getElementById('cursor-dot');
+  const cube = document.getElementById('emblem-3d-cube');
+  const heroBg = document.querySelector('.hero-grid-bg');
+  const igShell = document.getElementById('ig-qr-shell');
+
+  let mx = window.innerWidth / 2;
+  let my = window.innerHeight / 2;
+  let rx = 12;
+  let ry = -18;
+  let scrollTilt = 0;
+
+  if (!reduce && fine) {
+    let curX = mx;
+    let curY = my;
+    let active = false;
+
+    window.addEventListener('pointermove', (e) => {
+      mx = e.clientX;
+      my = e.clientY;
+      if (!active) {
+        active = true;
+        if (glow) glow.style.opacity = '1';
+        if (dot) dot.style.opacity = '1';
+      }
+      if (glow) glow.style.transform = `translate3d(${mx - 210}px, ${my - 210}px, 0)`;
+
+      const nx = (mx / window.innerWidth - 0.5) * 2;
+      const ny = (my / window.innerHeight - 0.5) * 2;
+      ry = nx * 26;
+      rx = -ny * 20;
+      if (cube) cube.style.transform = `rotateX(${rx + scrollTilt}deg) rotateY(${ry + scrollTilt * 0.65}deg)`;
+
+      const target = e.target;
+      const interactive = target && target.closest && target.closest('a, button, summary, input, textarea, [role="button"], .front-radio');
+      if (dot) dot.classList.toggle('is-hover', Boolean(interactive));
+    }, { passive: true });
+
+    document.addEventListener('pointerleave', () => {
+      active = false;
+      if (glow) glow.style.opacity = '0';
+      if (dot) dot.style.opacity = '0';
+    });
+
+    const tickDot = () => {
+      curX += (mx - curX) * 0.22;
+      curY += (my - curY) * 0.22;
+      if (dot) {
+        const half = dot.classList.contains('is-hover') ? 19 : 12;
+        dot.style.transform = `translate3d(${curX - half}px, ${curY - half}px, 0)`;
+      }
+      requestAnimationFrame(tickDot);
+    };
+    requestAnimationFrame(tickDot);
+
+    if (igShell) {
+      igShell.addEventListener('pointermove', (e) => {
+        const r = igShell.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        igShell.style.transform = `rotateX(${-py * 10}deg) rotateY(${px * 12}deg)`;
+      });
+      igShell.addEventListener('pointerleave', () => {
+        igShell.style.transform = 'rotateX(0deg) rotateY(0deg)';
+      });
+    }
+  }
+
+  // Efeito de rolagem (barra de progresso + parallax grid + rotação 3D suave)
   const bar = document.getElementById('scroll-progress');
-  if (!bar) return;
   let ticking = false;
-  const update = () => {
+  const onScroll = () => {
+    const sy = window.scrollY;
     const h = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = h > 0 ? Math.min(1, Math.max(0, window.scrollY / h)) : 0;
-    bar.style.transform = `scaleX(${pct})`;
+    if (bar) bar.style.transform = `scaleX(${h > 0 ? Math.min(1, Math.max(0, sy / h)) : 0})`;
+    if (!reduce) {
+      scrollTilt = Math.min(35, sy * 0.045);
+      if (cube) cube.style.transform = `rotateX(${rx + scrollTilt}deg) rotateY(${ry + scrollTilt * 0.65}deg)`;
+      if (heroBg) heroBg.style.transform = `translate3d(0, ${Math.min(90, sy * 0.14)}px, 0)`;
+    }
     ticking = false;
   };
   window.addEventListener('scroll', () => {
-    if (!ticking) {
-      ticking = true;
-      requestAnimationFrame(update);
-    }
+    if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
   }, { passive: true });
+  onScroll();
+}
+
+function bindSpotlightCards() {
+  document.querySelectorAll('.spotlight-card').forEach((card) => {
+    if (card.dataset.spotBound) return;
+    card.dataset.spotBound = '1';
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+    }, { passive: true });
+  });
+}
+
+let revealObserver = null;
+function bindRevealElements() {
+  const els = document.querySelectorAll('[data-reveal]');
+  if (!els.length) return;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) {
+    els.forEach((el) => el.classList.add('is-visible'));
+    return;
+  }
+  document.documentElement.classList.add('js-reveal');
+  if (!revealObserver) {
+    revealObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      }
+    }, { rootMargin: '0px 0px -60px 0px', threshold: 0.08 });
+  }
+  els.forEach((el) => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 1.02) el.classList.add('is-visible');
+    else revealObserver.observe(el);
+  });
+}
+
+function initStudioClock() {
+  const out = document.getElementById('studio-clock');
+  if (!out) return;
+  const update = () => {
+    try {
+      out.textContent = new Intl.DateTimeFormat('pt-BR', {
+        timeZone: SITE_CONFIG.schedule.timeZone,
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(new Date());
+    } catch { /* noop */ }
+  };
   update();
+  setInterval(update, 30000);
 }
 
 async function ensureSchedulerLoaded() {
   if (schedulerApi) return schedulerApi;
   const mod = await import('./scheduler.js');
-  schedulerApi = mod.initScheduler({
-    getLang: () => currentLang,
-    showToast,
-  });
+  schedulerApi = mod.initScheduler({ getLang: () => currentLang, showToast });
   return schedulerApi;
 }
 
 function initLazyScheduler() {
   const section = document.getElementById('agendamento');
   if (!section) return;
-
-  // Ativa imediatamente se houver hash ou clique em âncora de agendamento
-  if (window.location.hash === '#agendamento') {
-    ensureSchedulerLoaded();
-    return;
-  }
-
+  if (window.location.hash === '#agendamento') { ensureSchedulerLoaded(); return; }
   let loaded = false;
-  const load = () => {
-    if (loaded) return;
-    loaded = true;
-    ensureSchedulerLoaded();
-  };
-
-  if ('requestIdleCallback' in window) {
-    window.requestIdleCallback(load, { timeout: 900 });
-  } else {
-    setTimeout(load, 250);
-  }
-
+  const load = () => { if (!loaded) { loaded = true; ensureSchedulerLoaded(); } };
+  if ('requestIdleCallback' in window) window.requestIdleCallback(load, { timeout: 900 });
+  else setTimeout(load, 250);
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) {
-        load();
-        io.disconnect();
-      }
+      if (entries.some((e) => e.isIntersecting)) { load(); io.disconnect(); }
     }, { rootMargin: '320px 0px' });
     io.observe(section);
-  } else {
-    load();
   }
-
-  // Botões "Solicitar conversa: [Frente]" carregam imediatamente e pré-selecionam a frente
   document.querySelectorAll('[data-select-front]').forEach((btn) => {
     btn.addEventListener('click', async () => {
-      const f = btn.dataset.selectFront;
       const api = await ensureSchedulerLoaded();
-      if (api) api.selectFront(f);
+      if (api) api.selectFront(btn.dataset.selectFront);
     });
   });
-
   document.querySelectorAll('a[href="#agendamento"]').forEach((a) => {
-    a.addEventListener('click', () => { load(); });
+    a.addEventListener('click', load);
   });
 }
 
 function registerServiceWorker() {
   if (!SITE_CONFIG.flags.enablePwa || !('serviceWorker' in navigator)) return;
-  if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-    return;
-  }
+  if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') return;
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => { /* noop */ });
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
 
-// Boot
 document.addEventListener('DOMContentLoaded', () => {
   currentLang = getInitialLang();
   applyTheme(getInitialTheme());
   applyLanguage(currentLang);
 
   const themeBtn = document.getElementById('theme-toggle');
-  if (themeBtn) {
-    themeBtn.addEventListener('click', () => {
-      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-      runViewTransition(() => applyTheme(next));
-    });
-  }
-
+  if (themeBtn) themeBtn.addEventListener('click', () => {
+    runViewTransition(() => applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'));
+  });
   const langBtn = document.getElementById('lang-toggle');
-  if (langBtn) {
-    langBtn.addEventListener('click', () => {
-      const next = currentLang === 'pt-BR' ? 'en-US' : 'pt-BR';
-      runViewTransition(() => applyLanguage(next));
-    });
-  }
+  if (langBtn) langBtn.addEventListener('click', () => {
+    runViewTransition(() => applyLanguage(currentLang === 'pt-BR' ? 'en-US' : 'pt-BR'));
+  });
 
   document.querySelectorAll('[data-schematic-tab]').forEach((tab) => {
     tab.addEventListener('click', () => updateHeroSchematic(tab.dataset.schematicTab));
@@ -453,16 +783,19 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('[data-schematic-node]').forEach((node) => {
     node.addEventListener('click', () => updateHeroSchematic(node.dataset.schematicNode));
     node.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        updateHeroSchematic(node.dataset.schematicNode);
-      }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); updateHeroSchematic(node.dataset.schematicNode); }
     });
   });
 
   initFrontFilters();
   initMobileDrawer();
-  initScrollProgress();
+  initAudioToggle();
+  initInstallPwa();
+  initQuickChat();
+  initMouseAnd3DEffects();
+  bindSpotlightCards();
+  bindRevealElements();
+  initStudioClock();
   initLazyScheduler();
   registerServiceWorker();
 });
