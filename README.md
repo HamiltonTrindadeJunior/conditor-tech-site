@@ -31,8 +31,11 @@ python3 -m http.server 4173 --directory dist
 
 Para **editar textos, contatos, frentes ou regras de agenda**, altere apenas `assets/data.js` e execute novamente `node scripts/build.mjs && node scripts/verify-build.mjs`.
 
-Para gerar o build final **após aprovação visual e registro oficial de `conditor.com.br`**:
+Para gerar e validar o build final de produção (`conditortecnologia.com.br`):
 
 ```bash
 node scripts/build.mjs --prod
+node scripts/verify-build.mjs --prod
 ```
+
+O deploy automático para **GitHub Pages** está configurado em `.github/workflows/pages.yml` (executa `build --prod` + `verify-build --prod` a cada push na branch `main`) com o domínio customizado em `CNAME` (`conditortecnologia.com.br`).

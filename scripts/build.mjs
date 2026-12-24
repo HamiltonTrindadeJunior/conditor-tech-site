@@ -109,11 +109,14 @@ function build() {
   }
   fs.writeFileSync(path.join(DIST, 'index.html'), html, 'utf8');
 
-  // 5. Copia arquivos raiz (manifest, robots, sitemap) e versiona sw.js
+  // 5. Copia arquivos raiz (manifest, sitemap, CNAME) e versiona sw.js
   fs.copyFileSync(path.join(ROOT, 'manifest.webmanifest'), path.join(DIST, 'manifest.webmanifest'));
   fs.copyFileSync(path.join(ROOT, 'sitemap.xml'), path.join(DIST, 'sitemap.xml'));
+  if (fs.existsSync(path.join(ROOT, 'CNAME'))) {
+    fs.copyFileSync(path.join(ROOT, 'CNAME'), path.join(DIST, 'CNAME'));
+  }
   if (isProd) {
-    fs.writeFileSync(path.join(DIST, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: https://conditor.com.br/sitemap.xml\n', 'utf8');
+    fs.writeFileSync(path.join(DIST, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: https://conditortecnologia.com.br/sitemap.xml\n', 'utf8');
   } else {
     fs.copyFileSync(path.join(ROOT, 'robots.txt'), path.join(DIST, 'robots.txt'));
   }

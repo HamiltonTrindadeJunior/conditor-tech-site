@@ -138,8 +138,16 @@ async function main() {
   if (jsInitGz > 35 * 1024) fail(`JS inicial acima de 35 KB gzip: ${(jsInitGz/1024).toFixed(1)} KB`);
   if (jsTotalGz > 90 * 1024) fail(`JS total acima de 90 KB gzip: ${(jsTotalGz/1024).toFixed(1)} KB`);
 
-  // 9. Prévia deve conter noindex, nofollow
-  if (!/name="robots"\s+content="noindex,\s*nofollow"/.test(html)) {
+  // 9. Prévia deve conter noindex, nofollow; produção deve conter index, follow + CNAME + zero [VALIDAR:]
+  const isProd = process.argv.includes('--prod');
+  if (isProd) {
+    if (!/name="robots"\s+content="index,\s*follow"/.test(html)) {
+      fail('Build de produção exige meta robots index, follow.');
+    }
+    if (!fs.existsSync(path.join(DIST, 'CNAME'))) {
+      fail('Arquivo CNAME ausente em dist/ (necessário para domínio customizado no GitHub Pages).');
+    }
+  } else if (!/name="robots"\s+content="noindex,\s*nofollow"/.test(html)) {
     warn('Meta robots não está em noindex, nofollow (esperado apenas em produção autorizada).');
   }
 
@@ -148,7 +156,9 @@ async function main() {
   for (const m of html.matchAll(/\[VALIDAR:[^\]]+\]/g)) markers.add(m[0]);
   for (const m of fs.readFileSync(path.join(ROOT, 'assets/data.js'), 'utf8').matchAll(/\[VALIDAR:[^\]]+\]/g)) markers.add(m[0]);
   if (markers.size > 0) {
-    warn(`Marcadores pendentes para resolver antes de produção (${markers.size}): ${[...markers].join(' | ')}`);
+    const msg = `Marcadores pendentes (${markers.size}): ${[...markers].join(' | ')}`;
+    if (isProd) fail(msg);
+    else warn(msg);
   }
 
   // 11. Garante ausência de preços fixos fictícios ou blocos de prova social

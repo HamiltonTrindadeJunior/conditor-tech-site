@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <!-- [VALIDAR: domínio final confirmado] Atualizar após registro de conditor.com.br -->
   <url>
-    <loc>https://conditor.com.br/</loc>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://conditor.com.br/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://conditor.com.br/" />
+    <loc>https://conditortecnologia.com.br/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://conditortecnologia.com.br/" />
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://conditortecnologia.com.br/" />
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>

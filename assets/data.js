@@ -19,7 +19,7 @@ export const SITE_CONFIG = {
   brandShort: 'Conditor',
   wordmarkTop: 'CONDITOR',
   wordmarkSub: 'TECNOLOGIA',
-  legalEntity: 'Conditor Tecnologia Ltda (SLU — em constituição)', // [VALIDAR: razão social/CNPJ quando emitido]
+  legalEntity: 'Conditor Soluções Tecnológicas',
   founder: {
     name: 'Hamilton Trindade Junior',
     age: 32,
@@ -28,9 +28,9 @@ export const SITE_CONFIG = {
     roleKey: 'founder.role',
   },
 
-  // Domínio previsto (ainda pendente de registro oficial)
-  domain: 'conditor.com.br',
-  domainValidated: false, // Alterar para true após registro e DNS ativos [VALIDAR: domínio final confirmado]
+  // Domínio oficial registrado
+  domain: 'conditortecnologia.com.br',
+  domainValidated: true,
 
   // Canais oficiais confirmados
   channels: {
@@ -424,9 +424,9 @@ export const I18N = {
       legalTitle: 'INSTITUCIONAL',
       hoursLine: 'Atendimento 24h · Fuso America/Sao_Paulo (BRT)',
       coverageLine: 'Remoto: Brasil e exterior · Hardware: Grande SP e Litoral',
-      pendingNotice: 'Prévia técnica — domínio oficial conditor.com.br [VALIDAR: domínio final confirmado]',
-      entityPending: '[VALIDAR: razão social / CNPJ após registro]',
-      copyright: '© {year} Conditor Tecnologia. Todos os direitos reservados.',
+      pendingNotice: 'conditortecnologia.com.br',
+      entityPending: 'Conditor Soluções Tecnológicas',
+      copyright: '© {year} Conditor Soluções Tecnológicas. Todos os direitos reservados.',
     },
   },
 
@@ -729,9 +729,9 @@ export const I18N = {
       legalTitle: 'INSTITUTIONAL',
       hoursLine: '24h availability · America/Sao_Paulo (BRT)',
       coverageLine: 'Remote: Brazil & worldwide · Hardware: Greater SP & Coast',
-      pendingNotice: 'Technical preview — official domain conditor.com.br [VALIDAR: domínio final confirmado]',
-      entityPending: '[VALIDAR: legal entity / tax ID once registered]',
-      copyright: '© {year} Conditor Tecnologia. All rights reserved.',
+      pendingNotice: 'conditortecnologia.com.br',
+      entityPending: 'Conditor Soluções Tecnológicas',
+      copyright: '© {year} Conditor Soluções Tecnológicas. All rights reserved.',
     },
   },
 };
