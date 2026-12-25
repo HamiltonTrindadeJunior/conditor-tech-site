@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://conditortecnologia.com.br/sitemap.xml
