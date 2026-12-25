@@ -6,6 +6,8 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#0B0D10">
   <meta name="color-scheme" content="dark light">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; worker-src 'self'; manifest-src 'self';">
 
   <title>Conditor Tecnologia — Sites, Apps, Sistemas, Hardware &amp; Digital</title>
   <meta name="description" content="Criação de sites, landing pages, sistemas, aplicativos e bots, Hardware &amp; Overclock (Grande SP e Litoral) e Digital / Social Media. Conditor Soluções Tecnológicas.">
@@ -653,7 +655,7 @@
             </div>
             <div class="field">
               <label for="review-message" class="field-hint" data-i18n="scheduler.reviewHint">Revise ou edite o texto antes de encaminhar.</label>
-              <textarea id="review-message" class="textarea review-preview-area"></textarea>
+              <textarea id="review-message" class="textarea review-preview-area" maxlength="2000"></textarea>
             </div>
             <div class="review-actions">
               <button type="button" id="btn-whatsapp" class="btn btn-primary" data-i18n="scheduler.actionWhatsApp">Abrir no WhatsApp</button>
@@ -1034,7 +1036,7 @@
     <div class="chat-body" id="chat-body" aria-live="polite"></div>
     <div class="chat-chips" id="chat-chips"></div>
     <form class="chat-input-row" id="chat-form">
-      <input type="text" id="chat-input" class="input" data-i18n-placeholder="chat.placeholder" data-i18n-aria="a11y.chatInput" placeholder="Ou digite uma dúvida…" aria-label="Pergunta">
+      <input type="text" id="chat-input" class="input" maxlength="300" data-i18n-placeholder="chat.placeholder" data-i18n-aria="a11y.chatInput" placeholder="Ou digite uma dúvida…" aria-label="Pergunta">
       <button type="submit" class="btn btn-primary btn-sm" data-i18n="chat.send">Enviar</button>
     </form>
   </aside>
@@ -1076,6 +1078,6 @@
     </div>
   </div>
 
-  <script type="module" src="./assets/app.e43599ef.js"></script>
+  <script type="module" src="./assets/app.699f31a7.js"></script>
 </body>
 </html>

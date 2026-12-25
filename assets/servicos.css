@@ -1,8 +1,8 @@
 /* ============================================================================
-   Conditor Tecnologia — Preloader Tecnológico + Portfólio de Serviços (v3)
+   Conditor Tecnologia — boot loader and portfolio page styles (servicos.html)
    ============================================================================ */
 
-/* ---- Tela de Loading Tecnológica (Compartilhada: index.html & servicos.html) ---- */
+/* ---- Shared tech boot loader (index.html & servicos.html) ---- */
 .boot-loader {
   position: fixed;
   inset: 0;

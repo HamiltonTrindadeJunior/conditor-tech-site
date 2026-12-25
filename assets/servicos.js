@@ -1,9 +1,9 @@
 /**
- * Conditor Tecnologia — Controlador da Página de Portfólio (servicos.html)
- * ----------------------------------------------------------------------------
- * Reaproveita tema, idioma, música 10% gapless com slider auto-fade,
- * modal PWA, guia rápido flutuante e efeitos de cursor; adiciona giroscópio
- * 3D interativo, cards com tilt 3D, marquee vinculado ao scroll e filtro.
+ * Conditor Tecnologia — portfolio page controller (servicos.html).
+ *
+ * Mirrors the home page theme, language, synced gapless audio player, PWA install
+ * flow, email composer, and Corus triage drawer (routing back to index.html),
+ * while driving the 3D gyroscope emblem, scroll-linked marquee, and case filters.
  */
 
 import { SITE_CONFIG, I18N } from './data.js';
@@ -441,7 +441,7 @@ function initBootLoader() {
   setTimeout(() => loader.classList.add('is-done'), 720);
 }
 
-// Reaproveita áudio gapless sincronizado (volume e ligado/desligado) com a home
+// Keep ambient audio playback and volume in sync with index.html via sessionStorage
 const AUDIO_STATE_KEY = 'conditor.audio.v1';
 
 function readAudioState() {
@@ -450,6 +450,7 @@ function readAudioState() {
     const raw = sessionStorage.getItem(AUDIO_STATE_KEY);
     if (!raw) return { enabled: true, volume: defaultPct };
     const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return { enabled: true, volume: defaultPct };
     const vol = Number.isFinite(Number(parsed.volume))
       ? Math.max(0, Math.min(100, Math.round(Number(parsed.volume))))
       : defaultPct;
@@ -558,6 +559,7 @@ function initPageAudio() {
       }
       if (!buf) {
         const r = await fetch(SITE_CONFIG.audio.src);
+        if (!r.ok) return null;
         const decoded = await audioCtx.decodeAudioData(await r.arrayBuffer());
         const d0 = decoded.getChannelData(0);
         let startIdx = 0;
@@ -726,7 +728,7 @@ function initFeaturedCase() {
   video.addEventListener('ended', onStop);
 }
 
-/* ---- Corus: Guia Rápido na página de Serviços (rotas levam à home) ---- */
+/* ---- Corus quick-guide drawer on the portfolio page (routes back to index.html) ---- */
 function showToast(msg, kind = 'ok') {
   const region = document.getElementById('toast-region');
   if (!region) return;

@@ -1,4 +1,4 @@
-import { SITE_CONFIG, I18N } from './data.e0e82281.js';
+import { SITE_CONFIG, I18N } from './data.089826d1.js';
 const THEME_KEY = 'conditor.theme.v1';
 const LANG_KEY = 'conditor.lang.v1';
 const PF_I18N = {
@@ -422,6 +422,7 @@ function readAudioState() {
     const raw = sessionStorage.getItem(AUDIO_STATE_KEY);
     if (!raw) return { enabled: true, volume: defaultPct };
     const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return { enabled: true, volume: defaultPct };
     const vol = Number.isFinite(Number(parsed.volume))
       ? Math.max(0, Math.min(100, Math.round(Number(parsed.volume))))
       : defaultPct;
@@ -525,6 +526,7 @@ function initPageAudio() {
       }
       if (!buf) {
         const r = await fetch(SITE_CONFIG.audio.src);
+        if (!r.ok) return null;
         const decoded = await audioCtx.decodeAudioData(await r.arrayBuffer());
         const d0 = decoded.getChannelData(0);
         let startIdx = 0;

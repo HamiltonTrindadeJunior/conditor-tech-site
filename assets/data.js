@@ -1,13 +1,10 @@
 /**
- * ============================================================================
- * Conditor Tecnologia — Fonte Única de Dados e Dicionários (i18n) — v2
- * ----------------------------------------------------------------------------
- * Edite apenas este arquivo para atualizar contatos, frentes, feriados,
- * avaliações, guia rápido flutuante e textos em Português (pt-BR) e Inglês (en-US).
+ * Conditor Tecnologia — single source of truth for site config and i18n strings.
  *
- * NOTA: As 3 avaliações em `reviews` são placeholders ilustrativos solicitados
- * para a prévia visual — substitua-as por depoimentos reais quando disponíveis.
- * ============================================================================
+ * Keep contacts, business hours, holiday calendars, reviews, Corus prompts, and
+ * both pt-BR / en-US copy here so updates stay in one place.
+ * Note: the three entries in `reviews` are illustrative preview testimonials —
+ * swap them out for real client quotes before launch.
  */
 
 export const SITE_CONFIG = {
@@ -45,12 +42,12 @@ export const SITE_CONFIG = {
   },
 
   /**
-   * Mapeamento visual confirmado dos assets do Corus (inspecionados corus1–corus5):
-   *  - corus1.png -> wave     (Boas-vindas: braço direito erguido em aceno, olhos sorridentes)
-   *  - corus2.png -> idle     (Em Espera: postura equilibrada, olhos sorridentes)
-   *  - corus3.png -> thinking (Digitando / Pensando: três pontos de carregamento no visor)
-   *  - corus4.png -> success  (Sucesso / Confirmado: braços erguidos + ícone de check no visor)
-   *  - corus5.png -> standby  (Standby / Fora do Horário: olhos fechados em repouso)
+   * Visually verified mapping of the original Corus assets (corus1–corus5):
+   *  - corus1.png -> wave     (greeting: right arm raised, smiling eyes)
+   *  - corus2.png -> idle     (neutral ready stance, smiling eyes)
+   *  - corus3.png -> thinking (attentive look with three loading dots on visor)
+   *  - corus4.png -> success  (both arms up with check mark on visor)
+   *  - corus5.png -> standby  (resting/after-hours: closed eyes in soft amber)
    */
   corus: {
     avatars: {
@@ -62,14 +59,14 @@ export const SITE_CONFIG = {
     },
     businessHours: {
       timeZone: 'America/Sao_Paulo',
-      // 0=Dom, 1=Seg, 2=Ter, 3=Qua, 4=Qui, 5=Sex, 6=Sáb
+      // 0=Sun, 1=Mon, ..., 5=Fri, 6=Sat
       openDays: [1, 2, 3, 4, 5],
       startHour: 8,
       endHour: 18,
     },
   },
 
-  // Regras da agenda (fuso oficial usado internamente sem poluir a interface)
+  // Scheduling rules (timeZone stays internal so the UI stays clean and uncluttered)
   schedule: {
     timeZone: 'America/Sao_Paulo',
     availability24h: false,
@@ -80,7 +77,7 @@ export const SITE_CONFIG = {
       '12:00', '13:00', '14:00', '15:00',
       '16:00', '17:00', '18:00',
     ],
-    // Feriados nacionais + estaduais/municipais de SP (final de 2026 e ano inteiro de 2027)
+    // Brazilian national + São Paulo state/city holidays (late 2026 & full 2027)
     holidays: {
       '2026-12-25': { 'pt-BR': 'Natal', 'en-US': 'Christmas Day' },
       '2026-12-31': { 'pt-BR': 'Véspera de Ano Novo', 'en-US': "New Year's Eve" },
@@ -90,12 +87,12 @@ export const SITE_CONFIG = {
       '2027-02-09': { 'pt-BR': 'Carnaval', 'en-US': 'Carnival' },
       '2027-03-26': { 'pt-BR': 'Sexta-feira Santa', 'en-US': 'Good Friday' },
       '2027-04-21': { 'pt-BR': 'Tiradentes', 'en-US': 'Tiradentes Day' },
-      '2027-05-01': { 'pt-BR': 'Dia do Trabalhador', 'en-US': 'Labour Day' },
+      '2027-05-01': { 'pt-BR': 'Dia do Trabalhador', 'en-US': 'Labor Day' },
       '2027-05-27': { 'pt-BR': 'Corpus Christi', 'en-US': 'Corpus Christi' },
       '2027-07-09': { 'pt-BR': 'Revolução Constitucionalista (SP)', 'en-US': 'Constitutionalist Revolution (SP)' },
       '2027-09-07': { 'pt-BR': 'Independência do Brasil', 'en-US': 'Independence Day' },
       '2027-10-12': { 'pt-BR': 'Nossa Senhora Aparecida', 'en-US': 'Our Lady of Aparecida' },
-      '2027-11-02': { 'pt-BR': 'Finados', 'en-US': 'All Souls Day' },
+      '2027-11-02': { 'pt-BR': 'Finados', 'en-US': "All Souls' Day" },
       '2027-11-15': { 'pt-BR': 'Proclamação da República', 'en-US': 'Republic Proclamation Day' },
       '2027-11-20': { 'pt-BR': 'Consciência Negra', 'en-US': 'Black Consciousness Day' },
       '2027-12-25': { 'pt-BR': 'Natal', 'en-US': 'Christmas Day' },

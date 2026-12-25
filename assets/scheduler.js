@@ -1,14 +1,10 @@
 /**
- * Conditor Tecnologia — Motor Interativo de Agendamento de Conversa Técnica
- * ----------------------------------------------------------------------------
- * - Calendário navegável em America/Sao_Paulo via Intl.DateTimeFormat
- * - Navegação por teclado com setas (ArrowLeft/Right/Up/Down, Home/End)
- * - Verificação opcional de CEP (ViaCEP) para Hardware & Overclock com
- *   AbortController, timeout explícito e descarte de respostas atrasadas
- * - Validação acessível (novalidate), revisão editável, QR Code SVG local
- * - Encaminhamento seguro para WhatsApp (wa.me/5511993461802?text=...),
- *   cópia com fallback manual e opção alternativa por e-mail
- * - Botão Limpar aborta requisições ativas e preserva idioma e tema
+ * Conditor Tecnologia — interactive scheduling wizard.
+ *
+ * Runs entirely client-side: builds an America/Sao_Paulo calendar with arrow-key
+ * navigation, checks São Paulo coverage via ViaCEP (with AbortController and a
+ * hard timeout so stale replies never overwrite newer input), renders an editable
+ * summary + local SVG QR code, and hands off safely to WhatsApp or email.
  */
 
 import { SITE_CONFIG, I18N } from './data.js';

@@ -1,8 +1,9 @@
-/* Conditor Tecnologia — Service Worker (build-versioned) */
-const CACHE_NAME = 'conditor-static-9bfa2c3b';
+/* Conditor Tecnologia — versioned Service Worker for static caching */
+const CACHE_NAME = 'conditor-static-2dab076f';
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './servicos.html',
   './manifest.webmanifest',
   './assets/img/favicon.svg',
   './assets/img/icon-192.png',
@@ -14,7 +15,9 @@ const PRECACHE_URLS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -30,10 +33,11 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // Nunca armazena dados pessoais ou chamadas externas (ex.: ViaCEP) em cache
+
+  // Never cache cross-origin calls (e.g., ViaCEP lookups) or anything holding user input
   if (url.origin !== self.location.origin) return;
 
-  // HTML: network-first para refletir atualizações sem perder estado do formulário
+  // HTML stays network-first so fresh deploys show up right away without stale markup
   if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(
       fetch(req, { cache: 'no-cache' })
@@ -49,10 +53,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Vídeos usam streaming/range requests (206) e não devem passar pelo cache estático
+  // Let the browser handle video streaming and HTTP 206 range requests directly
   if (url.pathname.includes('/assets/video/')) return;
 
-  // Estáticos: stale-while-revalidate
+  // Static assets: serve fast from cache and refresh quietly in the background
   event.respondWith(
     caches.match(req).then((cached) => {
       const fetchPromise = fetch(req)

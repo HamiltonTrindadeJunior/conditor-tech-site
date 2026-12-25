@@ -1,16 +1,10 @@
 /**
- * Conditor Tecnologia — Controlador Principal da Interface (v2)
- * ----------------------------------------------------------------------------
- * - Tema Dark-first / Light com View Transitions API e localStorage seguro
- * - Troca instantânea de idioma (pt-BR <-> en-US) preservando estado
- * - Botão de música ambiente em loop (preload none, carrega sob demanda)
- * - Botão de adicionar aplicativo (PWA beforeinstallprompt + guia iOS/Android)
- * - Chat flutuante "Guia rápido" local (sem API externa)
- * - Efeito sutil no mouse (spotlight + retículo) e spotlight nos cards
- * - Efeito de rolagem (Scroll Reveal + parallax no grid + barra de progresso)
- * - Emblema 3D "Arco de Forja" respondendo ao mouse e ao scroll
- * - QR Code local do Instagram na seção temática
- * - Renderização dinâmica de pills, reviews, destaques e relógio local
+ * Conditor Tecnologia — main landing page controller.
+ *
+ * Handles theme switching (dark-first with View Transitions fallback), instant
+ * pt-BR / en-US toggling, gapless Web Audio ambient playback synced across pages,
+ * PWA install modal, the Corus quick-guide drawer, cursor glow / 3D emblem tilt,
+ * scroll-linked reveals and active nav spy, and the local Instagram QR widget.
  */
 
 import { SITE_CONFIG, I18N } from './data.js';
@@ -787,7 +781,7 @@ function matchChatIntent(text) {
   return 'fallback';
 }
 
-/* ---- Corus: Guia Rápido & Triagem Contextutal (100% Front-end) ---- */
+/* ---- Corus quick-guide drawer (100% client-side triage) ---- */
 const corusState = {
   open: false,
   preloaded: false,
@@ -1252,7 +1246,7 @@ function initMouseAnd3DEffects() {
     }
   }
 
-  // Efeito de rolagem (barra de progresso + header + parallax + tilt 3D + sweep de seção)
+  // Scroll-linked progress bar, sticky header state, subtle parallax, and 3D drift
   const bar = document.getElementById('scroll-progress');
   const header = document.getElementById('site-header');
   const filmFrame = document.getElementById('film-frame');

@@ -1,9 +1,9 @@
 /* ============================================================================
-   Conditor Tecnologia — Estilos v2 (Pós-Primeira Dobra + Efeitos + Widgets)
-   Estética: Família 5 (Técnico / Precisão Dark) + acento Família 9 (Industrial).
+   Conditor Tecnologia — main stylesheet (sections, effects, widgets)
+   Industrial dark-first precision aesthetic with amber accents.
    ============================================================================ */
 
-/* ---- Textura sutil de alumínio anodizado (micro grain) ---- */
+/* ---- Subtle brushed-aluminum micro-grain overlay ---- */
 body::after {
   content: "";
   position: fixed;

@@ -1,16 +1,14 @@
 /**
- * Gerador local de QR Code ISO/IEC 18004 (zero dependências externas).
- * Suporta modo Byte (UTF-8), correção de erro L (ECC L), Versões 1–16
- * (até 586 bytes UTF-8) com cálculo real de Reed-Solomon em GF(256),
- * máscaras oficiais 0–7 e seleção de menor penalidade.
+ * Zero-dependency ISO/IEC 18004 QR Code generator (Byte mode UTF-8, ECC L, V1–V16).
  *
- * Produz SVG inline nítido para escaneamento direto no celular sem
- * enviar dados pessoais para APIs de terceiros.
+ * Builds inline crisp SVG modules directly via DOM APIs (no innerHTML, no third-
+ * party image APIs) so user briefing text never leaves the browser before they
+ * choose to open WhatsApp.
  */
 
-// Capacidade em bytes (modo Byte, ECC L) por versão 1..16
+// UTF-8 byte capacity per version (1..16) at error correction level L
 const BYTE_CAP_L = [0, 17, 32, 53, 78, 106, 134, 154, 192, 230, 271, 321, 367, 425, 458, 520, 586];
-// [totalCodewords, ecCodewordsPerBlock, blocksGroup1, dataPerBlockG1, blocksGroup2, dataPerBlockG2]
+// [totalCodewords, ecCodewordsPerBlock, group1Blocks, group1Data, group2Blocks, group2Data]
 const RS_BLOCKS_L = [
   null,
   [26, 7, 1, 19, 0, 0],     // V1
@@ -333,9 +331,9 @@ export function generateQRMatrix(text) {
 }
 
 /**
- * Gera um elemento <svg> seguro (DOM API, sem innerHTML).
- * Sempre renderizado com quiet zone de 4 módulos e alto contraste (escuro sobre claro)
- * para garantir leitura confiável em qualquer câmera mobile, inclusive em Dark Mode.
+ * Renders a safe inline <svg> via DOM APIs (no innerHTML).
+ * Keeps a 4-module quiet zone and dark-on-light contrast so phone cameras scan
+ * reliably even when the page is in Dark Mode.
  */
 export function renderQRSvgElement(text, { label = 'QR Code', sizePx = 156 } = {}) {
   const NS = 'http://www.w3.org/2000/svg';
