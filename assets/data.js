@@ -198,6 +198,7 @@ export const I18N = {
       installApp: 'Adicionar aplicativo Conditor',
       chatOpen: 'Abrir guia rápido',
       chatClose: 'Fechar guia rápido',
+      chatInput: 'Pergunta',
       modalClose: 'Fechar janela',
     },
     nav: {
@@ -693,6 +694,7 @@ export const I18N = {
       installApp: 'Install Conditor app',
       chatOpen: 'Open quick guide',
       chatClose: 'Close quick guide',
+      chatInput: 'Question',
       modalClose: 'Close dialog',
     },
     nav: {

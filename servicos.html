@@ -76,6 +76,7 @@
   <link rel="stylesheet" href="./assets/servicos.css">
 </head>
 <body>
+  <a href="#main-content" class="skip-link" data-pf="skipToContent">Pular para o conteúdo principal</a>
   <!-- Tela de Loading Tecnológica -->
   <div class="boot-loader" id="boot-loader" role="status" aria-label="Carregando portfólio Conditor">
     <div class="boot-loader-grid" aria-hidden="true"></div>
@@ -157,7 +158,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main-content">
     <!-- Hero 3D Giroscópio -->
     <section class="pf-hero">
       <div class="hero-grid-bg" aria-hidden="true"></div>
@@ -386,7 +387,7 @@
     <div class="chat-body" id="chat-body" aria-live="polite"></div>
     <div class="chat-chips" id="chat-chips"></div>
     <form class="chat-input-row" id="chat-form">
-      <input type="text" id="chat-input" class="input" placeholder="Ou digite uma dúvida…" aria-label="Pergunta">
+      <input type="text" id="chat-input" class="input" data-pf-aria="chatInputAria" placeholder="Ou digite uma dúvida…" aria-label="Pergunta">
       <button type="submit" class="btn btn-primary btn-sm" data-pf="corusSend">Enviar</button>
     </form>
   </aside>

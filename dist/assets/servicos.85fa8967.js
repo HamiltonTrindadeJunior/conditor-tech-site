@@ -1,4 +1,4 @@
-import { SITE_CONFIG, I18N } from './data.9e837492.js';
+import { SITE_CONFIG, I18N } from './data.e0e82281.js';
 const THEME_KEY = 'conditor.theme.v1';
 const LANG_KEY = 'conditor.lang.v1';
 const PF_I18N = {
@@ -57,6 +57,8 @@ const PF_I18N = {
     footerEmail: 'E-mail',
     corusTrigger: 'Guia rápido',
     corusSend: 'Enviar',
+    chatInputAria: 'Pergunta',
+    skipToContent: 'Pular para o conteúdo principal',
     proverb: '“Consagre ao Senhor tudo o que você faz, e os seus planos serão bem-sucedidos.” — Provérbios 16:3',
     holiday: 'Feliz Natal e um próspero Ano Novo.',
     builtBy: 'Site criado pela própria Conditor Soluções Tecnológicas.',
@@ -117,6 +119,8 @@ const PF_I18N = {
     footerEmail: 'Email',
     corusTrigger: 'Quick guide',
     corusSend: 'Send',
+    chatInputAria: 'Question',
+    skipToContent: 'Skip to main content',
     proverb: '“Commit to the Lord whatever you do, and he will establish your plans.” — Proverbs 16:3',
     holiday: 'Merry Christmas and a Happy New Year.',
     builtBy: 'Website built in-house by Conditor Soluções Tecnológicas.',
