@@ -1,3 +1,3 @@
-# Prévia técnica — indexação bloqueada até aprovação e publicação no domínio final
 User-agent: *
-Disallow: /
+Allow: /
+Sitemap: https://conditortecnologia.com.br/sitemap.xml

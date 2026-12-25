@@ -1,5 +1,5 @@
 /* Conditor Tecnologia — versioned Service Worker for static caching */
-const CACHE_NAME = 'conditor-static-2dab076f';
+const CACHE_NAME = 'conditor-static-a6b319d8';
 const PRECACHE_URLS = [
   './',
   './index.html',
