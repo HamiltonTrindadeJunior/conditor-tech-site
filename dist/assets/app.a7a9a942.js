@@ -1,4 +1,4 @@
-import { SITE_CONFIG, I18N } from './data.12b7e50d.js';
+import { SITE_CONFIG, I18N } from './data.3ae6f6b6.js';
 import { renderQRSvgElement } from './qrcode.20f10181.js';
 const THEME_KEY = 'conditor.theme.v1';
 const LANG_KEY = 'conditor.lang.v1';
@@ -1194,7 +1194,7 @@ function initStudioClock() {
 }
 async function ensureSchedulerLoaded() {
   if (schedulerApi) return schedulerApi;
-  const mod = await import('./scheduler.db3a488a.js');
+  const mod = await import('./scheduler.e676fb5f.js');
   schedulerApi = mod.initScheduler({ getLang: () => currentLang, showToast });
   return schedulerApi;
 }
