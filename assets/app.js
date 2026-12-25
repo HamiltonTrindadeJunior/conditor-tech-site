@@ -783,7 +783,7 @@ function matchChatIntent(text) {
   if (/hardware|pc|overclock|undervolt|montag|t[eé]rm|gabinete|cep/.test(t)) return 'hardware';
   if (/social|digital|insta|marca|identidade|design|conte[uú]do/.test(t)) return 'digital';
   if (/pre[cç]o|valor|quanto|or[cç]amento|custa|price|cost|quote/.test(t)) return 'pricing';
-  if (/domingo|feriado|agenda|hor[aá]rio|sunday|holiday|schedule|24h/.test(t)) return 'agenda';
+  if (/s[aá]bado|domingo|fim de semana|feriado|agenda|hor[aá]rio|saturday|sunday|weekend|holiday|schedule|hours/.test(t)) return 'agenda';
   return 'fallback';
 }
 

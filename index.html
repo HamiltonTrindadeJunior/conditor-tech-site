@@ -389,12 +389,12 @@
 
       <nav class="desktop-nav" data-i18n-aria="a11y.mainNav" aria-label="Navegação principal">
         <a href="#frentes" data-i18n="nav.fronts">Frentes</a>
-        <a href="./servicos.html" data-i18n="nav.services">Serviços</a>
         <a href="#metodo" data-i18n="nav.method">Método</a>
         <a href="#avaliacoes" data-i18n="nav.reviews">Avaliações</a>
         <a href="#fundador" data-i18n="nav.founder">Fundador</a>
         <a href="#canais" data-i18n="nav.channels">Canais</a>
         <a href="#faq" data-i18n="nav.faq">FAQ</a>
+        <a href="./servicos.html" data-i18n="nav.services">Portfólio</a>
       </nav>
 
       <div class="header-actions">
@@ -436,13 +436,13 @@
     </div>
     <nav class="drawer-nav">
       <a href="#frentes" data-i18n="nav.fronts">Frentes</a>
-      <a href="./servicos.html" data-i18n="nav.services">Serviços</a>
       <a href="#metodo" data-i18n="nav.method">Método</a>
       <a href="#avaliacoes" data-i18n="nav.reviews">Avaliações</a>
       <a href="#instagram" data-i18n="instagramSpot.cta">Instagram</a>
       <a href="#fundador" data-i18n="nav.founder">Fundador</a>
       <a href="#canais" data-i18n="nav.channels">Canais</a>
       <a href="#faq" data-i18n="nav.faq">FAQ</a>
+      <a href="./servicos.html" data-i18n="nav.services">Portfólio</a>
     </nav>
     <div class="drawer-cta-group">
       <button type="button" id="install-app-drawer" class="btn btn-ghost btn-sm" data-i18n="install.title">Adicionar app Conditor</button>
@@ -477,7 +477,7 @@
             </div>
             <div class="hero-spec-item">
               <span class="hero-spec-k" data-i18n="hero.metaHoursLabel">AGENDA</span>
-              <span class="hero-spec-v" data-i18n="hero.metaHoursValue">Solicitações 24h · Seg a Sáb</span>
+              <span class="hero-spec-v" data-i18n="hero.metaHoursValue">Seg a Sex · 08h às 18h</span>
             </div>
           </div>
         </div>
@@ -682,11 +682,11 @@
 
         <div class="portfolio-bridge spotlight-card" data-reveal>
           <div class="portfolio-bridge-copy">
-            <span class="eyebrow" data-i18n="fronts.portfolioBridgeEyebrow">PORTFÓLIO DE SERVIÇOS</span>
-            <h3 class="portfolio-bridge-title" data-i18n="fronts.portfolioBridgeTitle">Conheça a página dedicada de Serviços &amp; Portfólio.</h3>
-            <p class="field-hint" data-i18n="fronts.portfolioBridgeDesc">Vitrine em construção com a linha completa de projetos da Conditor em Sites, Sistemas, Apps, Hardware e Digital.</p>
+            <span class="eyebrow" data-i18n="fronts.portfolioBridgeEyebrow">PORTFÓLIO CONDITOR</span>
+            <h3 class="portfolio-bridge-title" data-i18n="fronts.portfolioBridgeTitle">Conheça nossa página dedicada de Portfólio.</h3>
+            <p class="field-hint" data-i18n="fronts.portfolioBridgeDesc">Confira o case publicado da Magic Bakery em vídeo e acompanhe os próximos projetos da Conditor em Sites, Sistemas, Apps, Hardware e Digital.</p>
           </div>
-          <a href="./servicos.html" class="btn btn-primary" data-i18n="fronts.portfolioBridgeCta">Abrir Serviços →</a>
+          <a href="./servicos.html" class="btn btn-primary" data-i18n="fronts.portfolioBridgeCta">Abrir Portfólio →</a>
         </div>
       </div>
     </section>
@@ -843,7 +843,7 @@
 
             <div class="form-stage">
               <span class="stage-legend" data-i18n="scheduler.step3">03 · Preferência de data e horário</span>
-              <p class="field-hint" data-i18n="scheduler.availabilityLegend">Atendimento 24h · Domingos e feriados indisponíveis</p>
+              <p class="field-hint" data-i18n="scheduler.availabilityLegend">Seg a Sex, 08h às 18h · Sábados, domingos e feriados indisponíveis</p>
 
               <div class="calendar-wrap">
                 <div class="calendar-panel" role="region" data-i18n-aria="a11y.calendarGrid" aria-label="Calendário de solicitação de horário">
@@ -857,7 +857,7 @@
                   <div class="cal-weekdays" id="cal-weekdays" aria-hidden="true"></div>
                   <div class="cal-grid" id="cal-grid" role="group" data-i18n-aria="a11y.calendarGrid" aria-label="Calendário de solicitação de horário"></div>
                   <div class="cal-legend-row">
-                    <span><span class="cal-legend-dot" aria-hidden="true"></span><span data-i18n="scheduler.calendarLegendBlocked">Domingos e feriados bloqueados</span></span>
+                    <span><span class="cal-legend-dot" aria-hidden="true"></span><span data-i18n="scheduler.calendarLegendBlocked">Sábados, domingos e feriados bloqueados</span></span>
                   </div>
                   <span class="field-error" id="err-date" role="alert"></span>
                 </div>
@@ -967,18 +967,6 @@
     <section class="section" id="fundador">
       <div class="container founder-grid">
         <div class="founder-plate spotlight-card" data-reveal>
-          <div class="founder-photo-wrap">
-            <img
-              src="./assets/img/founder-htj.webp"
-              width="640"
-              height="800"
-              loading="lazy"
-              decoding="async"
-              class="founder-photo"
-              alt="Retrato de Hamilton Trindade Junior (HTJ), fundador da Conditor Tecnologia"
-            >
-            <span class="founder-photo-badge">HTJ</span>
-          </div>
           <div class="plate-monogram">
             <svg viewBox="0 0 100 100" aria-hidden="true">
               <defs>
@@ -997,6 +985,17 @@
             <div class="plate-line"><span data-i18n="founder.plateLabel">SEDE OPERACIONAL</span><strong data-i18n="founder.plateLocation">Tatuapé · São Paulo / SP</strong></div>
             <div class="plate-line"><span>COORDS</span><strong data-i18n="founder.plateCoords">23°32'S · 46°34'W</strong></div>
             <div class="plate-line"><span>OPERAÇÃO</span><strong data-i18n="founder.plateMeta">OPERAÇÃO SOLO · EXECUÇÃO DIRETA</strong></div>
+          </div>
+          <div class="founder-photo-wrap">
+            <img
+              src="./assets/img/founder-htj.webp"
+              width="640"
+              height="800"
+              loading="lazy"
+              decoding="async"
+              class="founder-photo"
+              alt="Retrato de Hamilton Trindade Junior (HTJ), fundador da Conditor Tecnologia"
+            >
           </div>
         </div>
 
@@ -1100,7 +1099,7 @@
               </span>
               <div>
                 <div class="channel-k" data-i18n="channels.hoursLabel">DISPONIBILIDADE</div>
-                <div class="channel-v" data-i18n="channels.hoursValue">Solicitações 24h · exceto domingos e feriados</div>
+                <div class="channel-v" data-i18n="channels.hoursValue">Seg a Sex, 08h às 18h · exceto feriados</div>
               </div>
             </div>
           </div>
@@ -1189,11 +1188,11 @@
           <h3 class="footer-col-title" data-i18n="footer.navTitle">NAVEGAÇÃO</h3>
           <ul class="footer-links">
             <li><a href="#frentes" data-i18n="nav.fronts">Frentes</a></li>
-            <li><a href="./servicos.html" data-i18n="nav.services">Serviços</a></li>
             <li><a href="#metodo" data-i18n="nav.method">Método</a></li>
             <li><a href="#avaliacoes" data-i18n="nav.reviews">Avaliações</a></li>
             <li><a href="#agendamento" data-i18n="nav.cta">Agendar</a></li>
             <li><a href="#faq" data-i18n="nav.faq">FAQ</a></li>
+            <li><a href="./servicos.html" data-i18n="nav.services">Portfólio</a></li>
           </ul>
         </div>
 
@@ -1212,7 +1211,7 @@
         <div>
           <h3 class="footer-col-title" data-i18n="footer.legalTitle">INSTITUCIONAL</h3>
           <ul class="footer-links">
-            <li class="footer-text" data-i18n="footer.hoursLine">Atendimento 24h · Seg a Sáb (exceto feriados)</li>
+            <li class="footer-text" data-i18n="footer.hoursLine">Atendimento: Seg a Sex · 08h às 18h (exceto feriados)</li>
             <li class="footer-text" data-i18n="footer.coverageLine">Remoto: Brasil e exterior · Hardware: Grande SP e Litoral</li>
             <li class="footer-text" data-i18n="footer.entityPending">Conditor Soluções Tecnológicas</li>
           </ul>

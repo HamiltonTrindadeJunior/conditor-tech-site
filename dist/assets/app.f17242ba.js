@@ -1,4 +1,4 @@
-import { SITE_CONFIG, I18N } from './data.3ae6f6b6.js';
+import { SITE_CONFIG, I18N } from './data.c347d18f.js';
 import { renderQRSvgElement } from './qrcode.20f10181.js';
 const THEME_KEY = 'conditor.theme.v1';
 const LANG_KEY = 'conditor.lang.v1';
@@ -693,7 +693,7 @@ function matchChatIntent(text) {
   if (/hardware|pc|overclock|undervolt|montag|t[eé]rm|gabinete|cep/.test(t)) return 'hardware';
   if (/social|digital|insta|marca|identidade|design|conte[uú]do/.test(t)) return 'digital';
   if (/pre[cç]o|valor|quanto|or[cç]amento|custa|price|cost|quote/.test(t)) return 'pricing';
-  if (/domingo|feriado|agenda|hor[aá]rio|sunday|holiday|schedule|24h/.test(t)) return 'agenda';
+  if (/s[aá]bado|domingo|fim de semana|feriado|agenda|hor[aá]rio|saturday|sunday|weekend|holiday|schedule|hours/.test(t)) return 'agenda';
   return 'fallback';
 }
 const corusState = {
@@ -1194,7 +1194,7 @@ function initStudioClock() {
 }
 async function ensureSchedulerLoaded() {
   if (schedulerApi) return schedulerApi;
-  const mod = await import('./scheduler.e676fb5f.js');
+  const mod = await import('./scheduler.c8704348.js');
   schedulerApi = mod.initScheduler({ getLang: () => currentLang, showToast });
   return schedulerApi;
 }

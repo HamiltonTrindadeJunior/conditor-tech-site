@@ -72,6 +72,9 @@ function getDateBlockReason(iso, lang = 'pt-BR') {
   if (SITE_CONFIG.schedule.blockSundays && parsed.date.getUTCDay() === 0) {
     return { blocked: true, type: 'sunday', label: '' };
   }
+  if (SITE_CONFIG.schedule.blockSaturdays && parsed.date.getUTCDay() === 6) {
+    return { blocked: true, type: 'saturday', label: '' };
+  }
   const hol = SITE_CONFIG.schedule.holidays && SITE_CONFIG.schedule.holidays[iso];
   if (hol) {
     return { blocked: true, type: 'holiday', label: hol[lang] || hol['pt-BR'] || '' };
@@ -415,6 +418,7 @@ export function initScheduler({ getLang, showToast }) {
       if (isSelected) btn.classList.add('is-selected');
       if (reason.type === 'holiday') btn.classList.add('is-holiday');
       if (reason.type === 'sunday') btn.classList.add('is-sunday');
+      if (reason.type === 'saturday') btn.classList.add('is-saturday');
       btn.dataset.iso = iso;
       btn.textContent = String(day);
       btn.disabled = isDisabled;
@@ -422,6 +426,7 @@ export function initScheduler({ getLang, showToast }) {
       let statusLabel = d.dayAvailable;
       if (reason.type === 'past') statusLabel = d.dayPast;
       else if (reason.type === 'sunday') statusLabel = d.daySunday;
+      else if (reason.type === 'saturday') statusLabel = d.daySaturday;
       else if (reason.type === 'holiday') {
         statusLabel = d.dayHoliday.replace('{name}', reason.label);
         btn.title = reason.label;

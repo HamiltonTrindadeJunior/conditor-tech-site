@@ -13,39 +13,54 @@ const LANG_KEY = 'conditor.lang.v1';
 
 const PF_I18N = {
   'pt-BR': {
-    title: 'Serviços & Portfólio — Conditor Tecnologia',
+    title: 'Portfólio — Conditor Tecnologia',
     navHome: 'Início',
-    navServices: 'Serviços',
+    navServices: 'Portfólio',
     navSchedule: 'Agendar',
-    eyebrow: 'PORTFÓLIO DE SERVIÇOS · EM CONSTRUÇÃO',
-    heroTitle: 'Portfólio técnico em montagem.',
-    heroLead: 'Esta área reunirá os projetos concluídos pela Conditor em Sites, Landing Pages, Sistemas, Apps, Bots, Hardware & Overclock e Digital. Os primeiros cases estão sendo preparados para publicação.',
-    badge: 'EM CONSTRUÇÃO · AGUARDANDO CASES',
+    eyebrow: 'PORTFÓLIO CONDITOR · ATIVO & EM EXPANSÃO',
+    heroTitle: 'Projetos entregues e portfólio em expansão.',
+    heroLead: 'Conheça os projetos já publicados pela Conditor em Sites, Landing Pages, Sistemas, Apps, Bots, Hardware & Overclock e Digital — começando pelo case da Magic Bakery, com novas entregas entrando continuamente.',
+    badge: 'PORTFÓLIO ATIVO · 1º CASE NO AR · NOVOS EM BREVE',
     ctaPrimary: 'Solicitar seu projeto',
     ctaBack: 'Voltar para a home',
-    filterAll: 'Todos os slots',
+    filterAll: 'Todos os projetos',
     filterWeb: 'Sites, Sistemas & Apps',
     filterHw: 'Hardware & Overclock',
     filterDig: 'Digital / Social Media',
-    sectionEyebrow: 'VITRINE DE PROJETOS // PIPELINE',
-    sectionTitle: 'Em construção — aguarde os primeiros lançamentos.',
-    sectionLead: 'Cada slot abaixo receberá documentação visual, contexto técnico e resultados verificáveis assim que o projeto for liberado para exibição pública.',
-    stamp: 'EM CONSTRUÇÃO',
-    awaiting: 'AGUARDANDO PUBLICAÇÃO',
+    sectionEyebrow: 'VITRINE DE PROJETOS // CASES',
+    sectionTitle: 'Primeiro case no ar — novos projetos em preparação.',
+    sectionLead: 'Veja o vídeo da construção do site da Magic Bakery abaixo e acompanhe os próximos slots que entram no portfólio à medida que novas entregas são liberadas.',
+    featBadge: 'CASE 01 · PUBLICADO',
+    featTag: 'SITE & CARDÁPIO INTERATIVO',
+    featTitle: 'Magic Bakery — Site Artesanal & Pedidos',
+    featDesc: 'Projeto web completo desenvolvido pela Conditor para a confeitaria artesanal Magic Bakery (por Nicole Müller, Curitiba e RMC). Experiência mobile-first com temas claro e escuro, alternância de idioma PT/EN, música ambiente integrada, guia rápido e fluxo interativo de cardápio e carrinho para pedidos.',
+    featPill1: 'Sites & Landing Pages',
+    featPill2: 'Dark / Light',
+    featPill3: 'PT / EN',
+    featPill4: 'Guia Rápido',
+    featPill5: 'Pedidos & Carrinho',
+    featPill6: 'Mobile-First',
+    featCta: 'Solicitar projeto semelhante',
+    featFrameLabel: 'ARQ // CASE-01 · MAGIC-BAKERY',
+    featStatusReady: 'PRONTO',
+    featStatusPlaying: 'REPRODUZINDO',
+    featVideoAria: 'Vídeo de demonstração da construção do site da confeitaria artesanal Magic Bakery, desenvolvido pela Conditor Tecnologia, em formato vertical com áudio.',
+    stamp: 'PRÓXIMO CASE',
+    awaiting: 'EM PREPARAÇÃO',
     ctaBannerEyebrow: 'PRÓXIMO CASE',
-    ctaBannerTitle: 'Quer que o seu projeto inaugure este portfólio?',
-    ctaBannerLead: 'Enquanto preparamos os registros visuais, nossa agenda está aberta para novos sites, landing pages, sistemas, apps, hardware e presença digital.',
+    ctaBannerTitle: 'Quer que o seu projeto seja o próximo case do portfólio?',
+    ctaBannerLead: 'Nosso portfólio já está no ar e em atualização contínua. Agenda aberta para novos sites, landing pages, sistemas, apps, hardware e presença digital.',
     ctaBannerBtn: 'Agendar conversa técnica',
     ctaBannerWa: 'WhatsApp',
     slots: [
-      { id: 'slot-01', cat: 'web', idx: 'CASE 01', tag: 'SITE & LANDING PAGE', title: 'Site Institucional / Landing Page', desc: 'Arquitetura responsiva, alta velocidade e foco direto em conversão.' },
       { id: 'slot-02', cat: 'web', idx: 'CASE 02', tag: 'SISTEMA WEB & APP', title: 'Sistema Web / Aplicativo Sob Medida', desc: 'Painéis, automações e aplicativos projetados para uso real diário.' },
       { id: 'slot-03', cat: 'web', idx: 'CASE 03', tag: 'BOT & AUTOMAÇÃO', title: 'Bot & Integração de API', desc: 'Fluxos automatizados e integrações enxutas para ganhar tempo.' },
       { id: 'slot-04', cat: 'hw', idx: 'CASE 04', tag: 'MONTAGEM CUSTOM', title: 'Montagem Stealth & Airflow', desc: 'Organização de cabos, curvas térmicas silenciosas e visual limpo.' },
       { id: 'slot-05', cat: 'hw', idx: 'CASE 05', tag: 'OVERCLOCK & TUNING', title: 'Overclock & Estabilidade Térmica', desc: 'Ajuste fino de CPU, GPU e memória validado sob carga contínua.' },
       { id: 'slot-06', cat: 'dig', idx: 'CASE 06', tag: 'DIGITAL / SOCIAL', title: 'Identidade & Presença Digital', desc: 'Sistema gráfico consistente, templates e direção visual técnica.' },
+      { id: 'slot-07', cat: 'dig', idx: 'CASE 07', tag: 'CRIADORES & MARCAS', title: 'Direção Visual & Templates para Criadores', desc: 'Kits reutilizáveis para redes, thumbnails e padronização de perfil.' },
     ],
-    footerTagline: 'Portfólio em atualização contínua. Recebendo novos projetos.',
+    footerTagline: 'Portfólio ativo e em atualização contínua. Recebendo novos projetos.',
     footerNavTitle: 'NAVEGAÇÃO',
     footerChannelsTitle: 'CANAIS',
     footerEmail: 'E-mail',
@@ -57,39 +72,54 @@ const PF_I18N = {
     copyright: '© {year} Conditor Soluções Tecnológicas. Todos os direitos reservados.',
   },
   'en-US': {
-    title: 'Services & Portfolio — Conditor Tecnologia',
+    title: 'Portfolio — Conditor Tecnologia',
     navHome: 'Home',
-    navServices: 'Services',
+    navServices: 'Portfolio',
     navSchedule: 'Schedule',
-    eyebrow: 'SERVICE PORTFOLIO · UNDER CONSTRUCTION',
-    heroTitle: 'Technical portfolio under construction.',
-    heroLead: 'This space will showcase completed Conditor projects across Websites, Landing Pages, Systems, Apps, Bots, Hardware & Overclocking and Digital. Our first case studies are being prepared.',
-    badge: 'UNDER CONSTRUCTION · COMING SOON',
+    eyebrow: 'CONDITOR PORTFOLIO · LIVE & GROWING',
+    heroTitle: 'Delivered projects and a growing portfolio.',
+    heroLead: 'Explore Conditor deliveries across Websites, Landing Pages, Systems, Apps, Bots, Hardware & Overclocking and Digital — starting with the Magic Bakery case study, with new work added continuously.',
+    badge: 'LIVE PORTFOLIO · 1ST CASE PUBLISHED · MORE COMING',
     ctaPrimary: 'Start your project',
     ctaBack: 'Back to home',
-    filterAll: 'All slots',
+    filterAll: 'All projects',
     filterWeb: 'Websites, Systems & Apps',
     filterHw: 'Hardware & Overclock',
     filterDig: 'Digital / Social Media',
-    sectionEyebrow: 'PROJECT SHOWCASE // PIPELINE',
-    sectionTitle: 'Under construction — first launches coming soon.',
-    sectionLead: 'Each slot below will feature visual documentation, technical scope and verified outcomes once approved for public release.',
-    stamp: 'UNDER CONSTRUCTION',
-    awaiting: 'AWAITING RELEASE',
+    sectionEyebrow: 'PROJECT SHOWCASE // CASES',
+    sectionTitle: 'First case live — new projects on the way.',
+    sectionLead: 'Watch the Magic Bakery website showcase below and follow upcoming slots as new deliveries are published.',
+    featBadge: 'CASE 01 · PUBLISHED',
+    featTag: 'WEBSITE & ORDER FLOW',
+    featTitle: 'Magic Bakery — Artisan Bakery Website',
+    featDesc: 'End-to-end web project built by Conditor for artisan bakery Magic Bakery (by Nicole Müller, Curitiba & metro). Mobile-first experience with light/dark themes, PT/EN language switcher, ambient music, quick-guide widget and interactive catalog & cart ordering flow.',
+    featPill1: 'Websites & Landing Pages',
+    featPill2: 'Dark / Light',
+    featPill3: 'PT / EN',
+    featPill4: 'Quick Guide',
+    featPill5: 'Catalog & Cart',
+    featPill6: 'Mobile-First',
+    featCta: 'Request similar project',
+    featFrameLabel: 'ARCH // CASE-01 · MAGIC-BAKERY',
+    featStatusReady: 'READY',
+    featStatusPlaying: 'PLAYING',
+    featVideoAria: 'Vertical showcase video with audio presenting the Magic Bakery artisan bakery website built by Conditor Tecnologia.',
+    stamp: 'UPCOMING CASE',
+    awaiting: 'IN PREPARATION',
     ctaBannerEyebrow: 'NEXT CASE',
-    ctaBannerTitle: 'Want your project to open this portfolio?',
-    ctaBannerLead: 'While visual case studies are being assembled, our schedule is open for new websites, landing pages, systems, apps, hardware and digital work.',
+    ctaBannerTitle: 'Want your project to be the next case in our portfolio?',
+    ctaBannerLead: 'Our portfolio is live and continuously updated. Our schedule is open for new websites, landing pages, systems, apps, hardware and digital work.',
     ctaBannerBtn: 'Schedule technical call',
     ctaBannerWa: 'WhatsApp',
     slots: [
-      { id: 'slot-01', cat: 'web', idx: 'CASE 01', tag: 'SITE & LANDING PAGE', title: 'Brand Website / Landing Page', desc: 'Responsive architecture, instant load speed and clear conversion focus.' },
       { id: 'slot-02', cat: 'web', idx: 'CASE 02', tag: 'WEB SYSTEM & APP', title: 'Custom Web System / App', desc: 'Dashboards, workflows and applications engineered for daily reliability.' },
       { id: 'slot-03', cat: 'web', idx: 'CASE 03', tag: 'BOT & AUTOMATION', title: 'Bot & API Integration', desc: 'Automated pipelines and lean integrations built to save real time.' },
       { id: 'slot-04', cat: 'hw', idx: 'CASE 04', tag: 'CUSTOM BUILD', title: 'Stealth Build & Airflow', desc: 'Clean cable routing, quiet thermal curves and restrained aesthetics.' },
       { id: 'slot-05', cat: 'hw', idx: 'CASE 05', tag: 'OVERCLOCK & TUNING', title: 'Overclock & Thermal Stability', desc: 'CPU, GPU and memory tuning validated under sustained load.' },
       { id: 'slot-06', cat: 'dig', idx: 'CASE 06', tag: 'DIGITAL / SOCIAL', title: 'Identity & Digital Presence', desc: 'Consistent graphic systems, reusable templates and technical direction.' },
+      { id: 'slot-07', cat: 'dig', idx: 'CASE 07', tag: 'CREATORS & BRANDS', title: 'Visual Direction & Creator Templates', desc: 'Reusable kits for social feeds, thumbnails and profile consistency.' },
     ],
-    footerTagline: 'Portfolio continuously updated. Accepting new projects.',
+    footerTagline: 'Active portfolio continuously updated. Accepting new projects.',
     footerNavTitle: 'NAVIGATION',
     footerChannelsTitle: 'CHANNELS',
     footerEmail: 'Email',
@@ -196,6 +226,17 @@ function applyLang(nextLang) {
     const val = d[el.dataset.pf];
     if (typeof val === 'string') el.textContent = val.replace('{year}', String(new Date().getFullYear()));
   });
+  document.querySelectorAll('[data-pf-aria]').forEach((el) => {
+    const val = d[el.dataset.pfAria];
+    if (typeof val === 'string') el.setAttribute('aria-label', val);
+  });
+  const magicVid = document.getElementById('pf-magic-video');
+  const statusEl = document.getElementById('pf-video-status');
+  if (magicVid && statusEl) {
+    const isPlaying = !magicVid.paused && !magicVid.ended;
+    statusEl.setAttribute('data-pf', isPlaying ? 'featStatusPlaying' : 'featStatusReady');
+    statusEl.textContent = isPlaying ? d.featStatusPlaying : d.featStatusReady;
+  }
   const langBtn = document.getElementById('lang-toggle');
   if (langBtn) {
     langBtn.textContent = lang === 'pt-BR' ? 'EN' : 'PT';
@@ -206,6 +247,8 @@ function applyLang(nextLang) {
 
 function initFilters() {
   const tabs = document.querySelectorAll('[data-pf-filter]');
+  const featured = document.querySelector('.pf-featured-case');
+  const magicVid = document.getElementById('pf-magic-video');
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
       const f = tab.dataset.pfFilter;
@@ -214,6 +257,13 @@ function initFilters() {
         t.classList.toggle('is-active', active);
         t.setAttribute('aria-selected', String(active));
       });
+      if (featured) {
+        const shouldHide = f !== 'all' && featured.dataset.cat !== f;
+        featured.hidden = shouldHide;
+        if (shouldHide && magicVid && !magicVid.paused) {
+          try { magicVid.pause(); } catch { /* noop */ }
+        }
+      }
       document.querySelectorAll('#pf-grid .pf-card').forEach((card) => {
         card.hidden = f !== 'all' && card.dataset.cat !== f;
       });
@@ -368,6 +418,24 @@ function saveAudioState(enabled, volumePct) {
   } catch { /* noop */ }
 }
 
+function applyCircularCrossfade(buffer, crossfadeSec = 0.14) {
+  const sr = buffer.sampleRate;
+  const xf = Math.min(Math.floor(crossfadeSec * sr), Math.floor(buffer.length / 8));
+  for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+    const data = buffer.getChannelData(ch);
+    const len = data.length;
+    const headCopy = new Float32Array(xf);
+    for (let i = 0; i < xf; i++) headCopy[i] = data[i];
+    for (let i = 0; i < xf; i++) {
+      const t = i / xf;
+      data[i] = headCopy[i] * Math.sin(t * Math.PI * 0.5) + data[len - xf + i] * Math.cos(t * Math.PI * 0.5);
+    }
+  }
+  return buffer;
+}
+
+let audioHooks = { pauseForVideo: () => false, resumeAfterVideo: () => {} };
+
 function initPageAudio() {
   const btn = document.getElementById('audio-toggle');
   const wrap = document.getElementById('audio-control');
@@ -443,7 +511,17 @@ function initPageAudio() {
       if (!buf) {
         const r = await fetch(SITE_CONFIG.audio.src);
         const decoded = await audioCtx.decodeAudioData(await r.arrayBuffer());
-        buf = decoded;
+        const d0 = decoded.getChannelData(0);
+        let startIdx = 0;
+        let endIdx = d0.length - 1;
+        while (startIdx < d0.length - 1 && Math.abs(d0[startIdx]) < 0.002) startIdx++;
+        while (endIdx > startIdx + 1024 && Math.abs(d0[endIdx]) < 0.002) endIdx--;
+        const trimLen = Math.max(1024, endIdx - startIdx + 1);
+        const trimmed = audioCtx.createBuffer(decoded.numberOfChannels, trimLen, decoded.sampleRate);
+        for (let ch = 0; ch < decoded.numberOfChannels; ch++) {
+          trimmed.getChannelData(ch).set(decoded.getChannelData(ch).subarray(startIdx, endIdx + 1));
+        }
+        buf = applyCircularCrossfade(trimmed, 0.14);
       }
       if (audioCtx.state === 'suspended') await audioCtx.resume();
       if (audioCtx.state !== 'running') return false;
@@ -462,6 +540,22 @@ function initPageAudio() {
     if (src) { try { src.stop(); } catch { /* noop */ } src.disconnect(); src = null; }
     playing = false;
     updateBtn();
+  };
+
+  audioHooks = {
+    pauseForVideo: () => {
+      if (playing && !pausedByUser) {
+        stop();
+        hidePop();
+        return true;
+      }
+      return false;
+    },
+    resumeAfterVideo: () => {
+      if (!pausedByUser) {
+        start().then((ok) => { if (ok && !pausedByUser) showPop(2000); });
+      }
+    },
   };
 
   const saved = readAudioState();
@@ -549,6 +643,41 @@ function initPageAudio() {
   });
 }
 
+function initFeaturedCase() {
+  const video = document.getElementById('pf-magic-video');
+  const frame = document.getElementById('pf-video-frame');
+  const statusEl = document.getElementById('pf-video-status');
+  const reqBtn = document.getElementById('feat-request-btn');
+  if (reqBtn) {
+    reqBtn.addEventListener('click', () => {
+      try { sessionStorage.setItem('conditor.preselectFront.v1', 'software'); } catch { /* noop */ }
+    });
+  }
+  if (!video) return;
+
+  let pausedByVideo = false;
+  const setStatus = (playing) => {
+    if (frame) frame.classList.toggle('is-playing', playing);
+    if (statusEl) {
+      statusEl.setAttribute('data-pf', playing ? 'featStatusPlaying' : 'featStatusReady');
+      statusEl.textContent = playing ? PF_I18N[lang].featStatusPlaying : PF_I18N[lang].featStatusReady;
+    }
+  };
+  video.addEventListener('play', () => {
+    setStatus(true);
+    if (audioHooks.pauseForVideo()) pausedByVideo = true;
+  });
+  const onStop = () => {
+    setStatus(false);
+    if (pausedByVideo) {
+      pausedByVideo = false;
+      audioHooks.resumeAfterVideo();
+    }
+  };
+  video.addEventListener('pause', onStop);
+  video.addEventListener('ended', onStop);
+}
+
 /* ---- Corus: Guia Rápido na página de Serviços (rotas levam à home) ---- */
 function showToast(msg, kind = 'ok') {
   const region = document.getElementById('toast-region');
@@ -626,7 +755,7 @@ function matchIntent(raw) {
   if (/pc|hardware|overclock|oc|temp|airflow|montagem|upgrade/.test(t)) return 'hardware';
   if (/social|insta|design|digital|identidade|template/.test(t)) return 'digital';
   if (/pre[cç]o|valor|quanto|or[cç]amento|custa|price|cost|quote/.test(t)) return 'pricing';
-  if (/domingo|feriado|agenda|hor[aá]rio|sunday|holiday|schedule|24h/.test(t)) return 'agenda';
+  if (/s[aá]bado|domingo|fim de semana|feriado|agenda|hor[aá]rio|saturday|sunday|weekend|holiday|schedule|hours/.test(t)) return 'agenda';
   return 'fallback';
 }
 
@@ -898,5 +1027,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initFilters();
   init3DAndScroll();
   initPageAudio();
+  initFeaturedCase();
   initCorus();
 });

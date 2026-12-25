@@ -1,4 +1,4 @@
-import { SITE_CONFIG, I18N } from './data.3ae6f6b6.js';
+import { SITE_CONFIG, I18N } from './data.c347d18f.js';
 import { renderQRSvgElement } from './qrcode.20f10181.js';
 const STORAGE_KEY = 'conditor.scheduler.v1';
 function getTodaySP() {
@@ -50,6 +50,9 @@ function getDateBlockReason(iso, lang = 'pt-BR') {
   if (iso < spToday.iso) return { blocked: true, type: 'past', label: '' };
   if (SITE_CONFIG.schedule.blockSundays && parsed.date.getUTCDay() === 0) {
     return { blocked: true, type: 'sunday', label: '' };
+  }
+  if (SITE_CONFIG.schedule.blockSaturdays && parsed.date.getUTCDay() === 6) {
+    return { blocked: true, type: 'saturday', label: '' };
   }
   const hol = SITE_CONFIG.schedule.holidays && SITE_CONFIG.schedule.holidays[iso];
   if (hol) {
@@ -357,6 +360,7 @@ export function initScheduler({ getLang, showToast }) {
       if (isSelected) btn.classList.add('is-selected');
       if (reason.type === 'holiday') btn.classList.add('is-holiday');
       if (reason.type === 'sunday') btn.classList.add('is-sunday');
+      if (reason.type === 'saturday') btn.classList.add('is-saturday');
       btn.dataset.iso = iso;
       btn.textContent = String(day);
       btn.disabled = isDisabled;
@@ -364,6 +368,7 @@ export function initScheduler({ getLang, showToast }) {
       let statusLabel = d.dayAvailable;
       if (reason.type === 'past') statusLabel = d.dayPast;
       else if (reason.type === 'sunday') statusLabel = d.daySunday;
+      else if (reason.type === 'saturday') statusLabel = d.daySaturday;
       else if (reason.type === 'holiday') {
         statusLabel = d.dayHoliday.replace('{name}', reason.label);
         btn.title = reason.label;
