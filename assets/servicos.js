@@ -6,7 +6,7 @@
  * 3D interativo, cards com tilt 3D, marquee vinculado ao scroll e filtro.
  */
 
-import { SITE_CONFIG } from './data.js';
+import { SITE_CONFIG, I18N } from './data.js';
 
 const THEME_KEY = 'conditor.theme.v1';
 const LANG_KEY = 'conditor.lang.v1';
@@ -45,15 +45,12 @@ const PF_I18N = {
       { id: 'slot-05', cat: 'hw', idx: 'CASE 05', tag: 'OVERCLOCK & TUNING', title: 'Overclock & Estabilidade Térmica', desc: 'Ajuste fino de CPU, GPU e memória validado sob carga contínua.' },
       { id: 'slot-06', cat: 'dig', idx: 'CASE 06', tag: 'DIGITAL / SOCIAL', title: 'Identidade & Presença Digital', desc: 'Sistema gráfico consistente, templates e direção visual técnica.' },
     ],
-    footerTagline: 'Sites, landing pages, sistemas, aplicativos, Hardware & Overclock e soluções digitais sob medida. Portfólio em atualização contínua.',
-    footerStatus: 'STATUS // RECEBENDO NOVOS PROJETOS',
+    footerTagline: 'Portfólio em atualização contínua. Recebendo novos projetos.',
     footerNavTitle: 'NAVEGAÇÃO',
-    footerFronts: 'Frentes',
-    footerMethod: 'Método',
-    footerReviews: 'Avaliações',
-    footerChannelsTitle: 'CANAIS & ATENDIMENTO',
+    footerChannelsTitle: 'CANAIS',
     footerEmail: 'E-mail',
-    footerHours: 'Seg a Sáb (exceto feriados) · Remoto BR/Exterior & SP/Litoral',
+    corusTrigger: 'Guia rápido',
+    corusSend: 'Enviar',
     proverb: '“Consagre ao Senhor tudo o que você faz, e os seus planos serão bem-sucedidos.” — Provérbios 16:3',
     holiday: 'Feliz Natal e um próspero Ano Novo.',
     builtBy: 'Site criado pela própria Conditor Soluções Tecnológicas.',
@@ -92,15 +89,12 @@ const PF_I18N = {
       { id: 'slot-05', cat: 'hw', idx: 'CASE 05', tag: 'OVERCLOCK & TUNING', title: 'Overclock & Thermal Stability', desc: 'CPU, GPU and memory tuning validated under sustained load.' },
       { id: 'slot-06', cat: 'dig', idx: 'CASE 06', tag: 'DIGITAL / SOCIAL', title: 'Identity & Digital Presence', desc: 'Consistent graphic systems, reusable templates and technical direction.' },
     ],
-    footerTagline: 'Custom websites, landing pages, systems, apps, Hardware & Overclocking and digital solutions. Portfolio continuously updated.',
-    footerStatus: 'STATUS // ACCEPTING NEW PROJECTS',
+    footerTagline: 'Portfolio continuously updated. Accepting new projects.',
     footerNavTitle: 'NAVIGATION',
-    footerFronts: 'Divisions',
-    footerMethod: 'Method',
-    footerReviews: 'Reviews',
-    footerChannelsTitle: 'CHANNELS & HOURS',
+    footerChannelsTitle: 'CHANNELS',
     footerEmail: 'Email',
-    footerHours: 'Mon–Sat (excl. holidays) · Remote Worldwide & SP/Coast',
+    corusTrigger: 'Quick guide',
+    corusSend: 'Send',
     proverb: '“Commit to the Lord whatever you do, and he will establish your plans.” — Proverbs 16:3',
     holiday: 'Merry Christmas and a Happy New Year.',
     builtBy: 'Website built in-house by Conditor Soluções Tecnológicas.',
@@ -555,13 +549,354 @@ function initPageAudio() {
   });
 }
 
+/* ---- Corus: Guia Rápido na página de Serviços (rotas levam à home) ---- */
+function showToast(msg, kind = 'ok') {
+  const region = document.getElementById('toast-region');
+  if (!region) return;
+  const t = document.createElement('div');
+  t.className = `toast toast--${kind}`;
+  const span = document.createElement('span');
+  span.textContent = msg;
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'toast-close';
+  close.textContent = '×';
+  close.setAttribute('aria-label', 'Fechar aviso');
+  close.addEventListener('click', () => t.remove());
+  t.append(span, close);
+  region.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+const corusState = {
+  open: false,
+  preloaded: false,
+  view: 'welcome',
+  front: null,
+  detailIdx: 0,
+  city: '',
+  note: '',
+  customSummary: '',
+  lastUserMsg: '',
+  lastIntent: 'fallback',
+  thinkingTimer: null,
+};
+
+function isWithinBusinessHours() {
+  const cfg = SITE_CONFIG.corus.businessHours;
+  const holidays = (SITE_CONFIG.schedule && SITE_CONFIG.schedule.holidays) || {};
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: cfg.timeZone,
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', hour12: false, weekday: 'short',
+    }).formatToParts(new Date());
+    const get = (t) => (parts.find((p) => p.type === t) || {}).value || '';
+    if (holidays[`${get('year')}-${get('month')}-${get('day')}`]) return false;
+    const dow = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[get('weekday')];
+    const hour = Number(get('hour')) % 24;
+    return cfg.openDays.includes(dow) && hour >= cfg.startHour && hour < cfg.endHour;
+  } catch { return true; }
+}
+
+function makeEl(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (typeof text === 'string') el.textContent = text;
+  return el;
+}
+
+function setCorusVisual(state) {
+  const avatars = SITE_CONFIG.corus.avatars;
+  const img = document.getElementById('corus-panel-img');
+  const badge = document.getElementById('corus-status-badge');
+  if (img && avatars[state] && img.getAttribute('src') !== avatars[state]) img.src = avatars[state];
+  if (badge) {
+    const d = I18N[lang].chat;
+    badge.textContent = state === 'thinking' ? d.statusThinking
+      : state === 'success' ? d.statusReady
+        : state === 'standby' ? d.statusStandby : d.statusOnline;
+  }
+}
+
+function matchIntent(raw) {
+  const t = raw.toLowerCase();
+  if (/site|landing|p[aá]gina|web|seo|website/.test(t)) return 'sites';
+  if (/app|sistema|bot|jogo|game|api|autom|mobile/.test(t)) return 'apps';
+  if (/pc|hardware|overclock|oc|temp|airflow|montagem|upgrade/.test(t)) return 'hardware';
+  if (/social|insta|design|digital|identidade|template/.test(t)) return 'digital';
+  if (/pre[cç]o|valor|quanto|or[cç]amento|custa|price|cost|quote/.test(t)) return 'pricing';
+  if (/domingo|feriado|agenda|hor[aá]rio|sunday|holiday|schedule|24h/.test(t)) return 'agenda';
+  return 'fallback';
+}
+
+function buildSummary() {
+  const d = I18N[lang].chat;
+  const front = corusState.front || 'software';
+  const opts = d.triageOptions[front] || [];
+  const detail = opts[corusState.detailIdx] || opts[0] || '';
+  const cityLine = front === 'hardware' && corusState.city.trim()
+    ? (lang === 'en-US' ? `\nCity/Area: ${corusState.city.trim()}` : `\nCidade/Bairro: ${corusState.city.trim()}`) : '';
+  const noteLine = corusState.note.trim()
+    ? (lang === 'en-US' ? `\nContext: ${corusState.note.trim()}` : `\nContexto: ${corusState.note.trim()}`) : '';
+  return d.summaryTemplate
+    .replace('{front}', d.frontLabels[front] || front)
+    .replace('{detail}', detail)
+    .replace('{cityLine}', cityLine)
+    .replace('{noteLine}', noteLine);
+}
+
+let closeCorus = () => {};
+
+function renderCorusBody() {
+  const body = document.getElementById('chat-body');
+  if (!body) return;
+  const d = I18N[lang].chat;
+  const isOpen = isWithinBusinessHours();
+  body.replaceChildren();
+
+  if (corusState.view === 'thinking') {
+    setCorusVisual('thinking');
+    const row = makeEl('div', 'corus-typing');
+    const dots = makeEl('span', 'corus-typing-dots');
+    dots.setAttribute('aria-hidden', 'true');
+    dots.append(makeEl('span'), makeEl('span'), makeEl('span'));
+    row.append(dots, makeEl('span', '', d.statusThinking));
+    body.appendChild(row);
+    return;
+  }
+  if (corusState.view === 'welcome') {
+    setCorusVisual(isOpen ? 'wave' : 'standby');
+    if (!isOpen) body.appendChild(makeEl('div', 'corus-standby-banner', d.standbyNotice));
+    body.appendChild(makeEl('div', 'chat-msg chat-msg--bot', d.welcome));
+    body.appendChild(makeEl('div', 'corus-route-label', d.routeLabel));
+    const grid = makeEl('div', 'corus-route-grid');
+    for (const r of d.routes) {
+      const btn = makeEl('button', 'corus-route-btn');
+      btn.type = 'button';
+      btn.dataset.corusRoute = r.id;
+      const info = makeEl('span');
+      info.append(makeEl('span', 'corus-route-title', r.label), makeEl('span', 'corus-route-meta', r.meta));
+      btn.append(info, makeEl('span', 'corus-route-arrow', '→'));
+      btn.addEventListener('click', () => {
+        if (r.id === 'filmFaq') runCorusTransition('filmFaq');
+        else { corusState.front = r.id; corusState.detailIdx = 0; corusState.customSummary = ''; runCorusTransition('triage'); }
+      });
+      grid.appendChild(btn);
+    }
+    body.appendChild(grid);
+    return;
+  }
+  if (corusState.view === 'filmFaq') {
+    setCorusVisual(isOpen ? 'idle' : 'standby');
+    const nav = makeEl('div', 'corus-nav-row');
+    const back = makeEl('button', 'corus-link-btn', d.back);
+    back.type = 'button';
+    back.addEventListener('click', () => runCorusTransition('welcome', 0));
+    nav.appendChild(back);
+    body.appendChild(nav);
+    body.appendChild(makeEl('div', 'chat-msg chat-msg--bot', d.filmFaqIntro));
+    const acts = makeEl('div', 'corus-summary-actions');
+    const filmBtn = makeEl('a', 'btn btn-primary btn-sm', d.openFilm);
+    filmBtn.href = './index.html#filme';
+    const faqBtn = makeEl('a', 'btn btn-ghost btn-sm', d.openFaq);
+    faqBtn.href = './index.html#faq';
+    acts.append(filmBtn, faqBtn);
+    body.appendChild(acts);
+    return;
+  }
+  if (corusState.view === 'triage') {
+    setCorusVisual(isOpen ? 'idle' : 'standby');
+    const front = corusState.front || 'software';
+    const nav = makeEl('div', 'corus-nav-row');
+    const back = makeEl('button', 'corus-link-btn', d.back);
+    back.type = 'button';
+    back.addEventListener('click', () => runCorusTransition('welcome', 0));
+    nav.appendChild(back);
+    body.appendChild(nav);
+    body.appendChild(makeEl('div', 'chat-msg chat-msg--bot', d.triageTitle[front]));
+    const box = makeEl('div', 'corus-triage-box');
+    const optsWrap = makeEl('div', 'corus-option-grid');
+    (d.triageOptions[front] || []).forEach((label, idx) => {
+      const ob = makeEl('button', 'corus-option-btn' + (idx === corusState.detailIdx ? ' is-selected' : ''), label);
+      ob.type = 'button';
+      ob.addEventListener('click', () => {
+        corusState.detailIdx = idx; corusState.customSummary = '';
+        optsWrap.querySelectorAll('.corus-option-btn').forEach((n, i) => n.classList.toggle('is-selected', i === idx));
+      });
+      optsWrap.appendChild(ob);
+    });
+    box.appendChild(optsWrap);
+    if (front === 'hardware') {
+      const cf = makeEl('div', 'corus-field');
+      const cl = makeEl('label', '', d.cityLabel);
+      cl.htmlFor = 'corus-city-input';
+      const ci = makeEl('input', 'input');
+      ci.type = 'text'; ci.id = 'corus-city-input'; ci.placeholder = d.cityPlaceholder; ci.value = corusState.city;
+      ci.addEventListener('input', () => { corusState.city = ci.value; corusState.customSummary = ''; });
+      cf.append(cl, ci);
+      box.appendChild(cf);
+    }
+    const nf = makeEl('div', 'corus-field');
+    const nl = makeEl('label', '', d.noteLabel);
+    nl.htmlFor = 'corus-note-input';
+    const ni = makeEl('input', 'input');
+    ni.type = 'text'; ni.id = 'corus-note-input'; ni.placeholder = d.notePlaceholder; ni.value = corusState.note;
+    ni.addEventListener('input', () => { corusState.note = ni.value; corusState.customSummary = ''; });
+    nf.append(nl, ni);
+    box.appendChild(nf);
+    const genBtn = makeEl('button', 'btn btn-primary btn-sm', d.buildSummaryBtn);
+    genBtn.type = 'button';
+    genBtn.addEventListener('click', () => { corusState.customSummary = ''; runCorusTransition('summary', 520); });
+    box.appendChild(genBtn);
+    body.appendChild(box);
+    return;
+  }
+  if (corusState.view === 'summary') {
+    setCorusVisual('success');
+    const nav = makeEl('div', 'corus-nav-row');
+    const back = makeEl('button', 'corus-link-btn', d.back);
+    back.type = 'button';
+    back.addEventListener('click', () => runCorusTransition('triage', 0));
+    const restart = makeEl('button', 'corus-link-btn', d.restart);
+    restart.type = 'button';
+    restart.addEventListener('click', () => { corusState.front = null; corusState.city = ''; corusState.note = ''; corusState.customSummary = ''; runCorusTransition('welcome', 0); });
+    nav.append(back, restart);
+    body.appendChild(nav);
+    const box = makeEl('div', 'corus-summary-box');
+    const lbl = makeEl('label', 'corus-route-label', d.summaryTitle);
+    lbl.htmlFor = 'corus-summary-ta';
+    const ta = makeEl('textarea', 'corus-summary-textarea');
+    ta.id = 'corus-summary-ta';
+    ta.value = corusState.customSummary || buildSummary();
+    const waBtn = makeEl('a', 'btn btn-primary btn-sm', d.sendWa);
+    waBtn.target = '_blank'; waBtn.rel = 'noopener noreferrer';
+    const syncWa = () => { waBtn.href = `${SITE_CONFIG.channels.whatsappBaseUrl}?text=${encodeURIComponent(ta.value.trim())}`; };
+    syncWa();
+    ta.addEventListener('input', () => { corusState.customSummary = ta.value; syncWa(); });
+    const copyBtn = makeEl('button', 'btn btn-ghost btn-sm', d.copySummary);
+    copyBtn.type = 'button';
+    copyBtn.addEventListener('click', () => navigator.clipboard?.writeText(ta.value).then(() => showToast(d.copiedToast, 'ok')).catch(() => showToast(d.copiedToast, 'ok')));
+    const schedBtn = makeEl('a', 'btn btn-ghost btn-sm', d.goSchedule);
+    schedBtn.href = './index.html#agendamento';
+    schedBtn.addEventListener('click', () => {
+      try { sessionStorage.setItem('conditor.preselectFront.v1', corusState.front || 'software'); } catch { /* noop */ }
+    });
+    const acts = makeEl('div', 'corus-summary-actions');
+    acts.append(waBtn, copyBtn);
+    box.append(lbl, makeEl('span', 'corus-notice', d.summaryHint), ta, acts, schedBtn, makeEl('span', 'corus-notice', d.waNotice));
+    body.appendChild(box);
+    return;
+  }
+  if (corusState.view === 'answer') {
+    setCorusVisual(isOpen ? 'idle' : 'standby');
+    const nav = makeEl('div', 'corus-nav-row');
+    const back = makeEl('button', 'corus-link-btn', d.back);
+    back.type = 'button';
+    back.addEventListener('click', () => runCorusTransition('welcome', 0));
+    nav.appendChild(back);
+    body.appendChild(nav);
+    if (corusState.lastUserMsg) body.appendChild(makeEl('div', 'chat-msg chat-msg--user', corusState.lastUserMsg));
+    const bot = makeEl('div', 'chat-msg chat-msg--bot');
+    bot.appendChild(makeEl('span', '', d.answers[corusState.lastIntent] || d.answers.fallback));
+    const acts = makeEl('div', 'chat-msg-actions');
+    const links = [
+      { label: d.actionSchedule, href: './index.html#agendamento', ext: false },
+      { label: d.actionWhatsApp, href: SITE_CONFIG.channels.whatsappBaseUrl, ext: true },
+      { label: d.actionInstagram, href: SITE_CONFIG.channels.instagramUrl, ext: true },
+    ];
+    for (const l of links) {
+      const a = makeEl('a', 'chat-action-link', l.label);
+      a.href = l.href;
+      if (l.ext) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      acts.appendChild(a);
+    }
+    bot.appendChild(acts);
+    body.appendChild(bot);
+  }
+}
+
+function runCorusTransition(nextView, delayMs = 460) {
+  if (corusState.thinkingTimer) { clearTimeout(corusState.thinkingTimer); corusState.thinkingTimer = null; }
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (delayMs <= 0 || reduce) { corusState.view = nextView; renderCorusBody(); return; }
+  corusState.view = 'thinking';
+  renderCorusBody();
+  corusState.thinkingTimer = setTimeout(() => { corusState.thinkingTimer = null; corusState.view = nextView; renderCorusBody(); }, delayMs);
+}
+
+function renderCorusChips() {
+  const chipsWrap = document.getElementById('chat-chips');
+  if (chipsWrap) {
+    chipsWrap.replaceChildren();
+    for (const chip of I18N[lang].chat.chips) {
+      const b = makeEl('button', 'chat-chip', chip.label);
+      b.type = 'button';
+      b.addEventListener('click', () => { corusState.lastUserMsg = chip.label; corusState.lastIntent = chip.id; runCorusTransition('answer', 440); });
+      chipsWrap.appendChild(b);
+    }
+  }
+  const input = document.getElementById('chat-input');
+  if (input) input.placeholder = I18N[lang].chat.placeholder;
+  if (corusState.open) renderCorusBody();
+}
+
+function initCorus() {
+  const trigger = document.getElementById('chat-trigger');
+  const panel = document.getElementById('chat-panel');
+  const closeBtn = document.getElementById('chat-close');
+  const form = document.getElementById('chat-form');
+  const input = document.getElementById('chat-input');
+  if (!trigger || !panel || !closeBtn || !form || !input) return;
+
+  const openChat = () => {
+    if (!corusState.preloaded) {
+      corusState.preloaded = true;
+      Object.keys(SITE_CONFIG.corus.avatars).forEach((k) => {
+        if (k === 'idle') return;
+        const img = new Image(); img.decoding = 'async'; img.src = SITE_CONFIG.corus.avatars[k];
+      });
+    }
+    corusState.open = true;
+    panel.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    renderCorusBody();
+    closeBtn.focus();
+  };
+  const closeChat = () => {
+    if (corusState.thinkingTimer) { clearTimeout(corusState.thinkingTimer); corusState.thinkingTimer = null; }
+    corusState.open = false;
+    panel.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.focus();
+  };
+  closeCorus = closeChat;
+  trigger.addEventListener('click', () => (panel.hidden ? openChat() : closeChat()));
+  closeBtn.addEventListener('click', closeChat);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = input.value.trim();
+    if (!val) return;
+    input.value = '';
+    corusState.lastUserMsg = val;
+    corusState.lastIntent = matchIntent(val);
+    runCorusTransition('answer', 480);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) closeChat(); });
+  renderCorusChips();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initBootLoader();
   initTheme();
   applyLang(lang);
   const langBtn = document.getElementById('lang-toggle');
-  if (langBtn) langBtn.addEventListener('click', () => applyLang(lang === 'pt-BR' ? 'en-US' : 'pt-BR'));
+  if (langBtn) langBtn.addEventListener('click', () => {
+    applyLang(lang === 'pt-BR' ? 'en-US' : 'pt-BR');
+    renderCorusChips();
+  });
   initFilters();
   init3DAndScroll();
   initPageAudio();
+  initCorus();
 });

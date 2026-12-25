@@ -568,3 +568,48 @@ html[data-theme="light"] .pf-blueprint-badge .pf-stamp {
 @media (prefers-reduced-motion: reduce) {
   .pf-ring, .pf-card-scan, .pf-status-dot, .pf-progress-mini span { animation: none !important; }
 }
+
+/* Rodapé compacto da página de Serviços */
+.site-footer--compact {
+  padding-block: 1.65rem 4.65rem;
+}
+
+@media (min-width: 720px) {
+  .site-footer--compact {
+    padding-block: 1.65rem 1.85rem;
+  }
+}
+
+.site-footer--compact .footer-grid--compact {
+  gap: 1.25rem 2rem;
+  padding-bottom: 1.15rem;
+}
+
+.site-footer--compact .footer-col-title {
+  margin-bottom: 0.5rem;
+}
+
+.site-footer--compact .footer-links {
+  gap: 0.35rem;
+}
+
+.site-footer--compact .footer-links-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+}
+
+.site-footer--compact .footer-reflection {
+  padding: 0.85rem 0 0.75rem;
+  gap: 0.25rem;
+}
+
+.site-footer--compact .footer-bottom {
+  padding-top: 0.8rem;
+}
+
+@media (min-width: 720px) and (max-width: 1620px) {
+  .site-footer--compact .footer-bottom {
+    padding-right: 185px;
+  }
+}

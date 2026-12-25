@@ -1337,7 +1337,15 @@ async function ensureSchedulerLoaded() {
 function initLazyScheduler() {
   const section = document.getElementById('agendamento');
   if (!section) return;
-  if (window.location.hash === '#agendamento') { ensureSchedulerLoaded(); return; }
+  let preFront = null;
+  try {
+    preFront = sessionStorage.getItem('conditor.preselectFront.v1');
+    if (preFront) sessionStorage.removeItem('conditor.preselectFront.v1');
+  } catch { /* noop */ }
+  if (preFront) {
+    ensureSchedulerLoaded().then((api) => { if (api && api.selectFront) api.selectFront(preFront); });
+  }
+  if (window.location.hash === '#agendamento' && !preFront) { ensureSchedulerLoaded(); return; }
   let loaded = false;
   const load = () => { if (!loaded) { loaded = true; ensureSchedulerLoaded(); } };
   if ('requestIdleCallback' in window) window.requestIdleCallback(load, { timeout: 900 });

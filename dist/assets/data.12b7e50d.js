@@ -438,6 +438,7 @@ export const I18N = {
       plateMeta: 'OPERAÇÃO SOLO · EXECUÇÃO DIRETA',
       p1: 'A Conditor Tecnologia foi criada por Hamilton Trindade Junior (32 anos, São Paulo/SP) para reunir sob uma mesma marca rigor de engenharia, comunicação objetiva e acabamento limpo.',
       p2: 'Por operar de forma solo nesta fase inicial, não existe ruído entre quem entende o pedido e quem executa o trabalho. Seja na criação de um site, landing page, sistema ou app, no tuning térmico de um PC ou na direção digital, cada decisão técnica passa diretamente pelas mãos do fundador.',
+      p3: 'Formado em Direito e em Comunicação, convive com tecnologia desde os 5 anos de idade e acumula diversos cursos técnicos presenciais e online em instituições de referência. Essa base multidisciplinar — somada ao estudo diário e à prática constante entre software, hardware e robótica — sustenta uma visão técnica completa e objetiva em cada projeto.',
       facts: [
         { k: 'BASE', v: 'São Paulo / SP — Tatuapé' },
         { k: 'ATENDIMENTO', v: '24h · Seg a Sáb (exceto feriados)' },
@@ -907,6 +908,7 @@ export const I18N = {
       plateMeta: 'SOLO OPERATION · DIRECT EXECUTION',
       p1: 'Conditor Tecnologia was founded by Hamilton Trindade Junior (32, São Paulo, Brazil) to unite engineering rigor, clear communication and clean craft under one umbrella brand.',
       p2: 'Operating solo at this stage means zero loss in translation between scoping and execution. Whether building a website, landing page, system or app, tuning PC thermals or directing digital presence, every decision goes straight through the founder.',
+      p3: 'With degrees in Law and Communication, he has worked with technology since age five and completed numerous in-person and online technical courses at respected institutions. That multidisciplinary background — paired with daily hands-on study across software, hardware and robotics — brings clear, well-rounded engineering judgment to every project.',
       facts: [
         { k: 'BASE', v: 'São Paulo / SP — Tatuapé' },
         { k: 'AVAILABILITY', v: '24h · Mon to Sat (excl. holidays)' },
