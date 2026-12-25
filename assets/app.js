@@ -787,55 +787,356 @@ function matchChatIntent(text) {
   return 'fallback';
 }
 
-function appendChatMessage(role, text, showActions = false) {
+/* ---- Corus: Guia Rápido & Triagem Contextutal (100% Front-end) ---- */
+const corusState = {
+  open: false,
+  preloaded: false,
+  view: 'welcome', // 'welcome' | 'triage' | 'filmFaq' | 'summary' | 'answer'
+  avatar: 'idle',
+  front: null,     // 'software' | 'hardware' | 'digital'
+  detailIdx: 0,
+  city: '',
+  note: '',
+  customSummary: '',
+  lastUserMsg: '',
+  lastIntent: 'fallback',
+  thinkingTimer: null,
+};
+
+function isWithinBusinessHours() {
+  const cfg = SITE_CONFIG.corus.businessHours;
+  const holidays = (SITE_CONFIG.schedule && SITE_CONFIG.schedule.holidays) || {};
+  try {
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: cfg.timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      hour12: false,
+      weekday: 'short',
+    }).formatToParts(now);
+    const get = (t) => (parts.find((p) => p.type === t) || {}).value || '';
+    const dateKey = `${get('year')}-${get('month')}-${get('day')}`;
+    if (holidays[dateKey]) return false;
+    const wkMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    const dow = wkMap[get('weekday')];
+    const hour = Number(get('hour')) % 24;
+    return cfg.openDays.includes(dow) && hour >= cfg.startHour && hour < cfg.endHour;
+  } catch {
+    return true;
+  }
+}
+
+function preloadCorusStates() {
+  if (corusState.preloaded) return;
+  corusState.preloaded = true;
+  const avatars = SITE_CONFIG.corus.avatars;
+  Object.keys(avatars).forEach((k) => {
+    if (k === 'idle') return;
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = avatars[k];
+  });
+}
+
+function setCorusVisual(state) {
+  corusState.avatar = state;
+  const avatars = SITE_CONFIG.corus.avatars;
+  const panelImg = document.getElementById('corus-panel-img');
+  const badge = document.getElementById('corus-status-badge');
+  if (panelImg && avatars[state]) {
+    if (panelImg.getAttribute('src') !== avatars[state]) panelImg.src = avatars[state];
+  }
+  if (badge) {
+    const d = I18N[currentLang].chat;
+    if (state === 'thinking') badge.textContent = d.statusThinking;
+    else if (state === 'success') badge.textContent = d.statusReady;
+    else if (state === 'standby') badge.textContent = d.statusStandby;
+    else badge.textContent = d.statusOnline;
+  }
+}
+
+function buildCorusSummaryText() {
+  const d = I18N[currentLang].chat;
+  const front = corusState.front || 'software';
+  const opts = d.triageOptions[front] || [];
+  const detail = opts[corusState.detailIdx] || opts[0] || '';
+  const cityLine = front === 'hardware' && corusState.city.trim()
+    ? (currentLang === 'en-US' ? `\nCity/Area: ${corusState.city.trim()}` : `\nCidade/Bairro: ${corusState.city.trim()}`)
+    : '';
+  const noteLine = corusState.note.trim()
+    ? (currentLang === 'en-US' ? `\nContext: ${corusState.note.trim()}` : `\nContexto: ${corusState.note.trim()}`)
+    : '';
+  return d.summaryTemplate
+    .replace('{front}', d.frontLabels[front] || front)
+    .replace('{detail}', detail)
+    .replace('{cityLine}', cityLine)
+    .replace('{noteLine}', noteLine);
+}
+
+function makeEl(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (typeof text === 'string') el.textContent = text;
+  return el;
+}
+
+function renderCorusBody() {
   const body = document.getElementById('chat-body');
   if (!body) return;
-  const wrap = document.createElement('div');
-  wrap.className = `chat-msg chat-msg--${role}`;
-  const p = document.createElement('span');
-  p.textContent = text;
-  wrap.appendChild(p);
+  const d = I18N[currentLang].chat;
+  const isOpen = isWithinBusinessHours();
+  body.replaceChildren();
 
-  if (showActions) {
-    const acts = document.createElement('div');
-    acts.className = 'chat-msg-actions';
-    const d = I18N[currentLang].chat;
+  if (corusState.view === 'thinking') {
+    setCorusVisual('thinking');
+    const row = makeEl('div', 'corus-typing');
+    const dots = makeEl('span', 'corus-typing-dots');
+    dots.setAttribute('aria-hidden', 'true');
+    dots.append(makeEl('span'), makeEl('span'), makeEl('span'));
+    row.append(dots, makeEl('span', '', d.statusThinking));
+    body.appendChild(row);
+    return;
+  }
+
+  if (corusState.view === 'welcome') {
+    setCorusVisual(isOpen ? 'wave' : 'standby');
+    if (!isOpen) body.appendChild(makeEl('div', 'corus-standby-banner', d.standbyNotice));
+    body.appendChild(makeEl('div', 'chat-msg chat-msg--bot', d.welcome));
+    body.appendChild(makeEl('div', 'corus-route-label', d.routeLabel));
+    const grid = makeEl('div', 'corus-route-grid');
+    for (const r of d.routes) {
+      const btn = makeEl('button', 'corus-route-btn');
+      btn.type = 'button';
+      btn.dataset.corusRoute = r.id;
+      const info = makeEl('span');
+      info.append(makeEl('span', 'corus-route-title', r.label), makeEl('span', 'corus-route-meta', r.meta));
+      btn.append(info, makeEl('span', 'corus-route-arrow', '→'));
+      btn.addEventListener('click', () => {
+        if (r.id === 'filmFaq') runCorusTransition('filmFaq');
+        else {
+          corusState.front = r.id;
+          corusState.detailIdx = 0;
+          corusState.customSummary = '';
+          runCorusTransition('triage');
+        }
+      });
+      grid.appendChild(btn);
+    }
+    body.appendChild(grid);
+    return;
+  }
+
+  if (corusState.view === 'filmFaq') {
+    setCorusVisual(isOpen ? 'idle' : 'standby');
+    const nav = makeEl('div', 'corus-nav-row');
+    const back = makeEl('button', 'corus-link-btn', d.back);
+    back.type = 'button';
+    back.addEventListener('click', () => runCorusTransition('welcome', 0));
+    nav.appendChild(back);
+    body.appendChild(nav);
+    body.appendChild(makeEl('div', 'chat-msg chat-msg--bot', d.filmFaqIntro));
+    const acts = makeEl('div', 'corus-summary-actions');
+    const filmBtn = makeEl('a', 'btn btn-primary btn-sm', d.openFilm);
+    filmBtn.href = '#filme';
+    filmBtn.addEventListener('click', () => closeCorusPanel());
+    const faqBtn = makeEl('a', 'btn btn-ghost btn-sm', d.openFaq);
+    faqBtn.href = '#faq';
+    faqBtn.addEventListener('click', () => closeCorusPanel());
+    acts.append(filmBtn, faqBtn);
+    body.appendChild(acts);
+    return;
+  }
+
+  if (corusState.view === 'triage') {
+    setCorusVisual(isOpen ? 'idle' : 'standby');
+    const front = corusState.front || 'software';
+    const nav = makeEl('div', 'corus-nav-row');
+    const back = makeEl('button', 'corus-link-btn', d.back);
+    back.type = 'button';
+    back.addEventListener('click', () => runCorusTransition('welcome', 0));
+    nav.appendChild(back);
+    body.appendChild(nav);
+
+    body.appendChild(makeEl('div', 'chat-msg chat-msg--bot', d.triageTitle[front]));
+    const box = makeEl('div', 'corus-triage-box');
+    const optsWrap = makeEl('div', 'corus-option-grid');
+    (d.triageOptions[front] || []).forEach((label, idx) => {
+      const ob = makeEl('button', 'corus-option-btn' + (idx === corusState.detailIdx ? ' is-selected' : ''), label);
+      ob.type = 'button';
+      ob.addEventListener('click', () => {
+        corusState.detailIdx = idx;
+        corusState.customSummary = '';
+        optsWrap.querySelectorAll('.corus-option-btn').forEach((n, i) => n.classList.toggle('is-selected', i === idx));
+      });
+      optsWrap.appendChild(ob);
+    });
+    box.appendChild(optsWrap);
+
+    if (front === 'hardware') {
+      const cf = makeEl('div', 'corus-field');
+      const cl = makeEl('label', '', d.cityLabel);
+      cl.htmlFor = 'corus-city-input';
+      const ci = makeEl('input', 'input');
+      ci.type = 'text';
+      ci.id = 'corus-city-input';
+      ci.placeholder = d.cityPlaceholder;
+      ci.value = corusState.city;
+      ci.addEventListener('input', () => { corusState.city = ci.value; corusState.customSummary = ''; });
+      cf.append(cl, ci);
+      box.appendChild(cf);
+    }
+
+    const nf = makeEl('div', 'corus-field');
+    const nl = makeEl('label', '', d.noteLabel);
+    nl.htmlFor = 'corus-note-input';
+    const ni = makeEl('input', 'input');
+    ni.type = 'text';
+    ni.id = 'corus-note-input';
+    ni.placeholder = d.notePlaceholder;
+    ni.value = corusState.note;
+    ni.addEventListener('input', () => { corusState.note = ni.value; corusState.customSummary = ''; });
+    nf.append(nl, ni);
+    box.appendChild(nf);
+
+    const genBtn = makeEl('button', 'btn btn-primary btn-sm', d.buildSummaryBtn);
+    genBtn.type = 'button';
+    genBtn.addEventListener('click', () => {
+      corusState.customSummary = '';
+      runCorusTransition('summary', 520);
+    });
+    box.appendChild(genBtn);
+    body.appendChild(box);
+    return;
+  }
+
+  if (corusState.view === 'summary') {
+    setCorusVisual('success');
+    const nav = makeEl('div', 'corus-nav-row');
+    const back = makeEl('button', 'corus-link-btn', d.back);
+    back.type = 'button';
+    back.addEventListener('click', () => runCorusTransition('triage', 0));
+    const restart = makeEl('button', 'corus-link-btn', d.restart);
+    restart.type = 'button';
+    restart.addEventListener('click', () => {
+      corusState.front = null;
+      corusState.city = '';
+      corusState.note = '';
+      corusState.customSummary = '';
+      runCorusTransition('welcome', 0);
+    });
+    nav.append(back, restart);
+    body.appendChild(nav);
+
+    const box = makeEl('div', 'corus-summary-box');
+    const lbl = makeEl('label', 'corus-route-label', d.summaryTitle);
+    lbl.htmlFor = 'corus-summary-ta';
+    const ta = makeEl('textarea', 'corus-summary-textarea');
+    ta.id = 'corus-summary-ta';
+    ta.value = corusState.customSummary || buildCorusSummaryText();
+
+    const waBtn = makeEl('a', 'btn btn-primary btn-sm', d.sendWa);
+    waBtn.target = '_blank';
+    waBtn.rel = 'noopener noreferrer';
+    const syncWaHref = () => {
+      waBtn.href = `${SITE_CONFIG.channels.whatsappBaseUrl}?text=${encodeURIComponent(ta.value.trim())}`;
+    };
+    syncWaHref();
+    ta.addEventListener('input', () => {
+      corusState.customSummary = ta.value;
+      syncWaHref();
+    });
+
+    const copyBtn = makeEl('button', 'btn btn-ghost btn-sm', d.copySummary);
+    copyBtn.type = 'button';
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard?.writeText(ta.value).then(() => showToast(d.copiedToast, 'ok')).catch(() => showToast(d.copiedToast, 'ok'));
+    });
+
+    const schedBtn = makeEl('button', 'btn btn-ghost btn-sm', d.goSchedule);
+    schedBtn.type = 'button';
+    schedBtn.addEventListener('click', async () => {
+      const f = corusState.front || 'software';
+      closeCorusPanel();
+      const api = await ensureSchedulerLoaded();
+      if (api && api.selectFront) api.selectFront(f);
+      document.getElementById('agendamento')?.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    const acts = makeEl('div', 'corus-summary-actions');
+    acts.append(waBtn, copyBtn);
+    box.append(lbl, makeEl('span', 'corus-notice', d.summaryHint), ta, acts, schedBtn, makeEl('span', 'corus-notice', d.waNotice));
+    body.appendChild(box);
+    return;
+  }
+
+  if (corusState.view === 'answer') {
+    setCorusVisual(isOpen ? 'idle' : 'standby');
+    const nav = makeEl('div', 'corus-nav-row');
+    const back = makeEl('button', 'corus-link-btn', d.back);
+    back.type = 'button';
+    back.addEventListener('click', () => runCorusTransition('welcome', 0));
+    nav.appendChild(back);
+    body.appendChild(nav);
+    if (corusState.lastUserMsg) body.appendChild(makeEl('div', 'chat-msg chat-msg--user', corusState.lastUserMsg));
+    const bot = makeEl('div', 'chat-msg chat-msg--bot');
+    bot.appendChild(makeEl('span', '', d.answers[corusState.lastIntent] || d.answers.fallback));
+    const acts = makeEl('div', 'chat-msg-actions');
     const links = [
       { label: d.actionSchedule, href: '#agendamento', ext: false },
       { label: d.actionWhatsApp, href: SITE_CONFIG.channels.whatsappBaseUrl, ext: true },
       { label: d.actionInstagram, href: SITE_CONFIG.channels.instagramUrl, ext: true },
     ];
     for (const l of links) {
-      const a = document.createElement('a');
-      a.className = 'chat-action-link';
+      const a = makeEl('a', 'chat-action-link', l.label);
       a.href = l.href;
-      a.textContent = l.label;
       if (l.ext) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      else a.addEventListener('click', () => closeCorusPanel());
       acts.appendChild(a);
     }
-    wrap.appendChild(acts);
+    bot.appendChild(acts);
+    body.appendChild(bot);
   }
-  body.appendChild(wrap);
-  body.scrollTop = body.scrollHeight;
+}
+
+function runCorusTransition(nextView, delayMs = 460) {
+  if (corusState.thinkingTimer) { clearTimeout(corusState.thinkingTimer); corusState.thinkingTimer = null; }
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (delayMs <= 0 || reduce) {
+    corusState.view = nextView;
+    renderCorusBody();
+    return;
+  }
+  corusState.view = 'thinking';
+  renderCorusBody();
+  corusState.thinkingTimer = setTimeout(() => {
+    corusState.thinkingTimer = null;
+    corusState.view = nextView;
+    renderCorusBody();
+  }, delayMs);
 }
 
 function renderChatChips() {
   const chipsWrap = document.getElementById('chat-chips');
-  if (!chipsWrap) return;
-  chipsWrap.replaceChildren();
-  for (const chip of I18N[currentLang].chat.chips) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'chat-chip';
-    b.textContent = chip.label;
-    b.addEventListener('click', () => {
-      appendChatMessage('user', chip.label);
-      const ans = I18N[currentLang].chat.answers[chip.id] || I18N[currentLang].chat.answers.fallback;
-      appendChatMessage('bot', ans, true);
-    });
-    chipsWrap.appendChild(b);
+  if (chipsWrap) {
+    chipsWrap.replaceChildren();
+    for (const chip of I18N[currentLang].chat.chips) {
+      const b = makeEl('button', 'chat-chip', chip.label);
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        corusState.lastUserMsg = chip.label;
+        corusState.lastIntent = chip.id;
+        runCorusTransition('answer', 440);
+      });
+      chipsWrap.appendChild(b);
+    }
   }
+  if (corusState.open) renderCorusBody();
 }
+
+let closeCorusPanel = () => {};
 
 function initQuickChat() {
   const trigger = document.getElementById('chat-trigger');
@@ -845,21 +1146,23 @@ function initQuickChat() {
   const input = document.getElementById('chat-input');
   if (!trigger || !panel || !closeBtn || !form || !input) return;
 
-  let initialized = false;
   function openChat() {
+    preloadCorusStates();
+    corusState.open = true;
     panel.hidden = false;
     trigger.setAttribute('aria-expanded', 'true');
-    if (!initialized) {
-      initialized = true;
-      appendChatMessage('bot', I18N[currentLang].chat.welcome, false);
-    }
-    input.focus();
+    if (corusState.view === 'welcome') renderCorusBody();
+    else renderCorusBody();
+    closeBtn.focus();
   }
   function closeChat() {
+    if (corusState.thinkingTimer) { clearTimeout(corusState.thinkingTimer); corusState.thinkingTimer = null; }
+    corusState.open = false;
     panel.hidden = true;
     trigger.setAttribute('aria-expanded', 'false');
     trigger.focus();
   }
+  closeCorusPanel = closeChat;
 
   trigger.addEventListener('click', () => (panel.hidden ? openChat() : closeChat()));
   closeBtn.addEventListener('click', closeChat);
@@ -868,9 +1171,9 @@ function initQuickChat() {
     const val = input.value.trim();
     if (!val) return;
     input.value = '';
-    appendChatMessage('user', val);
-    const intent = matchChatIntent(val);
-    appendChatMessage('bot', I18N[currentLang].chat.answers[intent], true);
+    corusState.lastUserMsg = val;
+    corusState.lastIntent = matchChatIntent(val);
+    runCorusTransition('answer', 480);
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !panel.hidden) closeChat();

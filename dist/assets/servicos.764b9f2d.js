@@ -1,4 +1,4 @@
-import { SITE_CONFIG } from './data.1c1b5f90.js';
+import { SITE_CONFIG } from './data.fb25da5e.js';
 const THEME_KEY = 'conditor.theme.v1';
 const LANG_KEY = 'conditor.lang.v1';
 const PF_I18N = {

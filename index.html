@@ -1182,23 +1182,30 @@
     </div>
   </footer>
 
-  <!-- Chat Flutuante: Guia Rápido -->
+  <!-- Chat Flutuante: Guia Rápido com Corus -->
   <button type="button" id="chat-trigger" class="quick-chat-trigger" aria-expanded="false" aria-controls="chat-panel" data-i18n-aria="a11y.chatOpen" aria-label="Abrir guia rápido">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+    <span class="corus-trigger-avatar" aria-hidden="true">
+      <img id="corus-trigger-img" src="./assets/img/corus/corus-idle.webp" width="32" height="32" alt="" decoding="async">
+    </span>
     <span data-i18n="chat.trigger">Guia rápido</span>
   </button>
-  <aside class="chat-panel" id="chat-panel" role="dialog" aria-label="Guia rápido Conditor" hidden>
+  <aside class="chat-panel" id="chat-panel" role="dialog" aria-modal="false" aria-labelledby="corus-panel-title" hidden>
     <div class="chat-head">
-      <div>
-        <div class="chat-title" data-i18n="chat.title">Guia rápido Conditor</div>
-        <div class="chat-sub" data-i18n="chat.subtitle">Dúvidas frequentes e atalhos diretos</div>
+      <div class="corus-head-brand">
+        <span class="corus-head-avatar" id="corus-head-avatar">
+          <img id="corus-panel-img" width="44" height="44" alt="Corus" decoding="async">
+        </span>
+        <div class="corus-head-meta">
+          <div class="chat-title" id="corus-panel-title" data-i18n="chat.name">CORUS</div>
+          <div class="chat-sub" id="corus-status-badge">ONLINE · GUIA RÁPIDO</div>
+        </div>
       </div>
       <button type="button" id="chat-close" class="icon-toggle" data-i18n-aria="a11y.chatClose" aria-label="Fechar guia rápido">×</button>
     </div>
     <div class="chat-body" id="chat-body" aria-live="polite"></div>
     <div class="chat-chips" id="chat-chips"></div>
     <form class="chat-input-row" id="chat-form">
-      <input type="text" id="chat-input" class="input" data-i18n-placeholder="chat.placeholder" placeholder="Digite sua pergunta…" aria-label="Pergunta">
+      <input type="text" id="chat-input" class="input" data-i18n-placeholder="chat.placeholder" placeholder="Ou digite uma dúvida…" aria-label="Pergunta">
       <button type="submit" class="btn btn-primary btn-sm" data-i18n="chat.send">Enviar</button>
     </form>
   </aside>
