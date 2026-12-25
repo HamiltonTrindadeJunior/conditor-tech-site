@@ -1327,10 +1327,91 @@ function initStudioClock() {
   setInterval(update, 30000);
 }
 
+let openEmailModalFn = null;
+
+function initEmailModal() {
+  const modal = document.getElementById('email-modal-backdrop');
+  const closeBtn = document.getElementById('email-modal-close');
+  const gmailBtn = document.getElementById('email-opt-gmail');
+  const outlookBtn = document.getElementById('email-opt-outlook');
+  const mailtoBtn = document.getElementById('email-opt-mailto');
+  const copyBtn = document.getElementById('email-opt-copy');
+  if (!modal) return;
+
+  let lastTrigger = null;
+
+  const openModal = ({ subject, body = '', triggerEl = null } = {}) => {
+    const email = SITE_CONFIG.channels.email;
+    const d = I18N[currentLang].emailModal;
+    const subj = subject || d.defaultSubject;
+    const bodyParam = body ? `&body=${encodeURIComponent(body)}` : '';
+    if (gmailBtn) gmailBtn.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(subj)}${bodyParam}`;
+    if (outlookBtn) outlookBtn.href = `https://outlook.live.com/mail/0/deeplink/compose?to=${encodeURIComponent(email)}&subject=${encodeURIComponent(subj)}${bodyParam}`;
+    if (mailtoBtn) mailtoBtn.href = `mailto:${email}?subject=${encodeURIComponent(subj)}${bodyParam}`;
+    lastTrigger = triggerEl || document.activeElement;
+    modal.hidden = false;
+    if (closeBtn) closeBtn.focus();
+  };
+  openEmailModalFn = openModal;
+
+  const closeModal = () => {
+    if (modal.hidden) return;
+    modal.hidden = true;
+    if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
+  };
+
+  const copyFallback = (text) => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    ta.remove();
+    return ok;
+  };
+
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      const email = SITE_CONFIG.channels.email;
+      const d = I18N[currentLang].emailModal;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(email);
+          showToast(d.copiedToast, 'ok');
+          return;
+        }
+        throw new Error('clipboard unavailable');
+      } catch {
+        if (copyFallback(email)) showToast(d.copiedToast, 'ok');
+        else showToast(d.copyFallbackToast, 'info');
+      }
+    });
+  }
+
+  if (gmailBtn) gmailBtn.addEventListener('click', () => setTimeout(closeModal, 60));
+  if (outlookBtn) outlookBtn.addEventListener('click', () => setTimeout(closeModal, 60));
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+
+  document.querySelectorAll('a[data-email-trigger]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      openModal({ triggerEl: link });
+    });
+  });
+}
+
 async function ensureSchedulerLoaded() {
   if (schedulerApi) return schedulerApi;
   const mod = await import('./scheduler.js');
-  schedulerApi = mod.initScheduler({ getLang: () => currentLang, showToast });
+  schedulerApi = mod.initScheduler({ getLang: () => currentLang, showToast, openEmailModal: openEmailModalFn });
   return schedulerApi;
 }
 
@@ -1371,7 +1452,7 @@ function registerServiceWorker() {
   if (!SITE_CONFIG.flags.enablePwa || !('serviceWorker' in navigator)) return;
   if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') return;
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
   });
 }
 
@@ -1472,6 +1553,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initAudioToggle();
   initBrandFilm();
   initInstallPwa();
+  initEmailModal();
   initQuickChat();
   initMouseAnd3DEffects();
   bindSpotlightCards();

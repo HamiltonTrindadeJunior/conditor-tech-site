@@ -153,7 +153,7 @@ function build() {
     fs.copyFileSync(path.join(ROOT, 'robots.txt'), path.join(DIST, 'robots.txt'));
   }
 
-  const buildHash = sha8(html + cssOutName + appOut + dataOut + schOut + qrOut);
+  const buildHash = sha8(html + pfHtml + cssOutName + pfCssOutName + appOut + pfJsOut + dataOut + schOut + qrOut);
   const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8')
     .replace('__BUILD_HASH__', buildHash);
   fs.writeFileSync(path.join(DIST, 'sw.js'), swSrc, 'utf8');

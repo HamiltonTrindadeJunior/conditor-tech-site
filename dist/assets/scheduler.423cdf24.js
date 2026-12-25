@@ -1,4 +1,4 @@
-import { SITE_CONFIG, I18N } from './data.c347d18f.js';
+import { SITE_CONFIG, I18N } from './data.525c54aa.js';
 import { renderQRSvgElement } from './qrcode.20f10181.js';
 const STORAGE_KEY = 'conditor.scheduler.v1';
 function getTodaySP() {
@@ -109,7 +109,7 @@ function isHardwareCepCovered(cepDigits, cityRaw, ufRaw) {
   if (!Number.isFinite(prefix)) return false;
   return SITE_CONFIG.hardwareCoverage.ranges.some(([min, max]) => prefix >= min && prefix <= max);
 }
-export function initScheduler({ getLang, showToast }) {
+export function initScheduler({ getLang, showToast, openEmailModal }) {
   const form = document.getElementById('scheduler-form');
   if (!form) return null;
   const today = getTodaySP();
@@ -548,6 +548,10 @@ export function initScheduler({ getLang, showToast }) {
     if (!validate()) return;
     const msg = els.reviewMessage.value.trim() || buildMessage();
     const subject = dict().scheduler.emailSubject.replace('{front}', getFrontTitle(state.front));
+    if (typeof openEmailModal === 'function') {
+      openEmailModal({ subject, body: msg, triggerEl: els.btnEmail });
+      return;
+    }
     const mailto = `mailto:${SITE_CONFIG.channels.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg)}`;
     window.location.href = mailto;
   }
