@@ -1,4 +1,4 @@
-import { SITE_CONFIG, I18N } from './data.3edfc3af.js';
+import { SITE_CONFIG, I18N } from './data.9ce9b592.js';
 const THEME_KEY = 'conditor.theme.v1';
 const LANG_KEY = 'conditor.lang.v1';
 const PF_I18N = {
@@ -10,8 +10,8 @@ const PF_I18N = {
     navApp: 'App',
     eyebrow: 'PORTFÓLIO CONDITOR · ATIVO & EM EXPANSÃO',
     heroTitle: 'Projetos entregues e portfólio em expansão.',
-    heroLead: 'Conheça os projetos já publicados pela Conditor em Sites, Landing Pages, Sistemas, Apps, Bots, Hardware & Overclock e Digital — começando pelo case da Magic Bakery, com novas entregas entrando continuamente.',
-    badge: 'PORTFÓLIO ATIVO · 1º CASE NO AR · NOVOS EM BREVE',
+    heroLead: 'Conheça os projetos já publicados pela Conditor em Sites, Landing Pages, Sistemas, Apps, Addons, Bots, Hardware & Overclock e Digital — com os cases da Magic Bakery e do Corgi Store no ar e novas entregas entrando continuamente.',
+    badge: 'PORTFÓLIO ATIVO · 2 CASES NO AR · NOVOS EM BREVE',
     ctaPrimary: 'Solicitar seu projeto',
     ctaBack: 'Voltar para a home',
     filterAll: 'Todos os projetos',
@@ -19,8 +19,8 @@ const PF_I18N = {
     filterHw: 'Hardware & Overclock',
     filterDig: 'Digital / Social Media',
     sectionEyebrow: 'VITRINE DE PROJETOS // CASES',
-    sectionTitle: 'Primeiro case no ar — novos projetos em preparação.',
-    sectionLead: 'Veja o vídeo da construção do site da Magic Bakery abaixo e acompanhe os próximos slots que entram no portfólio à medida que novas entregas são liberadas.',
+    sectionTitle: 'Cases publicados — novos projetos em preparação.',
+    sectionLead: 'Veja os vídeos da Magic Bakery e do Corgi Store abaixo e acompanhe os próximos slots que entram no portfólio à medida que novas entregas são liberadas.',
     featBadge: 'CASE 01 · PUBLICADO',
     featTag: 'SITE & CARDÁPIO INTERATIVO',
     featTitle: 'Magic Bakery — Site Artesanal & Pedidos',
@@ -36,6 +36,19 @@ const PF_I18N = {
     featStatusReady: 'PRONTO',
     featStatusPlaying: 'REPRODUZINDO',
     featVideoAria: 'Vídeo de demonstração da construção do site da confeitaria artesanal Magic Bakery, desenvolvido pela Conditor Tecnologia, em formato vertical com áudio.',
+    corgiBadge: 'CASE 02 · PUBLICADO',
+    corgiTag: 'ADDON OPEN SOURCE · BLENDER',
+    corgiTitle: 'Corgi Store — Addon para Blender',
+    corgiDesc: 'Addon open source para Blender 4.2 que prepara conteúdo personalizado de The Sims 4 e gera arquivos prontos pro Sims 4 Studio, criado pela Conditor.',
+    corgiPill1: 'Blender 4.2',
+    corgiPill2: 'Open Source',
+    corgiPill3: 'Python',
+    corgiPill4: 'The Sims 4',
+    corgiPill5: 'Sims 4 Studio',
+    corgiPill6: 'Workflow',
+    corgiCta: 'Solicitar projeto semelhante',
+    corgiFrameLabel: 'ARQ // CASE-02 · CORGI-STORE',
+    corgiVideoAria: 'Vídeo de demonstração do Corgi Store, addon open source para Blender 4.2 criado pela Conditor Tecnologia para conteúdo personalizado de The Sims 4, em formato vertical com áudio.',
     stamp: 'PRÓXIMO CASE',
     awaiting: 'EM PREPARAÇÃO',
     ctaBannerEyebrow: 'PRÓXIMO CASE',
@@ -44,7 +57,6 @@ const PF_I18N = {
     ctaBannerBtn: 'Agendar conversa técnica',
     ctaBannerWa: 'WhatsApp',
     slots: [
-      { id: 'slot-02', cat: 'web', idx: 'CASE 02', tag: 'SISTEMA WEB & APP', title: 'Sistema Web / Aplicativo Sob Medida', desc: 'Painéis, automações e aplicativos projetados para uso real diário.' },
       { id: 'slot-03', cat: 'web', idx: 'CASE 03', tag: 'BOT & AUTOMAÇÃO', title: 'Bot & Integração de API', desc: 'Fluxos automatizados e integrações enxutas para ganhar tempo.' },
       { id: 'slot-04', cat: 'hw', idx: 'CASE 04', tag: 'MONTAGEM CUSTOM', title: 'Montagem Stealth & Airflow', desc: 'Organização de cabos, curvas térmicas silenciosas e visual limpo.' },
       { id: 'slot-05', cat: 'hw', idx: 'CASE 05', tag: 'OVERCLOCK & TUNING', title: 'Overclock & Estabilidade Térmica', desc: 'Ajuste fino de CPU, GPU e memória validado sob carga contínua.' },
@@ -72,8 +84,8 @@ const PF_I18N = {
     navApp: 'App',
     eyebrow: 'CONDITOR PORTFOLIO · LIVE & GROWING',
     heroTitle: 'Delivered projects and a growing portfolio.',
-    heroLead: 'Explore Conditor deliveries across Websites, Landing Pages, Systems, Apps, Bots, Hardware & Overclocking and Digital — starting with the Magic Bakery case study, with new work added continuously.',
-    badge: 'LIVE PORTFOLIO · 1ST CASE PUBLISHED · MORE COMING',
+    heroLead: 'Explore Conditor deliveries across Websites, Landing Pages, Systems, Apps, Add-ons, Bots, Hardware & Overclocking and Digital — featuring Magic Bakery and Corgi Store live, with new work added continuously.',
+    badge: 'LIVE PORTFOLIO · 2 CASES PUBLISHED · MORE COMING',
     ctaPrimary: 'Start your project',
     ctaBack: 'Back to home',
     filterAll: 'All projects',
@@ -81,8 +93,8 @@ const PF_I18N = {
     filterHw: 'Hardware & Overclock',
     filterDig: 'Digital / Social Media',
     sectionEyebrow: 'PROJECT SHOWCASE // CASES',
-    sectionTitle: 'First case live — new projects on the way.',
-    sectionLead: 'Watch the Magic Bakery website showcase below and follow upcoming slots as new deliveries are published.',
+    sectionTitle: 'Published cases — new projects on the way.',
+    sectionLead: 'Watch the Magic Bakery and Corgi Store showcase videos below and follow upcoming slots as new deliveries are published.',
     featBadge: 'CASE 01 · PUBLISHED',
     featTag: 'WEBSITE & ORDER FLOW',
     featTitle: 'Magic Bakery — Artisan Bakery Website',
@@ -98,6 +110,19 @@ const PF_I18N = {
     featStatusReady: 'READY',
     featStatusPlaying: 'PLAYING',
     featVideoAria: 'Vertical showcase video with audio presenting the Magic Bakery artisan bakery website built by Conditor Tecnologia.',
+    corgiBadge: 'CASE 02 · PUBLISHED',
+    corgiTag: 'OPEN-SOURCE ADD-ON · BLENDER',
+    corgiTitle: 'Corgi Store — Blender Add-on',
+    corgiDesc: 'Open-source Blender 4.2 add-on that prepares custom content for The Sims 4 and generates Sims 4 Studio-ready files, created by Conditor.',
+    corgiPill1: 'Blender 4.2',
+    corgiPill2: 'Open Source',
+    corgiPill3: 'Python',
+    corgiPill4: 'The Sims 4',
+    corgiPill5: 'Sims 4 Studio',
+    corgiPill6: 'Workflow',
+    corgiCta: 'Request similar project',
+    corgiFrameLabel: 'ARCH // CASE-02 · CORGI-STORE',
+    corgiVideoAria: 'Vertical showcase video with audio presenting Corgi Store, an open-source Blender 4.2 add-on for The Sims 4 custom content created by Conditor Tecnologia.',
     stamp: 'UPCOMING CASE',
     awaiting: 'IN PREPARATION',
     ctaBannerEyebrow: 'NEXT CASE',
@@ -106,7 +131,6 @@ const PF_I18N = {
     ctaBannerBtn: 'Schedule technical call',
     ctaBannerWa: 'WhatsApp',
     slots: [
-      { id: 'slot-02', cat: 'web', idx: 'CASE 02', tag: 'WEB SYSTEM & APP', title: 'Custom Web System / App', desc: 'Dashboards, workflows and applications engineered for daily reliability.' },
       { id: 'slot-03', cat: 'web', idx: 'CASE 03', tag: 'BOT & AUTOMATION', title: 'Bot & API Integration', desc: 'Automated pipelines and lean integrations built to save real time.' },
       { id: 'slot-04', cat: 'hw', idx: 'CASE 04', tag: 'CUSTOM BUILD', title: 'Stealth Build & Airflow', desc: 'Clean cable routing, quiet thermal curves and restrained aesthetics.' },
       { id: 'slot-05', cat: 'hw', idx: 'CASE 05', tag: 'OVERCLOCK & TUNING', title: 'Overclock & Thermal Stability', desc: 'CPU, GPU and memory tuning validated under sustained load.' },
@@ -219,13 +243,18 @@ function applyLang(nextLang) {
     const val = d[el.dataset.pfAria];
     if (typeof val === 'string') el.setAttribute('aria-label', val);
   });
-  const magicVid = document.getElementById('pf-magic-video');
-  const statusEl = document.getElementById('pf-video-status');
-  if (magicVid && statusEl) {
-    const isPlaying = !magicVid.paused && !magicVid.ended;
-    statusEl.setAttribute('data-pf', isPlaying ? 'featStatusPlaying' : 'featStatusReady');
-    statusEl.textContent = isPlaying ? d.featStatusPlaying : d.featStatusReady;
-  }
+  [
+    ['pf-magic-video', 'pf-video-status'],
+    ['pf-corgi-video', 'pf-corgi-video-status'],
+  ].forEach(([vidId, stId]) => {
+    const vid = document.getElementById(vidId);
+    const statusEl = document.getElementById(stId);
+    if (vid && statusEl) {
+      const isPlaying = !vid.paused && !vid.ended;
+      statusEl.setAttribute('data-pf', isPlaying ? 'featStatusPlaying' : 'featStatusReady');
+      statusEl.textContent = isPlaying ? d.featStatusPlaying : d.featStatusReady;
+    }
+  });
   const langBtn = document.getElementById('lang-toggle');
   if (langBtn) {
     langBtn.textContent = lang === 'pt-BR' ? 'EN' : 'PT';
@@ -235,8 +264,7 @@ function applyLang(nextLang) {
 }
 function initFilters() {
   const tabs = document.querySelectorAll('[data-pf-filter]');
-  const featured = document.querySelector('.pf-featured-case');
-  const magicVid = document.getElementById('pf-magic-video');
+  const featuredCases = document.querySelectorAll('.pf-featured-case');
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
       const f = tab.dataset.pfFilter;
@@ -245,13 +273,14 @@ function initFilters() {
         t.classList.toggle('is-active', active);
         t.setAttribute('aria-selected', String(active));
       });
-      if (featured) {
+      featuredCases.forEach((featured) => {
         const shouldHide = f !== 'all' && featured.dataset.cat !== f;
         featured.hidden = shouldHide;
-        if (shouldHide && magicVid && !magicVid.paused) {
-          try { magicVid.pause(); } catch {  }
+        const vid = featured.querySelector('video');
+        if (shouldHide && vid && !vid.paused) {
+          try { vid.pause(); } catch {  }
         }
-      }
+      });
       document.querySelectorAll('#pf-grid .pf-card').forEach((card) => {
         card.hidden = f !== 'all' && card.dataset.cat !== f;
       });
@@ -320,7 +349,7 @@ function init3DAndScroll() {
   const gyro = document.getElementById('pf-gyro-box');
   const gyroStage = document.querySelector('.pf-gyro-stage');
   const heroBg = document.querySelector('.hero-grid-bg');
-  const videoFrame = document.getElementById('pf-video-frame');
+  const videoFrames = document.querySelectorAll('.pf-video-frame');
   const header = document.querySelector('.site-header');
   const marquee = document.getElementById('pf-marquee-track');
   const bar = document.getElementById('scroll-progress');
@@ -378,11 +407,11 @@ function init3DAndScroll() {
         const maxShift = Math.max(0, marquee.scrollWidth - window.innerWidth + 120);
         marquee.style.transform = `translate3d(${-pct * Math.min(maxShift, 520)}px, 0, 0)`;
       }
-      if (videoFrame) {
-        const r = videoFrame.getBoundingClientRect();
+      videoFrames.forEach((vf) => {
+        const r = vf.getBoundingClientRect();
         const prog = Math.max(-1, Math.min(1, (r.top + r.height * 0.5 - vh * 0.5) / vh));
-        videoFrame.style.transform = `translate3d(0, ${prog * 22}px, 0) rotate(${prog * -1.0}deg)`;
-      }
+        vf.style.transform = `translate3d(0, ${prog * 22}px, 0) rotate(${prog * -1.0}deg)`;
+      });
     }
     ticking = false;
   };
@@ -653,37 +682,54 @@ function initPageAudio() {
   });
 }
 function initFeaturedCase() {
-  const video = document.getElementById('pf-magic-video');
-  const frame = document.getElementById('pf-video-frame');
-  const statusEl = document.getElementById('pf-video-status');
-  const reqBtn = document.getElementById('feat-request-btn');
-  if (reqBtn) {
-    reqBtn.addEventListener('click', () => {
-      try { sessionStorage.setItem('conditor.preselectFront.v1', 'software'); } catch {  }
-    });
-  }
-  if (!video) return;
-  let pausedByVideo = false;
-  const setStatus = (playing) => {
-    if (frame) frame.classList.toggle('is-playing', playing);
-    if (statusEl) {
-      statusEl.setAttribute('data-pf', playing ? 'featStatusPlaying' : 'featStatusReady');
-      statusEl.textContent = playing ? PF_I18N[lang].featStatusPlaying : PF_I18N[lang].featStatusReady;
+  ['feat-request-btn', 'corgi-request-btn'].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (btn) {
+      btn.addEventListener('click', () => {
+        try { sessionStorage.setItem('conditor.preselectFront.v1', 'software'); } catch {  }
+      });
     }
-  };
-  video.addEventListener('play', () => {
-    setStatus(true);
-    if (audioHooks.pauseForVideo()) pausedByVideo = true;
   });
-  const onStop = () => {
-    setStatus(false);
-    if (pausedByVideo) {
-      pausedByVideo = false;
-      audioHooks.resumeAfterVideo();
-    }
-  };
-  video.addEventListener('pause', onStop);
-  video.addEventListener('ended', onStop);
+  const entries = [
+    ['pf-magic-video', 'pf-video-frame', 'pf-video-status'],
+    ['pf-corgi-video', 'pf-corgi-video-frame', 'pf-corgi-video-status'],
+  ]
+    .map(([vidId, frameId, stId]) => ({
+      video: document.getElementById(vidId),
+      frame: document.getElementById(frameId),
+      statusEl: document.getElementById(stId),
+    }))
+    .filter((e) => e.video);
+  if (!entries.length) return;
+  let pausedByAnyVideo = false;
+  entries.forEach(({ video, frame, statusEl }) => {
+    const setStatus = (playing) => {
+      if (frame) frame.classList.toggle('is-playing', playing);
+      if (statusEl) {
+        statusEl.setAttribute('data-pf', playing ? 'featStatusPlaying' : 'featStatusReady');
+        statusEl.textContent = playing ? PF_I18N[lang].featStatusPlaying : PF_I18N[lang].featStatusReady;
+      }
+    };
+    video.addEventListener('play', () => {
+      entries.forEach((other) => {
+        if (other.video !== video && !other.video.paused) {
+          try { other.video.pause(); } catch {  }
+        }
+      });
+      setStatus(true);
+      if (!pausedByAnyVideo && audioHooks.pauseForVideo()) pausedByAnyVideo = true;
+    });
+    const onStop = () => {
+      setStatus(false);
+      const anyPlaying = entries.some((e) => !e.video.paused && !e.video.ended);
+      if (!anyPlaying && pausedByAnyVideo) {
+        pausedByAnyVideo = false;
+        audioHooks.resumeAfterVideo();
+      }
+    };
+    video.addEventListener('pause', onStop);
+    video.addEventListener('ended', onStop);
+  });
 }
 function showToast(msg, kind = 'ok') {
   const region = document.getElementById('toast-region');

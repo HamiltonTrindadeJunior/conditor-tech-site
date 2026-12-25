@@ -1317,6 +1317,7 @@ a.channel-row:hover .channel-icon { border-color: var(--accent); color: var(--ac
 
 @media (min-width: 560px) {
   .channels-social-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .channels-social-grid .channel-row--wide { grid-column: 1 / -1; }
 }
 
 .channel-row--social {
