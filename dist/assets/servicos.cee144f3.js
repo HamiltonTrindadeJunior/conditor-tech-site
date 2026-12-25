@@ -1,4 +1,4 @@
-import { SITE_CONFIG, I18N } from './data.525c54aa.js';
+import { SITE_CONFIG, I18N } from './data.9e837492.js';
 const THEME_KEY = 'conditor.theme.v1';
 const LANG_KEY = 'conditor.lang.v1';
 const PF_I18N = {
@@ -7,6 +7,7 @@ const PF_I18N = {
     navHome: 'Início',
     navServices: 'Portfólio',
     navSchedule: 'Agendar',
+    navApp: 'App',
     eyebrow: 'PORTFÓLIO CONDITOR · ATIVO & EM EXPANSÃO',
     heroTitle: 'Projetos entregues e portfólio em expansão.',
     heroLead: 'Conheça os projetos já publicados pela Conditor em Sites, Landing Pages, Sistemas, Apps, Bots, Hardware & Overclock e Digital — começando pelo case da Magic Bakery, com novas entregas entrando continuamente.',
@@ -66,6 +67,7 @@ const PF_I18N = {
     navHome: 'Home',
     navServices: 'Portfolio',
     navSchedule: 'Schedule',
+    navApp: 'App',
     eyebrow: 'CONDITOR PORTFOLIO · LIVE & GROWING',
     heroTitle: 'Delivered projects and a growing portfolio.',
     heroLead: 'Explore Conditor deliveries across Websites, Landing Pages, Systems, Apps, Bots, Hardware & Overclocking and Digital — starting with the Magic Bakery case study, with new work added continuously.',
@@ -271,11 +273,14 @@ function bindCardTilt() {
   });
 }
 let revObs = null;
+let secSweepObs = null;
 function bindReveal() {
   const els = document.querySelectorAll('[data-reveal]');
+  const secs = document.querySelectorAll('main .section');
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce || !('IntersectionObserver' in window)) {
     els.forEach((el) => el.classList.add('is-visible'));
+    secs.forEach((s) => s.classList.add('is-inview'));
     return;
   }
   document.documentElement.classList.add('js-reveal');
@@ -287,12 +292,32 @@ function bindReveal() {
     }, { rootMargin: '0px 0px -40px 0px', threshold: 0.08 });
   }
   els.forEach((el) => {
+    const parent = el.parentElement;
+    if (parent && parent.id === 'pf-grid') {
+      const idx = [...parent.children].indexOf(el);
+      if (idx > 0) el.style.setProperty('--reveal-delay', `${Math.min((idx % 3) * 85, 255)}ms`);
+    }
     if (el.getBoundingClientRect().top < window.innerHeight * 1.05) el.classList.add('is-visible');
     else revObs.observe(el);
+  });
+  if (!secSweepObs) {
+    secSweepObs = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) { e.target.classList.add('is-inview'); secSweepObs.unobserve(e.target); }
+      }
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.04 });
+  }
+  secs.forEach((s) => {
+    if (s.getBoundingClientRect().top < window.innerHeight * 0.96) s.classList.add('is-inview');
+    else secSweepObs.observe(s);
   });
 }
 function init3DAndScroll() {
   const gyro = document.getElementById('pf-gyro-box');
+  const gyroStage = document.querySelector('.pf-gyro-stage');
+  const heroBg = document.querySelector('.hero-grid-bg');
+  const videoFrame = document.getElementById('pf-video-frame');
+  const header = document.querySelector('.site-header');
   const marquee = document.getElementById('pf-marquee-track');
   const bar = document.getElementById('scroll-progress');
   const glow = document.getElementById('cursor-glow');
@@ -333,15 +358,34 @@ function init3DAndScroll() {
     };
     requestAnimationFrame(tick);
   }
-  window.addEventListener('scroll', () => {
+  let ticking = false;
+  const onScroll = () => {
     sy = window.scrollY;
-    const h = document.documentElement.scrollHeight - window.innerHeight;
-    if (bar) bar.style.transform = `scaleX(${h > 0 ? Math.min(1, Math.max(0, sy / h)) : 0})`;
+    const vh = window.innerHeight || 800;
+    const h = document.documentElement.scrollHeight - vh;
+    const pct = h > 0 ? Math.min(1, Math.max(0, sy / h)) : 0;
+    if (bar) bar.style.transform = `scaleX(${pct})`;
+    if (header) header.classList.toggle('is-scrolled', sy > 12);
     if (!reduce) {
       if (gyro) gyro.style.transform = `rotateX(${rx + sy * 0.04}deg) rotateY(${ry + sy * 0.08}deg)`;
-      if (marquee) marquee.style.transform = `translate3d(${-(sy * 0.35) % 420}px, 0, 0)`;
+      if (gyroStage) gyroStage.style.transform = `translate3d(0, ${Math.min(48, sy * 0.08)}px, 0)`;
+      if (heroBg) heroBg.style.transform = `translate3d(0, ${Math.min(100, sy * 0.16)}px, 0) scale(${1 + Math.min(0.05, sy * 0.00008)})`;
+      if (marquee) {
+        const maxShift = Math.max(0, marquee.scrollWidth - window.innerWidth + 120);
+        marquee.style.transform = `translate3d(${-pct * Math.min(maxShift, 520)}px, 0, 0)`;
+      }
+      if (videoFrame) {
+        const r = videoFrame.getBoundingClientRect();
+        const prog = Math.max(-1, Math.min(1, (r.top + r.height * 0.5 - vh * 0.5) / vh));
+        videoFrame.style.transform = `translate3d(0, ${prog * 22}px, 0) rotate(${prog * -1.0}deg)`;
+      }
     }
+    ticking = false;
+  };
+  window.addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
   }, { passive: true });
+  onScroll();
 }
 function initBootLoader() {
   const loader = document.getElementById('boot-loader');
@@ -1043,15 +1087,97 @@ function initEmailModal() {
     });
   });
 }
+function syncInstallModalLang() {
+  const d = I18N[lang].install;
+  const a11y = I18N[lang].a11y;
+  if (!d) return;
+  const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setText('install-modal-title', d.title);
+  setText('install-modal-desc', d.desc);
+  setText('install-ios-title', d.iosTitle);
+  setText('install-ios-steps', d.iosSteps);
+  setText('install-android-title', d.androidTitle);
+  setText('install-android-steps', d.androidSteps);
+  setText('install-native-btn', d.btnNative);
+  const closeBtn = document.getElementById('install-modal-close');
+  if (closeBtn && a11y) closeBtn.setAttribute('aria-label', a11y.modalClose);
+  const headerBtn = document.getElementById('install-app-btn');
+  if (headerBtn && a11y) headerBtn.setAttribute('aria-label', a11y.installApp);
+}
+function initInstallPwa() {
+  const btnHeader = document.getElementById('install-app-btn');
+  const modal = document.getElementById('install-modal-backdrop');
+  const btnNative = document.getElementById('install-native-btn');
+  const btnClose = document.getElementById('install-modal-close');
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (btnNative) btnNative.hidden = false;
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    if (modal) modal.hidden = true;
+    showToast(I18N[lang].install.installedToast, 'ok');
+  });
+  const openModal = () => {
+    if (!modal) return;
+    if (btnNative) btnNative.hidden = !deferredPrompt;
+    syncInstallModalLang();
+    modal.hidden = false;
+    if (btnClose) btnClose.focus();
+  };
+  const closeModal = () => {
+    if (modal) modal.hidden = true;
+    if (btnHeader && typeof btnHeader.focus === 'function') btnHeader.focus();
+  };
+  if (btnHeader) {
+    btnHeader.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        try { await deferredPrompt.userChoice; } catch {  }
+        deferredPrompt = null;
+        if (btnNative) btnNative.hidden = true;
+        return;
+      }
+      openModal();
+    });
+  }
+  if (btnNative) {
+    btnNative.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt = null;
+        closeModal();
+      } else {
+        showToast(I18N[lang].install.alreadyToast, 'info');
+      }
+    });
+  }
+  if (btnClose) btnClose.addEventListener('click', closeModal);
+  if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal && !modal.hidden) closeModal();
+  });
+}
+function registerServiceWorker() {
+  if (!SITE_CONFIG.flags.enablePwa || !('serviceWorker' in navigator)) return;
+  if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') return;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+  });
+}
 document.addEventListener('DOMContentLoaded', () => {
   initBootLoader();
   initTheme();
   applyLang(lang);
   syncEmailModalLang();
+  syncInstallModalLang();
   const langBtn = document.getElementById('lang-toggle');
   if (langBtn) langBtn.addEventListener('click', () => {
     applyLang(lang === 'pt-BR' ? 'en-US' : 'pt-BR');
     syncEmailModalLang();
+    syncInstallModalLang();
     renderCorusChips();
   });
   initFilters();
@@ -1060,4 +1186,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initFeaturedCase();
   initCorus();
   initEmailModal();
+  initInstallPwa();
+  registerServiceWorker();
 });

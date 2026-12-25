@@ -33,8 +33,8 @@
 
   <style id="critical-css">@font-face{font-family:'Sora';font-style:normal;font-weight:600 700;font-display:swap;src:url('./assets/fonts/sora.woff2') format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400 600;font-display:swap;src:url('./assets/fonts/ibm-plex-sans.woff2') format('woff2')}@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 500;font-display:swap;src:url('./assets/fonts/jetbrains-mono.woff2') format('woff2')}:root{--font-display:'Sora',sans-serif;--font-body:'IBM Plex Sans',sans-serif;--font-mono:'JetBrains Mono',monospace;--text-hero:clamp(2.1rem,1.4rem + 2.5vw,3.45rem);--text-h1:clamp(1.75rem,1.35rem + 1.45vw,2.55rem);--text-h3:clamp(1.2rem,1.08rem + 0.45vw,1.45rem);--text-lead:clamp(1.02rem,0.96rem + 0.25vw,1.16rem);--header-h:68px;--radius-xs:3px;--radius-sm:5px;--ease:cubic-bezier(0.2,0.8,0.2,1);--t-fast:140ms;--container:1240px;--bg:#0B0D10;--surface:#12151B;--surface-alt:#171A21;--surface-band:#0E1116;--surface-code:#0F1218;--ink:#F4F5F7;--ink-muted:#98A0AE;--accent:#E5A00D;--accent-ink:#0B0D10;--accent-soft:rgba(229,160,13,0.10);--border:rgba(244,245,247,0.11);--border-strong:rgba(244,245,247,0.22);--danger:#F87171;--ok:#4ADE80}html[data-theme="light"]{--bg:#F4F5F7;--surface:#ECEEF2;--surface-alt:#E4E7EC;--surface-band:#ECEDF0;--surface-code:#E6E9EE;--ink:#0B0D10;--ink-muted:#5A616E;--accent:#835200;--accent-ink:#F4F5F7;--accent-soft:rgba(131,82,0,0.09);--border:rgba(11,13,16,0.12);--border-strong:rgba(11,13,16,0.24);--danger:#B42318;--ok:#067647}*,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);line-height:1.6;overflow-x:clip;-webkit-font-smoothing:antialiased}h1,h2,h3,p{margin:0}.container{width:min(var(--container),calc(100% - clamp(2rem,5vw,4rem)));margin-inline:auto}.eyebrow{display:inline-flex;align-items:center;gap:0.55rem;font-family:var(--font-mono);font-size:0.74rem;font-weight:500;text-transform:uppercase;letter-spacing:0.09em;color:var(--accent)}.eyebrow::before{content:"";width:7px;height:7px;background:var(--accent);flex-shrink:0}.btn{display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;min-height:46px;padding:0.7rem 1.3rem;border-radius:var(--radius-xs);border:1px solid transparent;font-family:var(--font-body);font-size:0.9375rem;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap}.btn-primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.btn-ghost{background:transparent;color:var(--ink);border-color:var(--border-strong)}.btn-sm{min-height:38px;padding:0.45rem 0.85rem;font-size:0.84rem}.site-header{position:sticky;top:0;z-index:80;height:var(--header-h);background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}.scroll-progress{position:absolute;bottom:0;left:0;width:100%;height:2px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}.header-inner{height:100%;display:flex;align-items:center;justify-content:space-between;gap:0.75rem}.brand-link{display:inline-flex;align-items:center;gap:0.65rem;text-decoration:none;color:var(--ink)}.brand-mark{width:34px;height:34px}.brand-wordmark{display:grid;line-height:1;gap:0.16rem}.brand-wordmark-top{font-family:var(--font-display);font-size:1.05rem;font-weight:700}.brand-wordmark-sub{font-family:var(--font-mono);font-size:0.6rem;letter-spacing:0.24em;color:var(--ink-muted)}.desktop-nav{display:none;align-items:center;gap:1.4rem}.desktop-nav a{color:var(--ink-muted);text-decoration:none;font-size:0.86rem;font-weight:500}.desktop-nav a.is-current{color:var(--accent)}.header-actions{display:flex;align-items:center;gap:0.38rem}.icon-toggle{min-height:36px;min-width:36px;padding:0 0.55rem;display:inline-flex;align-items:center;justify-content:center;gap:0.32rem;border:1px solid var(--border-strong);border-radius:var(--radius-xs);background:transparent;color:var(--ink);font-family:var(--font-mono);font-size:0.7rem;cursor:pointer}.theme-dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}.header-cta{display:none}@media (min-width:900px){.desktop-nav{display:flex}.header-cta{display:inline-flex}}@media (max-width:520px){.toggle-label{display:none}}.hero-title{font-family:var(--font-display);font-size:var(--text-hero);font-weight:700;line-height:1.06;letter-spacing:-0.03em;color:var(--ink);text-wrap:balance}.hero-lead{font-size:var(--text-lead);line-height:1.58;color:var(--ink-muted);max-width:58ch}.hero-actions{display:flex;flex-wrap:wrap;gap:0.75rem}.hero-copy{display:grid;gap:1.15rem;align-content:start}.hero-grid-bg{position:absolute;inset:-40px 0 0 0;pointer-events:none;opacity:0.32;background-image:linear-gradient(to right,var(--border) 1px,transparent 1px),linear-gradient(to bottom,var(--border) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse 80% 75% at 70% 35%,#000 0%,transparent 75%)}</style>
 
-  <link rel="stylesheet" href="./assets/styles.c30d36e3.css">
-  <link rel="stylesheet" href="./assets/servicos.dc36633b.css">
+  <link rel="stylesheet" href="./assets/styles.24b41998.css">
+  <link rel="stylesheet" href="./assets/servicos.f5d269a5.css">
 </head>
 <body>
   <!-- Tela de Loading Tecnológica -->
@@ -104,6 +104,10 @@
             <span class="volume-pct" id="volume-pct">10%</span>
           </div>
         </div>
+        <button type="button" id="install-app-btn" class="icon-toggle install-btn install-btn--pf" aria-label="Adicionar aplicativo Conditor">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+          <span class="toggle-label" data-pf="navApp">App</span>
+        </button>
         <button type="button" id="lang-toggle" class="icon-toggle" aria-label="EN — Alternar idioma para inglês">EN</button>
         <button type="button" id="theme-toggle" class="icon-toggle" aria-label="Alternar tema" aria-pressed="false">
           <span class="theme-dot" aria-hidden="true"></span>
@@ -207,7 +211,7 @@
             </div>
             <div class="hero-actions" style="margin-top:0.25rem">
               <a href="./index.html#agendamento" class="btn btn-primary btn-sm" id="feat-request-btn" data-pf="featCta">Solicitar projeto semelhante</a>
-              <a href="https://github.com/HamiltonTrindadeJunior" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" style="display:inline-flex;align-items:center;gap:0.45rem">
+              <a href="https://github.com/HamiltonTrindadeJunior/magic-bakery-landing-page" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" style="display:inline-flex;align-items:center;gap:0.45rem">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.7-2.78.62-3.37-1.38-3.37-1.38-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.35 9.35 0 015 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.22 10.22 0 0022 12.23C22 6.58 17.52 2 12 2z"/></svg>
                 <span>GitHub</span>
               </a>
@@ -260,10 +264,6 @@
           <div class="hero-actions">
             <a href="./index.html#agendamento" class="btn btn-primary" data-pf="ctaBannerBtn">Agendar conversa técnica</a>
             <a href="https://wa.me/5511993461802" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" data-pf="ctaBannerWa">WhatsApp</a>
-            <a href="https://github.com/HamiltonTrindadeJunior" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="display:inline-flex;align-items:center;gap:0.45rem">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.7-2.78.62-3.37-1.38-3.37-1.38-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.35 9.35 0 015 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.22 10.22 0 0022 12.23C22 6.58 17.52 2 12 2z"/></svg>
-              <span>GitHub</span>
-            </a>
           </div>
         </div>
       </div>
@@ -300,7 +300,7 @@
 
         <div>
           <h3 class="footer-col-title" data-pf="footerChannelsTitle">CANAIS</h3>
-          <ul class="footer-links footer-links-inline">
+          <ul class="footer-links footer-links--2col footer-links--pf-2col">
             <li><a class="footer-social-link" href="https://wa.me/5511993461802" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 01-12.5 7.5L3 20l1.1-5.2A8.5 8.5 0 1121 11.5z"/></svg><span>WhatsApp</span></a></li>
             <li><a class="footer-social-link" href="mailto:hamiltontri@gmail.com" data-email-trigger><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span data-pf="footerEmail">E-mail</span></a></li>
             <li><a class="footer-social-link" href="https://www.instagram.com/hamiltontrindade/?hl=pt-br" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a></li>
@@ -308,6 +308,7 @@
             <li><a class="footer-social-link" href="https://www.youtube.com/@hamiltontrindade1302" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><polygon points="10,9.2 15.5,12 10,14.8" fill="currentColor" stroke="none"/></svg><span>YouTube</span></a></li>
             <li><a class="footer-social-link" href="https://x.com/hamiltontri" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>X</span></a></li>
             <li><a class="footer-social-link" href="https://github.com/HamiltonTrindadeJunior" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.7-2.78.62-3.37-1.38-3.37-1.38-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.35 9.35 0 015 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.22 10.22 0 0022 12.23C22 6.58 17.52 2 12 2z"/></svg><span>GitHub</span></a></li>
+            <li><a class="footer-social-link" href="https://discord.gg/CNWZcxthmZ" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.74 19.74 0 003.677 4.37a.07.07 0 00-.032.028C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.11 13.11 0 01-1.872-.892.077.077 0 01-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.3 12.3 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.84 19.84 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg><span>Discord</span></a></li>
           </ul>
         </div>
       </div>
@@ -368,8 +369,28 @@
     </div>
   </div>
 
+  <!-- Modal Instalar App (PWA) -->
+  <div class="modal-backdrop" id="install-modal-backdrop" hidden>
+    <div class="install-modal" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+      <div class="review-head" style="padding-bottom:0.65rem">
+        <h3 class="review-title" id="install-modal-title">Adicionar app Conditor</h3>
+        <button type="button" id="install-modal-close" class="icon-toggle" aria-label="Fechar janela">×</button>
+      </div>
+      <p class="field-hint" id="install-modal-desc">Salve a Conditor na tela inicial do seu celular ou computador para acesso rápido em modo aplicativo.</p>
+      <div class="install-step-box">
+        <span class="meta-k" id="install-ios-title">iPhone / Safari</span>
+        <span class="field-hint" id="install-ios-steps">Toque em Compartilhar e escolha “Adicionar à Tela de Início”.</span>
+      </div>
+      <div class="install-step-box">
+        <span class="meta-k" id="install-android-title">Android / Chrome / Edge</span>
+        <span class="field-hint" id="install-android-steps">Toque no menu (⋮) e escolha “Instalar app”.</span>
+      </div>
+      <button type="button" id="install-native-btn" class="btn btn-primary" hidden>Instalar agora</button>
+    </div>
+  </div>
+
   <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
 
-  <script type="module" src="./assets/servicos.9a36df23.js"></script>
+  <script type="module" src="./assets/servicos.cee144f3.js"></script>
 </body>
 </html>

@@ -569,6 +569,11 @@ html[data-theme="light"] .pf-blueprint-badge .pf-stamp {
   .pf-ring, .pf-card-scan, .pf-status-dot, .pf-progress-mini span { animation: none !important; }
 }
 
+/* Botão instalar app sempre visível no portfólio (não há drawer mobile) */
+.site-header .install-btn--pf {
+  display: inline-flex;
+}
+
 /* Rodapé compacto da página de Serviços */
 .site-footer--compact {
   padding-block: 1.65rem 4.65rem;
@@ -591,6 +596,18 @@ html[data-theme="light"] .pf-blueprint-badge .pf-stamp {
 
 .site-footer--compact .footer-links {
   gap: 0.35rem;
+}
+
+.site-footer--compact .footer-links--pf-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  gap: 0.36rem 1.85rem;
+}
+
+@media (max-width: 420px) {
+  .site-footer--compact .footer-links--pf-2col {
+    gap: 0.42rem 1.5rem;
+  }
 }
 
 .site-footer--compact .footer-links-inline {
