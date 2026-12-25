@@ -1,5 +1,5 @@
 /* Conditor Tecnologia — Service Worker (build-versioned) */
-const CACHE_NAME = 'conditor-static-75044780';
+const CACHE_NAME = 'conditor-static-74a06ecf';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -48,6 +48,9 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
+
+  // Vídeos usam streaming/range requests (206) e não devem passar pelo cache estático
+  if (url.pathname.includes('/assets/video/')) return;
 
   // Estáticos: stale-while-revalidate
   event.respondWith(

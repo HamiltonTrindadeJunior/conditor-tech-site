@@ -49,6 +49,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Vídeos usam streaming/range requests (206) e não devem passar pelo cache estático
+  if (url.pathname.includes('/assets/video/')) return;
+
   // Estáticos: stale-while-revalidate
   event.respondWith(
     caches.match(req).then((cached) => {

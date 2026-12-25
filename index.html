@@ -691,6 +691,65 @@
       </div>
     </section>
 
+    <!-- FILME INSTITUCIONAL (9:16 VERTICAL · SEM AUTOPLAY) -->
+    <section class="section film-section" id="filme" aria-labelledby="filme-title">
+      <div class="container film-grid">
+        <div class="film-copy" data-reveal>
+          <span class="eyebrow" data-i18n="film.eyebrow">FILME INSTITUCIONAL · INAUGURAÇÃO</span>
+          <h2 class="section-title" id="filme-title" data-i18n="film.title">A engenharia da Conditor em 40 segundos.</h2>
+          <p class="section-lead" data-i18n="film.lead">Precisão digital, hardware de alta performance e identidade autoral — do código à máquina, sem intermediários.</p>
+          <div class="film-specs">
+            <span class="film-spec film-spec--accent" data-i18n="film.specDuration">00:40</span>
+            <span class="film-spec" data-i18n="film.specFormat">9:16 VERTICAL</span>
+            <span class="film-spec" data-i18n="film.specAudio">COM ÁUDIO · SEM AUTOPLAY</span>
+          </div>
+          <p class="film-audio-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 010 7.07"/><path d="M19.07 4.93a10 10 0 010 14.14"/></svg>
+            <span data-i18n="film.audioNote">Ao reproduzir o filme, a música ambiente pausa automaticamente e retoma ao final.</span>
+          </p>
+          <div class="hero-actions" style="margin-top:0.25rem">
+            <a href="#agendamento" class="btn btn-primary" data-i18n="film.ctaPrimary">Agendar conversa técnica</a>
+            <a href="./servicos.html" class="btn btn-ghost" data-i18n="film.ctaSecondary">Ver portfólio</a>
+          </div>
+        </div>
+
+        <figure class="film-stage" data-reveal>
+          <div class="film-frame" id="film-frame">
+            <span class="film-corner film-corner--tl" aria-hidden="true"></span>
+            <span class="film-corner film-corner--tr" aria-hidden="true"></span>
+            <span class="film-corner film-corner--bl" aria-hidden="true"></span>
+            <span class="film-corner film-corner--br" aria-hidden="true"></span>
+            <div class="film-bar">
+              <span data-i18n="film.frameLabel">ARQ // FILME-CONDITOR · 9:16</span>
+              <span class="film-status">
+                <span class="film-status-dot" aria-hidden="true"></span>
+                <span id="film-status-text" data-i18n="film.statusReady">PRONTO</span>
+              </span>
+            </div>
+            <div class="film-video-wrap">
+              <video
+                id="conditor-film"
+                class="film-video"
+                controls
+                playsinline
+                preload="none"
+                width="720"
+                height="1280"
+                poster="./assets/video/poster-filme.jpg"
+                data-i18n-aria="film.videoAria"
+                aria-label="Filme institucional de inauguração da Conditor Tecnologia, 40 segundos, formato vertical com trilha e efeitos sonoros. Apresenta detalhes em metal forjado, trilhas de circuito, componentes de hardware e o logotipo Arco de Forja da Conditor."
+              >
+                <source src="./assets/video/filme-conditor-web.webm" type="video/webm">
+                <source src="./assets/video/filme-conditor-web.mp4" type="video/mp4">
+                Seu navegador não suporta a reprodução de vídeo HTML5.
+              </video>
+            </div>
+          </div>
+          <figcaption class="film-caption" data-i18n="film.caption">Filme de inauguração da Conditor Tecnologia — aço, circuito, hardware de precisão e a marca Arco de Forja (40s).</figcaption>
+        </figure>
+      </div>
+    </section>
+
     <!-- 02. MÉTODO -->
     <section class="section" id="metodo">
       <div class="container">

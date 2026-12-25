@@ -1,4 +1,4 @@
-import { SITE_CONFIG, I18N } from './data.da2366e7.js';
+import { SITE_CONFIG, I18N } from './data.1c1b5f90.js';
 import { renderQRSvgElement } from './qrcode.20f10181.js';
 const STORAGE_KEY = 'conditor.scheduler.v1';
 function getTodaySP() {

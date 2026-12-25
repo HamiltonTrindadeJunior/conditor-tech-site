@@ -71,6 +71,9 @@ function build() {
   if (fs.existsSync(path.join(ROOT, 'assets/audio'))) {
     copyDir(path.join(ROOT, 'assets/audio'), path.join(DIST, 'assets/audio'));
   }
+  if (fs.existsSync(path.join(ROOT, 'assets/video'))) {
+    copyDir(path.join(ROOT, 'assets/video'), path.join(DIST, 'assets/video'));
+  }
 
   // 2. Processa CSS complementar e portfólio com hash
   const rawCss = fs.readFileSync(path.join(ROOT, 'assets/styles.css'), 'utf8');

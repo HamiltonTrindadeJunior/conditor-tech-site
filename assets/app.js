@@ -1089,6 +1089,48 @@ function initBootLoader() {
   setTimeout(() => loader.classList.add('is-done'), 940);
 }
 
+function initBrandFilm() {
+  const video = document.getElementById('conditor-film');
+  const frame = document.getElementById('film-frame');
+  const statusText = document.getElementById('film-status-text');
+  if (!video) return;
+
+  let pausedByVideo = false;
+
+  const setFilmStatus = (playing) => {
+    if (frame) frame.classList.toggle('is-playing', playing);
+    if (statusText) {
+      statusText.setAttribute('data-i18n', playing ? 'film.statusPlaying' : 'film.statusReady');
+      const d = I18N[currentLang] && I18N[currentLang].film;
+      if (d) statusText.textContent = playing ? d.statusPlaying : d.statusReady;
+    }
+  };
+
+  video.addEventListener('play', () => {
+    setFilmStatus(true);
+    if (audioPlaying && !userExplicitlyPaused) {
+      pausedByVideo = true;
+      pauseAmbientPlayback();
+      hideVolumePopover();
+    }
+  });
+
+  const resumeIfNeeded = () => {
+    setFilmStatus(false);
+    if (pausedByVideo && !userExplicitlyPaused) {
+      pausedByVideo = false;
+      startAmbientPlayback().then((ok) => {
+        if (ok && !userExplicitlyPaused) showVolumePopover(2000);
+      });
+    } else {
+      pausedByVideo = false;
+    }
+  };
+
+  video.addEventListener('pause', resumeIfNeeded);
+  video.addEventListener('ended', resumeIfNeeded);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initBootLoader();
   currentLang = getInitialLang();
@@ -1117,6 +1159,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initFrontFilters();
   initMobileDrawer();
   initAudioToggle();
+  initBrandFilm();
   initInstallPwa();
   initQuickChat();
   initMouseAnd3DEffects();
