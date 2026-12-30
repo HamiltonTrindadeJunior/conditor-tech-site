@@ -73,11 +73,16 @@ async function main() {
     try { JSON.parse(m[1]); } catch (e) { fail(`JSON-LD inválido: ${e.message}`); }
   }
 
-  // 3. Referências locais ./assets/... existem em dist/
-  const refs = new Set([...html.matchAll(/(?:href|src)="(\.\/[^"#]+)"/g)].map((m) => m[1]));
-  for (const ref of refs) {
-    const full = path.join(DIST, ref.replace(/^\.\//, ''));
-    if (!fs.existsSync(full)) fail(`Recurso referenciado ausente em dist/: ${ref}`);
+  // 3. Referências locais ./assets/... existem em dist/ (index.html e servicos.html)
+  const pfHtmlPath = path.join(DIST, 'servicos.html');
+  const pfHtml = fs.existsSync(pfHtmlPath) ? fs.readFileSync(pfHtmlPath, 'utf8') : '';
+  for (const [docName, docHtml] of [['index.html', html], ['servicos.html', pfHtml]]) {
+    if (!docHtml) continue;
+    const refs = new Set([...docHtml.matchAll(/(?:href|src|poster)="(\.\/[^"#]+)"/g)].map((m) => m[1]));
+    for (const ref of refs) {
+      const full = path.join(DIST, ref.replace(/^\.\//, ''));
+      if (!fs.existsSync(full)) fail(`Recurso referenciado em ${docName} ausente em dist/: ${ref}`);
+    }
   }
 
   // 4. Âncoras internas (#id) existem em index.html
@@ -87,15 +92,17 @@ async function main() {
     if (!ids.has(h)) fail(`Âncora interna quebrada: #${h}`);
   }
 
-  // 5. Links externos com target="_blank" possuem rel="noopener noreferrer"
-  for (const m of html.matchAll(/<a\b[^>]*target="_blank"[^>]*>/g)) {
-    if (!/rel="[^"]*noopener[^"]*"/.test(m[0]) || !/rel="[^"]*noreferrer[^"]*"/.test(m[0])) {
-      fail(`Link target="_blank" sem rel="noopener noreferrer": ${m[0]}`);
+  // 5. Links externos com target="_blank" possuem rel="noopener noreferrer" (ambas páginas)
+  for (const [docName, docHtml] of [['index.html', html], ['servicos.html', pfHtml]]) {
+    for (const m of docHtml.matchAll(/<a\b[^>]*target="_blank"[^>]*>/g)) {
+      if (!/rel="[^"]*noopener[^"]*"/.test(m[0]) || !/rel="[^"]*noreferrer[^"]*"/.test(m[0])) {
+        fail(`Link target="_blank" em ${docName} sem rel="noopener noreferrer": ${m[0]}`);
+      }
     }
   }
 
   // 6. Ausência de innerHTML / document.write inseguros nos módulos fonte
-  for (const f of ['app.js', 'scheduler.js', 'qrcode.js', 'data.js']) {
+  for (const f of ['app.js', 'shared.js', 'servicos.js', 'scheduler.js', 'qrcode.js', 'data.js']) {
     const src = fs.readFileSync(path.join(ROOT, 'assets', f), 'utf8');
     if (/\binnerHTML\s*=|\bouterHTML\s*=|\bdocument\.write\s*\(/.test(src)) {
       fail(`Uso potencialmente inseguro de innerHTML/document.write em assets/${f}`);
@@ -127,7 +134,7 @@ async function main() {
   const fontBytes = fontFiles.reduce((s, f) => s + fs.statSync(path.join(DIST, 'assets/fonts', f)).size, 0);
   if (fontBytes > 80 * 1024) fail(`Fontes WOFF2 acima de 80 KB: ${(fontBytes/1024).toFixed(1)} KB`);
 
-  if (!fs.existsSync(path.join(DIST, 'servicos.html'))) {
+  if (!pfHtml) {
     fail('Página de portfólio dist/servicos.html ausente.');
   }
   const jsFiles = fs.readdirSync(path.join(DIST, 'assets')).filter((f) => f.endsWith('.js') && !f.startsWith('servicos.'));
@@ -136,7 +143,7 @@ async function main() {
   for (const jf of jsFiles) {
     const gz = gzipSize(fs.readFileSync(path.join(DIST, 'assets', jf)));
     jsTotalGz += gz;
-    if (jf.startsWith('app.') || jf.startsWith('data.')) jsInitGz += gz;
+    if (jf.startsWith('app.') || jf.startsWith('shared.') || jf.startsWith('data.')) jsInitGz += gz;
   }
   if (jsInitGz > 35 * 1024) fail(`JS inicial acima de 35 KB gzip: ${(jsInitGz/1024).toFixed(1)} KB`);
   if (jsTotalGz > 90 * 1024) fail(`JS total acima de 90 KB gzip: ${(jsTotalGz/1024).toFixed(1)} KB`);
@@ -167,14 +174,15 @@ async function main() {
 
   // 11. Garante ausência de preços fixos fictícios ou blocos de prova social
   if (/R\$\s?\d+/.test(html)) fail('Valor monetário fixo detectado em index.html (regra: exclusivamente sob consulta).');
+  if (pfHtml && /R\$\s?\d+/.test(pfHtml)) fail('Valor monetário fixo detectado em servicos.html (regra: exclusivamente sob consulta).');
 
   // Resumo
   console.log('\n=== VERIFY-BUILD (Conditor Tecnologia) ===');
   console.log(`  Chaves i18n: pt-BR=${ptKeys.size}, en-US=${enKeys.size}`);
   console.log(`  Fontes WOFF2: ${fontFiles.length} arquivos, ${(fontBytes/1024).toFixed(1)} KB / 80.0 KB`);
   console.log(`  CSS crítico inline: ${(critGz/1024).toFixed(2)} KB gzip / 14.0 KB`);
-  console.log(`  JS inicial (app+data): ${(jsInitGz/1024).toFixed(1)} KB gzip / 35.0 KB`);
-  console.log(`  JS total (4 módulos): ${(jsTotalGz/1024).toFixed(1)} KB gzip / 90.0 KB`);
+  console.log(`  JS inicial (app+shared+data): ${(jsInitGz/1024).toFixed(1)} KB gzip / 35.0 KB`);
+  console.log(`  JS total (${jsFiles.length} módulos): ${(jsTotalGz/1024).toFixed(1)} KB gzip / 90.0 KB`);
   console.log(`  JSON-LD blocos válidos: ${ldMatches.length}`);
   console.log(`  Âncoras internas validadas: ${hashLinks.length}`);
   report();

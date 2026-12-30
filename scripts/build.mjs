@@ -91,6 +91,11 @@ function build() {
   const dataOut = `data.${sha8(dataMin)}.js`;
   fs.writeFileSync(path.join(DIST, 'assets', dataOut), dataMin, 'utf8');
 
+  const sharedRaw = stripJsCommentsLightweight(fs.readFileSync(path.join(ROOT, 'assets/shared.js'), 'utf8'))
+    .replace('./data.js', `./${dataOut}`);
+  const sharedOut = `shared.${sha8(sharedRaw)}.js`;
+  fs.writeFileSync(path.join(DIST, 'assets', sharedOut), sharedRaw, 'utf8');
+
   const qrMin = stripJsCommentsLightweight(fs.readFileSync(path.join(ROOT, 'assets/qrcode.js'), 'utf8'));
   const qrOut = `qrcode.${sha8(qrMin)}.js`;
   fs.writeFileSync(path.join(DIST, 'assets', qrOut), qrMin, 'utf8');
@@ -103,13 +108,15 @@ function build() {
 
   const appRaw = stripJsCommentsLightweight(fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8'))
     .replace('./data.js', `./${dataOut}`)
+    .replace('./shared.js', `./${sharedOut}`)
     .replace('./qrcode.js', `./${qrOut}`)
     .replace('./scheduler.js', `./${schOut}`);
   const appOut = `app.${sha8(appRaw)}.js`;
   fs.writeFileSync(path.join(DIST, 'assets', appOut), appRaw, 'utf8');
 
   const pfJsRaw = stripJsCommentsLightweight(fs.readFileSync(path.join(ROOT, 'assets/servicos.js'), 'utf8'))
-    .replace('./data.js', `./${dataOut}`);
+    .replace('./data.js', `./${dataOut}`)
+    .replace('./shared.js', `./${sharedOut}`);
   const pfJsOut = `servicos.${sha8(pfJsRaw)}.js`;
   fs.writeFileSync(path.join(DIST, 'assets', pfJsOut), pfJsRaw, 'utf8');
 
@@ -153,7 +160,7 @@ function build() {
     fs.copyFileSync(path.join(ROOT, 'robots.txt'), path.join(DIST, 'robots.txt'));
   }
 
-  const buildHash = sha8(html + pfHtml + cssOutName + pfCssOutName + appOut + pfJsOut + dataOut + schOut + qrOut);
+  const buildHash = sha8(html + pfHtml + cssOutName + pfCssOutName + appOut + sharedOut + pfJsOut + dataOut + schOut + qrOut);
   const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8')
     .replace('__BUILD_HASH__', buildHash);
   fs.writeFileSync(path.join(DIST, 'sw.js'), swSrc, 'utf8');
@@ -163,8 +170,8 @@ function build() {
   const critGz = critMatch ? gzipSize(Buffer.from(critMatch[1], 'utf8')) : 0;
   const fontsDir = path.join(DIST, 'assets/fonts');
   const fontTotal = fs.readdirSync(fontsDir).reduce((s, f) => s + fs.statSync(path.join(fontsDir, f)).size, 0);
-  const jsInitGz = gzipSize(Buffer.from(appRaw + dataMin, 'utf8'));
-  const jsTotalGz = gzipSize(Buffer.from(appRaw + dataMin + schRaw + qrMin, 'utf8'));
+  const jsInitGz = gzipSize(Buffer.from(appRaw + sharedRaw + dataMin, 'utf8'));
+  const jsTotalGz = gzipSize(Buffer.from(appRaw + sharedRaw + dataMin + schRaw + qrMin, 'utf8'));
   const htmlGz = gzipSize(Buffer.from(html, 'utf8'));
   const cssGz = gzipSize(Buffer.from(minCss, 'utf8'));
 
@@ -173,8 +180,8 @@ function build() {
   console.log(`  index.html          ${(Buffer.byteLength(html)/1024).toFixed(1)} KB raw  | ${(htmlGz/1024).toFixed(1)} KB gzip`);
   console.log(`  critical-css inline ${(critGz/1024).toFixed(2)} KB gzip  (meta <= 14.0 KB)`);
   console.log(`  ${cssOutName}  ${(Buffer.byteLength(minCss)/1024).toFixed(1)} KB raw  | ${(cssGz/1024).toFixed(1)} KB gzip`);
-  console.log(`  JS inicial (app+data) ${(jsInitGz/1024).toFixed(1)} KB gzip  (meta <= 35.0 KB)`);
-  console.log(`  JS total (4 módulos)  ${(jsTotalGz/1024).toFixed(1)} KB gzip  (meta <= 90.0 KB)`);
+  console.log(`  JS inicial (app+shared+data) ${(jsInitGz/1024).toFixed(1)} KB gzip  (meta <= 35.0 KB)`);
+  console.log(`  JS total (5 módulos)         ${(jsTotalGz/1024).toFixed(1)} KB gzip  (meta <= 90.0 KB)`);
   console.log(`  Fontes WOFF2 (3 fam.) ${(fontTotal/1024).toFixed(1)} KB raw   (meta <= 80.0 KB)`);
   console.log(`  Total estimado (gzip+fonts) ${((htmlGz + cssGz + jsTotalGz + fontTotal)/1024).toFixed(1)} KB (meta <= 900 KB)`);
   console.log('-----------------------------------------------------------\n');

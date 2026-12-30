@@ -1,13 +1,34 @@
-import { SITE_CONFIG, I18N } from './data.9ce9b592.js';
-const THEME_KEY = 'conditor.theme.v1';
-const LANG_KEY = 'conditor.lang.v1';
+import { SITE_CONFIG, I18N } from './data.fd585ec1.js';
+import {
+  LANG_KEY,
+  writeStorage,
+  getInitialTheme,
+  getInitialLang,
+  makeEl,
+  runViewTransition,
+  applyThemeToDocument,
+  watchCrossTabPreferences,
+  copyTextWithFallback,
+  showToast as showSharedToast,
+  isWithinBusinessHours,
+  initBootLoader,
+  initAmbientAudio,
+  initEmailModal,
+  initInstallPwa,
+  initBackToTop,
+  registerServiceWorker,
+} from './shared.ac54604a.js';
 const PF_I18N = {
   'pt-BR': {
     title: 'Portfólio — Conditor Tecnologia',
     navHome: 'Início',
     navServices: 'Portfólio',
     navSchedule: 'Agendar',
+    navMusic: 'Som',
     navApp: 'App',
+    marqueeActive: 'PORTFÓLIO ATIVO',
+    marqueeSites: 'SITES',
+    marqueeSystems: 'SISTEMAS',
     eyebrow: 'PORTFÓLIO CONDITOR · ATIVO & EM EXPANSÃO',
     heroTitle: 'Projetos entregues e portfólio em expansão.',
     heroLead: 'Conheça os projetos já publicados pela Conditor em Sites, Landing Pages, Sistemas, Apps, Addons, Bots, Hardware & Overclock e Digital — com os cases da Magic Bakery e do Corgi Store no ar e novas entregas entrando continuamente.',
@@ -81,7 +102,11 @@ const PF_I18N = {
     navHome: 'Home',
     navServices: 'Portfolio',
     navSchedule: 'Schedule',
+    navMusic: 'Sound',
     navApp: 'App',
+    marqueeActive: 'LIVE PORTFOLIO',
+    marqueeSites: 'WEBSITES',
+    marqueeSystems: 'SYSTEMS',
     eyebrow: 'CONDITOR PORTFOLIO · LIVE & GROWING',
     heroTitle: 'Delivered projects and a growing portfolio.',
     heroLead: 'Explore Conditor deliveries across Websites, Landing Pages, Systems, Apps, Add-ons, Bots, Hardware & Overclocking and Digital — featuring Magic Bakery and Corgi Store live, with new work added continuously.',
@@ -151,31 +176,26 @@ const PF_I18N = {
     copyright: '© {year} Conditor Soluções Tecnológicas. All rights reserved.',
   },
 };
-let lang = 'pt-BR';
-try {
-  const s = localStorage.getItem(LANG_KEY);
-  if (s === 'en-US') lang = 'en-US';
-} catch {  }
+let lang = getInitialLang();
+let audioHooks = { updateButtonLabel: () => {}, pauseForVideo: () => false, resumeAfterVideo: () => {} };
+let emailApi = { syncLanguage: () => {} };
+let installApi = { syncLanguage: () => {} };
+let backToTopApi = { syncLanguage: () => {} };
+function showToast(msg, kind = 'ok') {
+  showSharedToast(msg, kind, lang);
+}
+function applyTheme(t, persist = true) {
+  applyThemeToDocument(t, { persist, lang });
+}
 function initTheme() {
-  let theme = 'dark';
-  try {
-    const s = localStorage.getItem(THEME_KEY);
-    if (s === 'light' || s === 'dark') theme = s;
-    else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) theme = 'light';
-  } catch {  }
-  const apply = (t) => {
-    document.documentElement.setAttribute('data-theme', t);
-    try { localStorage.setItem(THEME_KEY, t); } catch {  }
-    const btn = document.getElementById('theme-toggle');
-    if (btn) {
-      btn.setAttribute('aria-pressed', String(t === 'light'));
-      const lbl = btn.querySelector('.toggle-label');
-      if (lbl) lbl.textContent = t === 'light' ? 'LIGHT' : 'DARK';
-    }
-  };
-  apply(theme);
+  applyTheme(getInitialTheme(), false);
   const btn = document.getElementById('theme-toggle');
-  if (btn) btn.addEventListener('click', () => apply(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'));
+  if (btn) {
+    btn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      runViewTransition(() => applyTheme(next, true));
+    });
+  }
 }
 function renderSlots() {
   const grid = document.getElementById('pf-grid');
@@ -229,9 +249,9 @@ function renderSlots() {
   bindCardTilt();
   bindReveal();
 }
-function applyLang(nextLang) {
+function applyLang(nextLang, persist = true) {
   lang = nextLang === 'en-US' ? 'en-US' : 'pt-BR';
-  try { localStorage.setItem(LANG_KEY, lang); } catch {  }
+  if (persist) writeStorage(LANG_KEY, lang);
   const d = PF_I18N[lang];
   document.documentElement.lang = lang;
   document.title = d.title;
@@ -260,7 +280,14 @@ function applyLang(nextLang) {
     langBtn.textContent = lang === 'pt-BR' ? 'EN' : 'PT';
     langBtn.setAttribute('aria-label', lang === 'pt-BR' ? 'EN — Alternar idioma para inglês' : 'PT — Switch language to Portuguese');
   }
+  applyTheme(document.documentElement.getAttribute('data-theme') || 'dark', false);
+  audioHooks.updateButtonLabel();
+  emailApi.syncLanguage();
+  installApi.syncLanguage();
+  backToTopApi.syncLanguage();
   renderSlots();
+  renderCorusChips();
+  if (corusState.open) renderCorusBody();
 }
 function initFilters() {
   const tabs = document.querySelectorAll('[data-pf-filter]');
@@ -348,6 +375,7 @@ function bindReveal() {
 function init3DAndScroll() {
   const gyro = document.getElementById('pf-gyro-box');
   const gyroStage = document.querySelector('.pf-gyro-stage');
+  const gyroReadout = document.getElementById('pf-gyro-readout');
   const heroBg = document.querySelector('.hero-grid-bg');
   const videoFrames = document.querySelectorAll('.pf-video-frame');
   const header = document.querySelector('.site-header');
@@ -357,6 +385,11 @@ function init3DAndScroll() {
   const dot = document.getElementById('cursor-dot');
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+  const defaultReadout = 'CONDITOR // 3D CORE · INTERACTIVE';
+  const fmtDeg = (v) => {
+    const r = Math.round(v);
+    return `${r >= 0 ? '+' : '-'}${String(Math.abs(r)).padStart(2, '0')}°`;
+  };
   let rx = 14;
   let ry = -20;
   let sy = 0;
@@ -378,8 +411,12 @@ function init3DAndScroll() {
       ry = (mx / window.innerWidth - 0.5) * 44;
       rx = -(my / window.innerHeight - 0.5) * 32;
       if (gyro) gyro.style.transform = `rotateX(${rx + sy * 0.04}deg) rotateY(${ry + sy * 0.08}deg)`;
+      if (gyroReadout) gyroReadout.textContent = `CONDITOR // 3D CORE · RX ${fmtDeg(rx)} · RY ${fmtDeg(ry)}`;
       if (dot) dot.classList.toggle('is-hover', Boolean(e.target && e.target.closest && e.target.closest('a, button')));
     }, { passive: true });
+    document.addEventListener('pointerleave', () => {
+      if (gyroReadout) gyroReadout.textContent = defaultReadout;
+    });
     const tick = () => {
       cx += (mx - cx) * 0.22;
       cy += (my - cy) * 0.22;
@@ -419,267 +456,6 @@ function init3DAndScroll() {
     if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
   }, { passive: true });
   onScroll();
-}
-function initBootLoader() {
-  const loader = document.getElementById('boot-loader');
-  const fill = document.getElementById('boot-bar-fill');
-  const status = document.getElementById('boot-status-text');
-  const pct = document.getElementById('boot-pct');
-  if (!loader) return;
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    loader.classList.add('is-done');
-    return;
-  }
-  const steps = [
-    { p: 32, t: 'INIT // PORTFOLIO', d: 90 },
-    { p: 74, t: 'LOAD // 3D BLUEPRINTS', d: 280 },
-    { p: 100, t: 'STATUS // READY', d: 520 },
-  ];
-  for (const s of steps) {
-    setTimeout(() => {
-      if (fill) fill.style.width = `${s.p}%`;
-      if (status) status.textContent = s.t;
-      if (pct) pct.textContent = `${s.p}%`;
-    }, s.d);
-  }
-  setTimeout(() => loader.classList.add('is-done'), 720);
-}
-const AUDIO_STATE_KEY = 'conditor.audio.v1';
-function readAudioState() {
-  const defaultPct = Math.round(SITE_CONFIG.audio.defaultVolume * 100);
-  try {
-    const raw = sessionStorage.getItem(AUDIO_STATE_KEY);
-    if (!raw) return { enabled: true, volume: defaultPct };
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return { enabled: true, volume: defaultPct };
-    const vol = Number.isFinite(Number(parsed.volume))
-      ? Math.max(0, Math.min(100, Math.round(Number(parsed.volume))))
-      : defaultPct;
-    return { enabled: parsed.enabled !== false, volume: vol };
-  } catch {
-    return { enabled: true, volume: defaultPct };
-  }
-}
-function saveAudioState(enabled, volumePct) {
-  try {
-    const vol = Math.max(0, Math.min(100, Math.round(Number(volumePct) || 0)));
-    sessionStorage.setItem(AUDIO_STATE_KEY, JSON.stringify({ enabled: Boolean(enabled), volume: vol }));
-  } catch {  }
-}
-function applyCircularCrossfade(buffer, crossfadeSec = 0.14) {
-  const sr = buffer.sampleRate;
-  const xf = Math.min(Math.floor(crossfadeSec * sr), Math.floor(buffer.length / 8));
-  for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
-    const data = buffer.getChannelData(ch);
-    const len = data.length;
-    const headCopy = new Float32Array(xf);
-    for (let i = 0; i < xf; i++) headCopy[i] = data[i];
-    for (let i = 0; i < xf; i++) {
-      const t = i / xf;
-      data[i] = headCopy[i] * Math.sin(t * Math.PI * 0.5) + data[len - xf + i] * Math.cos(t * Math.PI * 0.5);
-    }
-  }
-  return buffer;
-}
-let audioHooks = { pauseForVideo: () => false, resumeAfterVideo: () => {} };
-function initPageAudio() {
-  const btn = document.getElementById('audio-toggle');
-  const wrap = document.getElementById('audio-control');
-  const pop = document.getElementById('volume-popover');
-  const slider = document.getElementById('volume-slider');
-  const pctOut = document.getElementById('volume-pct');
-  if (!btn) return;
-  let audioCtx = null;
-  let gain = null;
-  let src = null;
-  let buf = null;
-  let playing = false;
-  let vol = SITE_CONFIG.audio.defaultVolume;
-  let pausedByUser = false;
-  let timer = null;
-  const setVol = (v, persist = false) => {
-    const c = Math.max(0, Math.min(100, Number(v) || 0));
-    const rounded = Math.round(c);
-    vol = c / 100;
-    if (pctOut) pctOut.textContent = `${rounded}%`;
-    if (slider) {
-      if (Number(slider.value) !== rounded) slider.value = String(rounded);
-      slider.style.setProperty('--vol-pct', `${rounded}%`);
-    }
-    if (gain && audioCtx) {
-      const now = audioCtx.currentTime;
-      gain.gain.cancelScheduledValues(now);
-      gain.gain.setTargetAtTime(vol, now, 0.015);
-    }
-    if (persist) saveAudioState(!pausedByUser, rounded);
-  };
-  const hidePop = () => {
-    if (timer) { clearTimeout(timer); timer = null; }
-    if (!pop) return;
-    pop.classList.remove('is-visible', 'is-dimmed');
-    pop.setAttribute('aria-hidden', 'true');
-  };
-  const scheduleFade = (delayMs = 2000) => {
-    if (timer) clearTimeout(timer);
-    if (!playing || pausedByUser) { hidePop(); return; }
-    timer = setTimeout(() => {
-      if (!pop) return;
-      if (!playing || pausedByUser) { hidePop(); return; }
-      pop.classList.remove('is-visible');
-      pop.classList.add('is-dimmed');
-      pop.setAttribute('aria-hidden', 'false');
-    }, delayMs);
-  };
-  const showPop = (delayMs = 2000) => {
-    if (!pop) return;
-    if (!playing || pausedByUser) { hidePop(); return; }
-    pop.classList.add('is-visible');
-    pop.classList.remove('is-dimmed');
-    pop.setAttribute('aria-hidden', 'false');
-    scheduleFade(delayMs);
-  };
-  const updateBtn = () => {
-    btn.classList.toggle('is-playing', playing);
-    btn.setAttribute('aria-pressed', String(playing));
-  };
-  const start = async () => {
-    if (playing) return true;
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return false;
-    try {
-      if (!audioCtx) {
-        audioCtx = new AC();
-        gain = audioCtx.createGain();
-        gain.gain.value = vol;
-        gain.connect(audioCtx.destination);
-      }
-      if (!buf) {
-        const r = await fetch(SITE_CONFIG.audio.src);
-        if (!r.ok) return null;
-        const decoded = await audioCtx.decodeAudioData(await r.arrayBuffer());
-        const d0 = decoded.getChannelData(0);
-        let startIdx = 0;
-        let endIdx = d0.length - 1;
-        while (startIdx < d0.length - 1 && Math.abs(d0[startIdx]) < 0.002) startIdx++;
-        while (endIdx > startIdx + 1024 && Math.abs(d0[endIdx]) < 0.002) endIdx--;
-        const trimLen = Math.max(1024, endIdx - startIdx + 1);
-        const trimmed = audioCtx.createBuffer(decoded.numberOfChannels, trimLen, decoded.sampleRate);
-        for (let ch = 0; ch < decoded.numberOfChannels; ch++) {
-          trimmed.getChannelData(ch).set(decoded.getChannelData(ch).subarray(startIdx, endIdx + 1));
-        }
-        buf = applyCircularCrossfade(trimmed, 0.14);
-      }
-      if (audioCtx.state === 'suspended') await audioCtx.resume();
-      if (audioCtx.state !== 'running') return false;
-      src = audioCtx.createBufferSource();
-      src.buffer = buf;
-      src.loop = true;
-      src.connect(gain);
-      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-      src.start(0);
-      playing = true;
-      updateBtn();
-      return true;
-    } catch { return false; }
-  };
-  const stop = () => {
-    if (src) { try { src.stop(); } catch {  } src.disconnect(); src = null; }
-    playing = false;
-    updateBtn();
-  };
-  audioHooks = {
-    pauseForVideo: () => {
-      if (playing && !pausedByUser) {
-        stop();
-        hidePop();
-        return true;
-      }
-      return false;
-    },
-    resumeAfterVideo: () => {
-      if (!pausedByUser) {
-        start().then((ok) => { if (ok && !pausedByUser) showPop(2000); });
-      }
-    },
-  };
-  const saved = readAudioState();
-  pausedByUser = !saved.enabled;
-  setVol(saved.volume, false);
-  hidePop();
-  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const bootOffset = document.getElementById('boot-loader') && !reducedMotion ? 720 : 0;
-  btn.addEventListener('click', async () => {
-    if (playing) {
-      pausedByUser = true;
-      stop();
-      saveAudioState(false, Math.round(vol * 100));
-      hidePop();
-    } else {
-      pausedByUser = false;
-      saveAudioState(true, Math.round(vol * 100));
-      const ok = await start();
-      if (ok) showPop(2000);
-      else hidePop();
-    }
-  });
-  if (slider) {
-    const onAdjust = () => {
-      setVol(slider.value, true);
-      if (playing && !pausedByUser) showPop(2000);
-    };
-    slider.addEventListener('input', onAdjust);
-    slider.addEventListener('change', onAdjust);
-    slider.addEventListener('pointerdown', () => {
-      if (!playing || pausedByUser) return;
-      if (timer) clearTimeout(timer);
-      if (pop) { pop.classList.add('is-visible'); pop.classList.remove('is-dimmed'); }
-    });
-    slider.addEventListener('pointerup', () => { if (playing && !pausedByUser) scheduleFade(2000); });
-    slider.addEventListener('focus', () => {
-      if (!playing || pausedByUser) return;
-      if (timer) clearTimeout(timer);
-      if (pop) { pop.classList.add('is-visible'); pop.classList.remove('is-dimmed'); }
-    });
-    slider.addEventListener('blur', () => { if (playing && !pausedByUser) scheduleFade(2000); });
-  }
-  if (wrap && pop) {
-    wrap.addEventListener('pointerenter', () => {
-      if (!playing || pausedByUser) return;
-      if (timer) clearTimeout(timer);
-      pop.classList.add('is-visible');
-      pop.classList.remove('is-dimmed');
-    });
-    wrap.addEventListener('pointerleave', () => { if (playing && !pausedByUser) scheduleFade(2000); });
-  }
-  const tryAutoStart = (initialDelayMs = 2000) => {
-    if (pausedByUser) { stop(); hidePop(); return; }
-    start().then((ok) => {
-      if (ok && !pausedByUser) { showPop(initialDelayMs); return; }
-      if (pausedByUser) { hidePop(); return; }
-      const unlock = async (e) => {
-        if (pausedByUser || btn.contains(e.target)) { cleanup(); return; }
-        const started = await start();
-        if (started && !pausedByUser) { showPop(2000); cleanup(); }
-        else if (pausedByUser) cleanup();
-      };
-      const cleanup = () => {
-        document.removeEventListener('pointerdown', unlock, true);
-        document.removeEventListener('keydown', unlock, true);
-      };
-      document.addEventListener('pointerdown', unlock, true);
-      document.addEventListener('keydown', unlock, true);
-    });
-  };
-  tryAutoStart(bootOffset + 2000);
-  window.addEventListener('pageshow', (e) => {
-    if (!e.persisted) return;
-    const latest = readAudioState();
-    pausedByUser = !latest.enabled;
-    setVol(latest.volume, false);
-    if (pausedByUser) { stop(); hidePop(); }
-    else if (playing) showPop(2000);
-    else tryAutoStart(2000);
-  });
 }
 function initFeaturedCase() {
   ['feat-request-btn', 'corgi-request-btn'].forEach((id) => {
@@ -731,23 +507,6 @@ function initFeaturedCase() {
     video.addEventListener('ended', onStop);
   });
 }
-function showToast(msg, kind = 'ok') {
-  const region = document.getElementById('toast-region');
-  if (!region) return;
-  const t = document.createElement('div');
-  t.className = `toast toast--${kind}`;
-  const span = document.createElement('span');
-  span.textContent = msg;
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.className = 'toast-close';
-  close.textContent = '×';
-  close.setAttribute('aria-label', 'Fechar aviso');
-  close.addEventListener('click', () => t.remove());
-  t.append(span, close);
-  region.appendChild(t);
-  setTimeout(() => t.remove(), 3200);
-}
 const corusState = {
   open: false,
   preloaded: false,
@@ -761,28 +520,6 @@ const corusState = {
   lastIntent: 'fallback',
   thinkingTimer: null,
 };
-function isWithinBusinessHours() {
-  const cfg = SITE_CONFIG.corus.businessHours;
-  const holidays = (SITE_CONFIG.schedule && SITE_CONFIG.schedule.holidays) || {};
-  try {
-    const parts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: cfg.timeZone,
-      year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', hour12: false, weekday: 'short',
-    }).formatToParts(new Date());
-    const get = (t) => (parts.find((p) => p.type === t) || {}).value || '';
-    if (holidays[`${get('year')}-${get('month')}-${get('day')}`]) return false;
-    const dow = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[get('weekday')];
-    const hour = Number(get('hour')) % 24;
-    return cfg.openDays.includes(dow) && hour >= cfg.startHour && hour < cfg.endHour;
-  } catch { return true; }
-}
-function makeEl(tag, className, text) {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  if (typeof text === 'string') el.textContent = text;
-  return el;
-}
 function setCorusVisual(state) {
   const avatars = SITE_CONFIG.corus.avatars;
   const img = document.getElementById('corus-panel-img');
@@ -948,7 +685,10 @@ function renderCorusBody() {
     ta.addEventListener('input', () => { corusState.customSummary = ta.value; syncWa(); });
     const copyBtn = makeEl('button', 'btn btn-ghost btn-sm', d.copySummary);
     copyBtn.type = 'button';
-    copyBtn.addEventListener('click', () => navigator.clipboard?.writeText(ta.value).then(() => showToast(d.copiedToast, 'ok')).catch(() => showToast(d.copiedToast, 'ok')));
+    copyBtn.addEventListener('click', async () => {
+      const ok = await copyTextWithFallback(ta.value);
+      showToast(ok ? d.copiedToast : I18N[lang].emailModal.copyFallbackToast, ok ? 'ok' : 'info');
+    });
     const schedBtn = makeEl('a', 'btn btn-ghost btn-sm', d.goSchedule);
     schedBtn.href = './index.html#agendamento';
     schedBtn.addEventListener('click', () => {
@@ -1053,191 +793,31 @@ function initCorus() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) closeChat(); });
   renderCorusChips();
 }
-function syncEmailModalLang() {
-  const d = I18N[lang].emailModal;
-  const a11y = I18N[lang].a11y;
-  if (!d) return;
-  const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-  setText('email-modal-title', d.title);
-  setText('email-modal-desc', d.desc);
-  setText('email-opt-gmail', d.gmail);
-  setText('email-opt-outlook', d.outlook);
-  setText('email-opt-mailto', d.defaultApp);
-  setText('email-opt-copy', d.copy);
-  const closeBtn = document.getElementById('email-modal-close');
-  if (closeBtn && a11y) closeBtn.setAttribute('aria-label', a11y.modalClose);
-}
-function initEmailModal() {
-  const modal = document.getElementById('email-modal-backdrop');
-  const closeBtn = document.getElementById('email-modal-close');
-  const gmailBtn = document.getElementById('email-opt-gmail');
-  const outlookBtn = document.getElementById('email-opt-outlook');
-  const mailtoBtn = document.getElementById('email-opt-mailto');
-  const copyBtn = document.getElementById('email-opt-copy');
-  if (!modal) return;
-  let lastTrigger = null;
-  const openModal = ({ subject, body = '', triggerEl = null } = {}) => {
-    const email = SITE_CONFIG.channels.email;
-    const d = I18N[lang].emailModal;
-    const subj = subject || d.defaultSubject;
-    const bodyParamGmail = body ? `&body=${encodeURIComponent(body)}` : '';
-    const bodyParamStd = body ? `&body=${encodeURIComponent(body)}` : '';
-    if (gmailBtn) gmailBtn.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(subj)}${bodyParamGmail}`;
-    if (outlookBtn) outlookBtn.href = `https://outlook.live.com/mail/0/deeplink/compose?to=${encodeURIComponent(email)}&subject=${encodeURIComponent(subj)}${bodyParamStd}`;
-    if (mailtoBtn) mailtoBtn.href = `mailto:${email}?subject=${encodeURIComponent(subj)}${bodyParamStd}`;
-    lastTrigger = triggerEl || document.activeElement;
-    syncEmailModalLang();
-    modal.hidden = false;
-    if (closeBtn) closeBtn.focus();
-  };
-  const closeModal = () => {
-    if (modal.hidden) return;
-    modal.hidden = true;
-    if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
-  };
-  const copyFallback = (text) => {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.left = '-9999px';
-    document.body.appendChild(ta);
-    ta.select();
-    let ok = false;
-    try { ok = document.execCommand('copy'); } catch { ok = false; }
-    ta.remove();
-    return ok;
-  };
-  if (copyBtn) {
-    copyBtn.addEventListener('click', async () => {
-      const email = SITE_CONFIG.channels.email;
-      const d = I18N[lang].emailModal;
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(email);
-          showToast(d.copiedToast, 'ok');
-          return;
-        }
-        throw new Error('clipboard unavailable');
-      } catch {
-        if (copyFallback(email)) showToast(d.copiedToast, 'ok');
-        else showToast(d.copyFallbackToast, 'info');
-      }
-    });
-  }
-  if (gmailBtn) gmailBtn.addEventListener('click', () => setTimeout(closeModal, 60));
-  if (outlookBtn) outlookBtn.addEventListener('click', () => setTimeout(closeModal, 60));
-  if (closeBtn) closeBtn.addEventListener('click', closeModal);
-  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !modal.hidden) closeModal();
-  });
-  document.querySelectorAll('a[data-email-trigger]').forEach((link) => {
-    link.addEventListener('click', (e) => {
-      e.preventDefault();
-      openModal({ triggerEl: link });
-    });
-  });
-}
-function syncInstallModalLang() {
-  const d = I18N[lang].install;
-  const a11y = I18N[lang].a11y;
-  if (!d) return;
-  const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-  setText('install-modal-title', d.title);
-  setText('install-modal-desc', d.desc);
-  setText('install-ios-title', d.iosTitle);
-  setText('install-ios-steps', d.iosSteps);
-  setText('install-android-title', d.androidTitle);
-  setText('install-android-steps', d.androidSteps);
-  setText('install-native-btn', d.btnNative);
-  const closeBtn = document.getElementById('install-modal-close');
-  if (closeBtn && a11y) closeBtn.setAttribute('aria-label', a11y.modalClose);
-  const headerBtn = document.getElementById('install-app-btn');
-  if (headerBtn && a11y) headerBtn.setAttribute('aria-label', a11y.installApp);
-}
-function initInstallPwa() {
-  const btnHeader = document.getElementById('install-app-btn');
-  const modal = document.getElementById('install-modal-backdrop');
-  const btnNative = document.getElementById('install-native-btn');
-  const btnClose = document.getElementById('install-modal-close');
-  let deferredPrompt = null;
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    if (btnNative) btnNative.hidden = false;
-  });
-  window.addEventListener('appinstalled', () => {
-    deferredPrompt = null;
-    if (modal) modal.hidden = true;
-    showToast(I18N[lang].install.installedToast, 'ok');
-  });
-  const openModal = () => {
-    if (!modal) return;
-    if (btnNative) btnNative.hidden = !deferredPrompt;
-    syncInstallModalLang();
-    modal.hidden = false;
-    if (btnClose) btnClose.focus();
-  };
-  const closeModal = () => {
-    if (modal) modal.hidden = true;
-    if (btnHeader && typeof btnHeader.focus === 'function') btnHeader.focus();
-  };
-  if (btnHeader) {
-    btnHeader.addEventListener('click', async () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        try { await deferredPrompt.userChoice; } catch {  }
-        deferredPrompt = null;
-        if (btnNative) btnNative.hidden = true;
-        return;
-      }
-      openModal();
-    });
-  }
-  if (btnNative) {
-    btnNative.addEventListener('click', async () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        deferredPrompt = null;
-        closeModal();
-      } else {
-        showToast(I18N[lang].install.alreadyToast, 'info');
-      }
-    });
-  }
-  if (btnClose) btnClose.addEventListener('click', closeModal);
-  if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal && !modal.hidden) closeModal();
-  });
-}
-function registerServiceWorker() {
-  if (!SITE_CONFIG.flags.enablePwa || !('serviceWorker' in navigator)) return;
-  if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') return;
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
-  });
-}
 document.addEventListener('DOMContentLoaded', () => {
-  initBootLoader();
+  initBootLoader([
+    { p: 32, t: 'INIT // PORTFOLIO', d: 90 },
+    { p: 74, t: 'LOAD // 3D BLUEPRINTS', d: 280 },
+    { p: 100, t: 'STATUS // READY', d: 520 },
+  ], 720);
   initTheme();
-  applyLang(lang);
-  syncEmailModalLang();
-  syncInstallModalLang();
+  emailApi = initEmailModal({ getLang: () => lang, syncStaticLabels: true });
+  installApi = initInstallPwa({ getLang: () => lang, syncStaticLabels: true });
+  audioHooks = initAmbientAudio({ getLang: () => lang, bootDurationMs: 720 });
+  backToTopApi = initBackToTop({ getLang: () => lang });
+  applyLang(lang, false);
   const langBtn = document.getElementById('lang-toggle');
-  if (langBtn) langBtn.addEventListener('click', () => {
-    applyLang(lang === 'pt-BR' ? 'en-US' : 'pt-BR');
-    syncEmailModalLang();
-    syncInstallModalLang();
-    renderCorusChips();
+  if (langBtn) {
+    langBtn.addEventListener('click', () => {
+      runViewTransition(() => applyLang(lang === 'pt-BR' ? 'en-US' : 'pt-BR', true));
+    });
+  }
+  watchCrossTabPreferences({
+    onTheme: (nextTheme) => applyTheme(nextTheme, false),
+    onLang: (nextLang) => applyLang(nextLang, false),
   });
   initFilters();
   init3DAndScroll();
-  initPageAudio();
   initFeaturedCase();
   initCorus();
-  initEmailModal();
-  initInstallPwa();
   registerServiceWorker();
 });

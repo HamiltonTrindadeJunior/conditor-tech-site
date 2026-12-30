@@ -46,6 +46,8 @@
         document.documentElement.setAttribute('data-theme', t);
         var m = document.querySelector('meta[name="theme-color"]');
         if (m) m.setAttribute('content', t === 'light' ? '#F4F5F7' : '#0B0D10');
+        var cs = document.querySelector('meta[name="color-scheme"]');
+        if (cs) cs.setAttribute('content', t);
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'dark');
       }
@@ -455,6 +457,7 @@
   <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
 
   <main id="main-content">
+    <div id="top-sentinel" class="top-sentinel" aria-hidden="true"></div>
     <!-- HERO -->
     <section class="hero" id="topo">
       <div class="hero-grid-bg" aria-hidden="true"></div>
@@ -488,7 +491,7 @@
         <aside class="hero-blueprint spotlight-card" aria-label="Arquitetura modular Conditor">
           <div class="bp-bar">
             <span data-i18n="hero.blueprintCaption">ARQ // SISTEMA MODULAR CONDITOR</span>
-            <span class="bp-status" data-i18n="hero.blueprintStatus">ATIVO · SOB CONSULTA</span>
+            <span class="bp-status" id="bp-live-status" data-i18n="hero.blueprintStatus">ATIVO · SOB CONSULTA</span>
           </div>
           <div class="emblem-3d-stage">
             <div class="emblem-3d-wrap" aria-hidden="true">
@@ -519,8 +522,12 @@
               <line x1="20" y1="202" x2="360" y2="202" stroke="var(--border)" stroke-width="1"/>
               <line x1="190" y1="20" x2="190" y2="202" stroke="var(--border)" stroke-dasharray="3 4" stroke-width="1"/>
               <path d="M190,110 L78,65 M190,110 L302,65 M190,110 L190,148" stroke="var(--border-strong)" stroke-width="1.2" fill="none"/>
+              <path class="bp-trace is-active" data-schematic-trace="software" d="M190,110 L78,65" fill="none"/>
+              <path class="bp-trace" data-schematic-trace="hardware" d="M190,110 L302,65" fill="none"/>
+              <path class="bp-trace" data-schematic-trace="digital" d="M190,110 L190,148" fill="none"/>
               <text x="10" y="14" font-family="JetBrains Mono, monospace" font-size="7.5" fill="var(--ink-muted)">SYS.CORE // 23°32'S 46°34'W</text>
               <text x="370" y="14" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="7.5" fill="var(--accent)">REV 2.1</text>
+              <circle class="bp-core-pulse" cx="190" cy="110" r="14" fill="none" stroke="var(--accent)" stroke-width="1" opacity="0.45"/>
               <circle cx="190" cy="110" r="14" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.6"/>
               <circle cx="190" cy="110" r="4" fill="var(--accent)"/>
 
@@ -686,7 +693,7 @@
           <div class="portfolio-bridge-copy">
             <span class="eyebrow" data-i18n="fronts.portfolioBridgeEyebrow">PORTFÓLIO CONDITOR</span>
             <h3 class="portfolio-bridge-title" data-i18n="fronts.portfolioBridgeTitle">Conheça nossa página dedicada de Portfólio.</h3>
-            <p class="field-hint" data-i18n="fronts.portfolioBridgeDesc">Confira o case publicado da Magic Bakery em vídeo e acompanhe os próximos projetos da Conditor em Sites, Sistemas, Apps, Hardware e Digital.</p>
+            <p class="field-hint" data-i18n="fronts.portfolioBridgeDesc">Confira os cases publicados da Magic Bakery e do Corgi Store em vídeo e acompanhe os próximos projetos da Conditor em Sites, Sistemas, Apps, Addons, Hardware e Digital.</p>
           </div>
           <a href="./servicos.html" class="btn btn-primary" data-i18n="fronts.portfolioBridgeCta">Abrir Portfólio →</a>
         </div>
@@ -1119,7 +1126,7 @@
                 <span class="channel-arrow" aria-hidden="true">→</span>
               </a>
             </div>
-            <div class="channel-row">
+            <div class="channel-row channel-row--hours">
               <span class="channel-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
               </span>
@@ -1127,6 +1134,10 @@
                 <div class="channel-k" data-i18n="channels.hoursLabel">DISPONIBILIDADE</div>
                 <div class="channel-v" data-i18n="channels.hoursValue">Seg a Sex, 08h às 18h · exceto feriados</div>
               </div>
+              <span class="live-hours-pill" id="channels-live-status" aria-live="polite">
+                <span class="live-hours-dot" aria-hidden="true"></span>
+                <span id="channels-live-text" data-i18n="channels.statusOnline">Online agora</span>
+              </span>
             </div>
           </div>
 
@@ -1258,6 +1269,11 @@
       </div>
     </div>
   </footer>
+
+  <!-- Botão flutuante Voltar ao topo (esquerda inferior) -->
+  <button type="button" id="back-to-top" class="back-to-top" aria-hidden="true" tabindex="-1" data-i18n-aria="a11y.backToTop" aria-label="Voltar ao topo" title="Voltar ao topo">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
 
   <!-- Chat Flutuante: Guia Rápido com Corus -->
   <button type="button" id="chat-trigger" class="quick-chat-trigger" aria-expanded="false" aria-controls="chat-panel" data-i18n-aria="a11y.chatOpen" aria-label="Abrir guia rápido">

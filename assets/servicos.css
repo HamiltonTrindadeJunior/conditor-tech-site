@@ -830,3 +830,31 @@ html[data-theme="light"] .pf-video-frame {
 @media (prefers-reduced-motion: reduce) {
   .pf-video-frame.is-playing .film-status-dot { animation: none !important; }
 }
+
+/* ---- Portfolio keyboard focus polish & 3D telemetry readout ---- */
+.pf-gyro-readout {
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  min-height: 1.2em;
+}
+
+.pf-hero a:focus-visible,
+.pf-hero button:focus-visible,
+.pf-featured-case a:focus-visible,
+.pf-featured-case button:focus-visible,
+.pf-featured-case video:focus-visible,
+.pf-cta-banner a:focus-visible,
+.front-filters button:focus-visible,
+.site-footer--compact a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (min-width: 720px) and (max-width: 1620px) {
+  .site-footer--compact .footer-bottom {
+    padding-left: 62px;
+    padding-right: 185px;
+  }
+}
+

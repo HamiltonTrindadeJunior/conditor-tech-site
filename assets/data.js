@@ -198,6 +198,7 @@ export const I18N = {
       chatClose: 'Fechar guia rápido',
       chatInput: 'Pergunta',
       modalClose: 'Fechar janela',
+      backToTop: 'Voltar ao topo',
     },
     nav: {
       fronts: 'Frentes',
@@ -232,6 +233,8 @@ export const I18N = {
       metaHoursValue: 'Seg a Sex · 08h às 18h',
       blueprintCaption: 'ARQ // SISTEMA MODULAR CONDITOR',
       blueprintStatus: 'ATIVO · SOB CONSULTA',
+      blueprintStatusOnline: 'ONLINE · ATENDIMENTO ATIVO',
+      blueprintStatusAfterHours: 'FORA DO HORÁRIO · SEG–SEX 08H–18H',
       emblemCaption: 'CONDITOR // ARCO DE FORJA · 3D',
       schematicSoftwareTitle: 'SITES, APPS, SISTEMAS & BOTS',
       schematicSoftwareSub: 'Sites · Landing Pages · Sistemas Web · Apps · Jogos',
@@ -262,7 +265,7 @@ export const I18N = {
       ctaPrefix: 'Solicitar conversa:',
       portfolioBridgeEyebrow: 'PORTFÓLIO CONDITOR',
       portfolioBridgeTitle: 'Conheça nossa página dedicada de Portfólio.',
-      portfolioBridgeDesc: 'Confira o case publicado da Magic Bakery em vídeo e acompanhe os próximos projetos da Conditor em Sites, Sistemas, Apps, Hardware e Digital.',
+      portfolioBridgeDesc: 'Confira os cases publicados da Magic Bakery e do Corgi Store em vídeo e acompanhe os próximos projetos da Conditor em Sites, Sistemas, Apps, Addons, Hardware e Digital.',
       portfolioBridgeCta: 'Abrir Portfólio →',
       items: {
         software: {
@@ -506,6 +509,8 @@ export const I18N = {
       ttDesc: 'Vídeos curtos, bastidores e projetos no ar',
       hoursLabel: 'DISPONIBILIDADE',
       hoursValue: 'Seg a Sex, 08h às 18h · exceto feriados',
+      statusOnline: 'Online agora',
+      statusAfterHours: 'Fora do horário',
       mapTitle: 'Matriz de cobertura',
       mapRemoteLabel: 'REMOTO · BRASIL E EXTERIOR',
       mapRemoteScope: 'Sites, Landing Pages, Sistemas, Apps, Bots, Jogos & Digital',
@@ -697,6 +702,7 @@ export const I18N = {
       chatClose: 'Close quick guide',
       chatInput: 'Question',
       modalClose: 'Close dialog',
+      backToTop: 'Back to top',
     },
     nav: {
       fronts: 'Divisions',
@@ -731,6 +737,8 @@ export const I18N = {
       metaHoursValue: 'Mon to Fri · 08:00–18:00',
       blueprintCaption: 'ARCH // CONDITOR MODULAR SYSTEM',
       blueprintStatus: 'ACTIVE · ON REQUEST',
+      blueprintStatusOnline: 'ONLINE · OPEN NOW',
+      blueprintStatusAfterHours: 'AFTER HOURS · MON–FRI 08:00–18:00',
       emblemCaption: 'CONDITOR // FORGE ARCH · 3D',
       schematicSoftwareTitle: 'WEBSITES, APPS, SYSTEMS & BOTS',
       schematicSoftwareSub: 'Websites · Landing Pages · Web Systems · Apps · Games',
@@ -761,7 +769,7 @@ export const I18N = {
       ctaPrefix: 'Request call:',
       portfolioBridgeEyebrow: 'CONDITOR PORTFOLIO',
       portfolioBridgeTitle: 'Explore our dedicated Portfolio page.',
-      portfolioBridgeDesc: 'Watch the published Magic Bakery case study and follow upcoming Conditor projects across Websites, Systems, Apps, Hardware and Digital.',
+      portfolioBridgeDesc: 'Watch the published Magic Bakery and Corgi Store case studies in video and follow upcoming Conditor projects across Websites, Systems, Apps, Addons, Hardware and Digital.',
       portfolioBridgeCta: 'Open Portfolio →',
       items: {
         software: {
@@ -1005,6 +1013,8 @@ export const I18N = {
       ttDesc: 'Short videos, behind the scenes and shipped work',
       hoursLabel: 'AVAILABILITY',
       hoursValue: 'Mon to Fri · 08:00–18:00 (excl. holidays)',
+      statusOnline: 'Online now',
+      statusAfterHours: 'After hours',
       mapTitle: 'Coverage matrix',
       mapRemoteLabel: 'REMOTE · BRAZIL & WORLDWIDE',
       mapRemoteScope: 'Websites, Landing Pages, Systems, Apps, Bots, Games & Digital',
