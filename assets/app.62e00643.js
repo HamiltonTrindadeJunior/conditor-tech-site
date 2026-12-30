@@ -1,74 +1,52 @@
-import { SITE_CONFIG, I18N } from './data.9ce9b592.js';
+import { SITE_CONFIG, I18N } from './data.fd585ec1.js';
 import { renderQRSvgElement } from './qrcode.20f10181.js';
-const THEME_KEY = 'conditor.theme.v1';
-const LANG_KEY = 'conditor.lang.v1';
+import {
+  LANG_KEY,
+  writeStorage,
+  getInitialTheme,
+  getInitialLang,
+  makeEl,
+  runViewTransition,
+  applyThemeToDocument,
+  watchCrossTabPreferences,
+  showToast as showSharedToast,
+  isWithinBusinessHours,
+  initBootLoader,
+  initAmbientAudio,
+  initEmailModal,
+  initInstallPwa,
+  initBackToTop,
+  registerServiceWorker,
+} from './shared.ac54604a.js';
 let currentLang = 'pt-BR';
 let schedulerApi = null;
-let deferredInstallPrompt = null;
-let audioEl = null;
-let audioPlaying = false;
-let chatHistory = [];
-function readStorage(key) {
-  try { return localStorage.getItem(key); } catch { return null; }
-}
-function writeStorage(key, value) {
-  try { localStorage.setItem(key, value); } catch {  }
-}
+let openEmailModalFn = null;
+let audioApi = { updateButtonLabel: () => {}, pauseForVideo: () => false, resumeAfterVideo: () => {}, isPlaying: () => false };
+let backToTopApi = { syncLanguage: () => {} };
 function lookupKey(obj, path) {
   return path.split('.').reduce((acc, part) => (acc && Object.prototype.hasOwnProperty.call(acc, part) ? acc[part] : undefined), obj);
 }
-function getInitialTheme() {
-  const saved = readStorage(THEME_KEY);
-  if (saved === 'dark' || saved === 'light') return saved;
-  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) return 'light';
-  return 'dark';
-}
-function getInitialLang() {
-  const saved = readStorage(LANG_KEY);
-  return saved === 'en-US' ? 'en-US' : 'pt-BR';
-}
 function showToast(message, type = 'info') {
-  const region = document.getElementById('toast-region');
-  if (!region) return;
-  const toast = document.createElement('div');
-  toast.className = `toast toast--${type}`;
-  toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
-  const text = document.createElement('span');
-  text.textContent = message;
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.className = 'toast-close';
-  close.setAttribute('aria-label', I18N[currentLang].a11y.toastClose);
-  close.textContent = '×';
-  close.addEventListener('click', () => toast.remove());
-  toast.append(text, close);
-  region.appendChild(toast);
-  setTimeout(() => { if (toast.parentNode) toast.remove(); }, 5500);
+  showSharedToast(message, type, currentLang);
 }
-function runViewTransition(fn) {
-  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!reduce && typeof document.startViewTransition === 'function') {
-    try {
-      const t = document.startViewTransition(fn);
-      if (t && t.finished) t.finished.catch(() => {});
-      return;
-    } catch {  }
+function applyTheme(theme, persist = true) {
+  applyThemeToDocument(theme, { persist, lang: currentLang });
+}
+function updateOperationalStatus() {
+  const isOpen = isWithinBusinessHours();
+  const d = I18N[currentLang];
+  const bpStatus = document.getElementById('bp-live-status');
+  if (bpStatus && d && d.hero) {
+    bpStatus.classList.toggle('is-online', isOpen);
+    bpStatus.classList.toggle('is-standby', !isOpen);
+    bpStatus.textContent = isOpen ? d.hero.blueprintStatusOnline : d.hero.blueprintStatusAfterHours;
   }
-  fn();
-}
-function applyTheme(theme) {
-  const safe = theme === 'light' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', safe);
-  writeStorage(THEME_KEY, safe);
-  const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.setAttribute('content', safe === 'light' ? '#F4F5F7' : '#0B0D10');
-  const btn = document.getElementById('theme-toggle');
-  if (btn) {
-    const a11y = I18N[currentLang].a11y;
-    btn.setAttribute('aria-label', safe === 'light' ? a11y.themeToDark : a11y.themeToLight);
-    btn.setAttribute('aria-pressed', String(safe === 'light'));
-    const label = btn.querySelector('.toggle-label');
-    if (label) label.textContent = safe === 'light' ? 'LIGHT' : 'DARK';
+  const chPill = document.getElementById('channels-live-status');
+  const chText = document.getElementById('channels-live-text');
+  if (chPill && chText && d && d.channels) {
+    chPill.classList.toggle('is-online', isOpen);
+    chPill.classList.toggle('is-standby', !isOpen);
+    chText.textContent = isOpen ? d.channels.statusOnline : d.channels.statusAfterHours;
   }
 }
 function renderHeroTags() {
@@ -211,12 +189,15 @@ function updateHeroSchematic(frontId) {
   document.querySelectorAll('[data-schematic-node]').forEach((node) => {
     node.classList.toggle('is-active', node.dataset.schematicNode === frontId);
   });
+  document.querySelectorAll('[data-schematic-trace]').forEach((trace) => {
+    trace.classList.toggle('is-active', trace.dataset.schematicTrace === frontId);
+  });
 }
-function applyLanguage(lang) {
+function applyLanguage(lang, persist = true) {
   currentLang = lang === 'en-US' ? 'en-US' : 'pt-BR';
   const d = I18N[currentLang];
   document.documentElement.lang = currentLang;
-  writeStorage(LANG_KEY, currentLang);
+  if (persist) writeStorage(LANG_KEY, currentLang);
   document.title = d.meta.title;
   const metaDesc = document.querySelector('meta[name="description"]');
   if (metaDesc) metaDesc.setAttribute('content', d.meta.description);
@@ -243,8 +224,10 @@ function applyLanguage(lang) {
     langBtn.textContent = currentLang === 'pt-BR' ? 'EN' : 'PT';
     langBtn.setAttribute('aria-label', d.a11y.langSwitch);
   }
-  applyTheme(document.documentElement.getAttribute('data-theme') || 'dark');
-  updateAudioBtn();
+  applyTheme(document.documentElement.getAttribute('data-theme') || 'dark', false);
+  updateOperationalStatus();
+  audioApi.updateButtonLabel();
+  backToTopApi.syncLanguage();
   renderHeroTags();
   renderFrontDeliverablesAndPills();
   renderFounderFacts();
@@ -252,6 +235,7 @@ function applyLanguage(lang) {
   renderInstagramQr();
   updateHeroSchematic(activeSchematic);
   renderChatChips();
+  if (corusState.open) renderCorusBody();
   if (schedulerApi) schedulerApi.refreshLanguage();
 }
 function initFrontFilters() {
@@ -325,367 +309,6 @@ function initMobileDrawer() {
     }
   });
 }
-const AUDIO_STATE_KEY = 'conditor.audio.v1';
-let audioCtx = null;
-let audioGain = null;
-let audioBuffer = null;
-let audioSource = null;
-let audioLoading = null;
-let audioVolume = SITE_CONFIG.audio.defaultVolume; // 0.10 (10% na primeira entrada)
-let userExplicitlyPaused = false;
-let popoverTimer = null;
-function readAudioState() {
-  const defaultPct = Math.round(SITE_CONFIG.audio.defaultVolume * 100);
-  try {
-    const raw = sessionStorage.getItem(AUDIO_STATE_KEY);
-    if (!raw) return { enabled: true, volume: defaultPct };
-    const parsed = JSON.parse(raw);
-    const vol = Number.isFinite(Number(parsed.volume))
-      ? Math.max(0, Math.min(100, Math.round(Number(parsed.volume))))
-      : defaultPct;
-    return { enabled: parsed.enabled !== false, volume: vol };
-  } catch {
-    return { enabled: true, volume: defaultPct };
-  }
-}
-function saveAudioState(enabled, volumePct = Math.round(audioVolume * 100)) {
-  try {
-    const vol = Math.max(0, Math.min(100, Math.round(Number(volumePct) || 0)));
-    sessionStorage.setItem(AUDIO_STATE_KEY, JSON.stringify({ enabled: Boolean(enabled), volume: vol }));
-  } catch {  }
-}
-function updateAudioBtn() {
-  const btn = document.getElementById('audio-toggle');
-  if (!btn) return;
-  btn.classList.toggle('is-playing', audioPlaying);
-  btn.setAttribute('aria-pressed', String(audioPlaying));
-  btn.setAttribute('aria-label', audioPlaying ? I18N[currentLang].a11y.audioPause : I18N[currentLang].a11y.audioPlay);
-}
-function hideVolumePopover() {
-  if (popoverTimer) { clearTimeout(popoverTimer); popoverTimer = null; }
-  const pop = document.getElementById('volume-popover');
-  if (!pop) return;
-  pop.classList.remove('is-visible', 'is-dimmed');
-  pop.setAttribute('aria-hidden', 'true');
-}
-function showVolumePopover(delayMs = 2000) {
-  const pop = document.getElementById('volume-popover');
-  if (!pop) return;
-  if (!audioPlaying || userExplicitlyPaused) {
-    hideVolumePopover();
-    return;
-  }
-  pop.classList.add('is-visible');
-  pop.classList.remove('is-dimmed');
-  pop.setAttribute('aria-hidden', 'false');
-  scheduleVolumeFade(delayMs);
-}
-function scheduleVolumeFade(delayMs = 2000) {
-  if (popoverTimer) clearTimeout(popoverTimer);
-  if (!audioPlaying || userExplicitlyPaused) {
-    hideVolumePopover();
-    return;
-  }
-  popoverTimer = setTimeout(() => {
-    const pop = document.getElementById('volume-popover');
-    if (!pop) return;
-    if (!audioPlaying || userExplicitlyPaused) {
-      hideVolumePopover();
-      return;
-    }
-    pop.classList.remove('is-visible');
-    pop.classList.add('is-dimmed');
-    pop.setAttribute('aria-hidden', 'false');
-  }, delayMs);
-}
-function setMusicVolume(pct, persist = false) {
-  const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
-  audioVolume = clamped / 100;
-  const rounded = Math.round(clamped);
-  const pctOut = document.getElementById('volume-pct');
-  const slider = document.getElementById('volume-slider');
-  if (pctOut) pctOut.textContent = `${rounded}%`;
-  if (slider) {
-    if (Number(slider.value) !== rounded) slider.value = String(rounded);
-    slider.style.setProperty('--vol-pct', `${rounded}%`);
-  }
-  if (audioGain && audioCtx) {
-    const now = audioCtx.currentTime;
-    audioGain.gain.cancelScheduledValues(now);
-    audioGain.gain.setTargetAtTime(audioVolume, now, 0.015);
-  }
-  if (audioEl) {
-    audioEl.volume = audioVolume;
-  }
-  if (persist) saveAudioState(!userExplicitlyPaused, rounded);
-}
-function applyCircularCrossfade(buffer, crossfadeSec = 0.14) {
-  const sr = buffer.sampleRate;
-  const xf = Math.min(Math.floor(crossfadeSec * sr), Math.floor(buffer.length / 8));
-  for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
-    const data = buffer.getChannelData(ch);
-    const len = data.length;
-    const headCopy = new Float32Array(xf);
-    for (let i = 0; i < xf; i++) headCopy[i] = data[i];
-    for (let i = 0; i < xf; i++) {
-      const t = i / xf;
-      const gHead = Math.sin(t * Math.PI * 0.5);
-      const gTail = Math.cos(t * Math.PI * 0.5);
-      data[i] = headCopy[i] * gHead + data[len - xf + i] * gTail;
-    }
-  }
-  return buffer;
-}
-async function ensureGaplessBuffer() {
-  if (audioBuffer) return audioBuffer;
-  if (audioLoading) return audioLoading;
-  audioLoading = (async () => {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    if (!audioCtx) {
-      audioCtx = new AC();
-      audioGain = audioCtx.createGain();
-      audioGain.gain.value = audioVolume;
-      audioGain.connect(audioCtx.destination);
-    }
-    const resp = await fetch(SITE_CONFIG.audio.src);
-    if (!resp.ok) return null;
-    const arr = await resp.arrayBuffer();
-    const decoded = await audioCtx.decodeAudioData(arr);
-    const d0 = decoded.getChannelData(0);
-    let startIdx = 0;
-    let endIdx = d0.length - 1;
-    while (startIdx < d0.length - 1 && Math.abs(d0[startIdx]) < 0.002) startIdx++;
-    while (endIdx > startIdx + 1024 && Math.abs(d0[endIdx]) < 0.002) endIdx--;
-    const trimLen = Math.max(1024, endIdx - startIdx + 1);
-    const trimmed = audioCtx.createBuffer(decoded.numberOfChannels, trimLen, decoded.sampleRate);
-    for (let ch = 0; ch < decoded.numberOfChannels; ch++) {
-      trimmed.getChannelData(ch).set(decoded.getChannelData(ch).subarray(startIdx, endIdx + 1));
-    }
-    audioBuffer = applyCircularCrossfade(trimmed, 0.14);
-    return audioBuffer;
-  })().catch(() => null).finally(() => { audioLoading = null; });
-  return audioLoading;
-}
-async function startAmbientPlayback() {
-  if (audioPlaying) return true;
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (AC) {
-    const buf = await ensureGaplessBuffer();
-    if (buf && audioCtx && audioGain) {
-      try {
-        if (audioCtx.state === 'suspended') await audioCtx.resume();
-        if (audioCtx.state !== 'running') return false;
-        if (audioSource) {
-          try { audioSource.stop(); } catch {  }
-          audioSource.disconnect();
-        }
-        const src = audioCtx.createBufferSource();
-        src.buffer = buf;
-        src.loop = true;
-        src.connect(audioGain);
-        audioGain.gain.setValueAtTime(audioVolume, audioCtx.currentTime);
-        src.start(0);
-        audioSource = src;
-        audioPlaying = true;
-        updateAudioBtn();
-        return true;
-      } catch {
-        return false;
-      }
-    }
-  }
-  try {
-    if (!audioEl) {
-      audioEl = new Audio(SITE_CONFIG.audio.src);
-      audioEl.loop = true;
-      audioEl.preload = 'auto';
-    }
-    audioEl.volume = audioVolume;
-    await audioEl.play();
-    audioPlaying = true;
-    updateAudioBtn();
-    return true;
-  } catch {
-    audioPlaying = false;
-    updateAudioBtn();
-    return false;
-  }
-}
-function pauseAmbientPlayback() {
-  if (audioSource) {
-    try { audioSource.stop(); } catch {  }
-    audioSource.disconnect();
-    audioSource = null;
-  }
-  if (audioEl) {
-    try { audioEl.pause(); } catch {  }
-  }
-  audioPlaying = false;
-  updateAudioBtn();
-}
-function initAudioToggle() {
-  const btn = document.getElementById('audio-toggle');
-  const wrap = document.getElementById('audio-control');
-  const pop = document.getElementById('volume-popover');
-  const slider = document.getElementById('volume-slider');
-  if (!btn) return;
-  const saved = readAudioState();
-  userExplicitlyPaused = !saved.enabled;
-  setMusicVolume(saved.volume, false);
-  hideVolumePopover();
-  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const bootOffset = document.getElementById('boot-loader') && !reducedMotion ? 940 : 0;
-  btn.addEventListener('click', async () => {
-    if (audioPlaying) {
-      userExplicitlyPaused = true;
-      pauseAmbientPlayback();
-      saveAudioState(false);
-      hideVolumePopover();
-    } else {
-      userExplicitlyPaused = false;
-      saveAudioState(true);
-      const ok = await startAmbientPlayback();
-      if (ok) showVolumePopover(2000);
-      else hideVolumePopover();
-    }
-  });
-  if (slider) {
-    const onSliderAdjust = () => {
-      setMusicVolume(slider.value, true);
-      if (audioPlaying && !userExplicitlyPaused) showVolumePopover(2000);
-    };
-    slider.addEventListener('input', onSliderAdjust);
-    slider.addEventListener('change', onSliderAdjust);
-    slider.addEventListener('pointerdown', () => {
-      if (!audioPlaying || userExplicitlyPaused) return;
-      if (popoverTimer) clearTimeout(popoverTimer);
-      if (pop) { pop.classList.add('is-visible'); pop.classList.remove('is-dimmed'); }
-    });
-    slider.addEventListener('pointerup', () => {
-      if (audioPlaying && !userExplicitlyPaused) scheduleVolumeFade(2000);
-    });
-    slider.addEventListener('focus', () => {
-      if (!audioPlaying || userExplicitlyPaused) return;
-      if (popoverTimer) clearTimeout(popoverTimer);
-      if (pop) { pop.classList.add('is-visible'); pop.classList.remove('is-dimmed'); }
-    });
-    slider.addEventListener('blur', () => {
-      if (audioPlaying && !userExplicitlyPaused) scheduleVolumeFade(2000);
-    });
-  }
-  if (wrap && pop) {
-    wrap.addEventListener('pointerenter', () => {
-      if (!audioPlaying || userExplicitlyPaused) return;
-      if (popoverTimer) clearTimeout(popoverTimer);
-      pop.classList.add('is-visible');
-      pop.classList.remove('is-dimmed');
-    });
-    wrap.addEventListener('pointerleave', () => {
-      if (audioPlaying && !userExplicitlyPaused) scheduleVolumeFade(2000);
-    });
-  }
-  const tryAutoStart = (initialDelayMs = 2000) => {
-    if (userExplicitlyPaused) {
-      pauseAmbientPlayback();
-      hideVolumePopover();
-      return;
-    }
-    startAmbientPlayback().then((started) => {
-      if (started && !userExplicitlyPaused) {
-        showVolumePopover(initialDelayMs);
-        return;
-      }
-      if (userExplicitlyPaused) { hideVolumePopover(); return; }
-      const unlock = async (e) => {
-        if (userExplicitlyPaused) { cleanup(); return; }
-        if (btn.contains(e.target)) { cleanup(); return; }
-        const ok = await startAmbientPlayback();
-        if (ok && !userExplicitlyPaused) {
-          showVolumePopover(2000);
-          cleanup();
-        } else if (userExplicitlyPaused) {
-          cleanup();
-        }
-      };
-      const cleanup = () => {
-        document.removeEventListener('pointerdown', unlock, true);
-        document.removeEventListener('keydown', unlock, true);
-        document.removeEventListener('touchstart', unlock, true);
-      };
-      document.addEventListener('pointerdown', unlock, true);
-      document.addEventListener('keydown', unlock, true);
-      document.addEventListener('touchstart', unlock, true);
-    });
-  };
-  tryAutoStart(bootOffset + 2000);
-  window.addEventListener('pageshow', (e) => {
-    if (!e.persisted) return;
-    const latest = readAudioState();
-    userExplicitlyPaused = !latest.enabled;
-    setMusicVolume(latest.volume, false);
-    if (userExplicitlyPaused) {
-      pauseAmbientPlayback();
-      hideVolumePopover();
-    } else if (audioPlaying) {
-      showVolumePopover(2000);
-    } else {
-      tryAutoStart(2000);
-    }
-  });
-}
-function initInstallPwa() {
-  const btnHeader = document.getElementById('install-app-btn');
-  const btnDrawer = document.getElementById('install-app-drawer');
-  const modal = document.getElementById('install-modal-backdrop');
-  const btnNative = document.getElementById('install-native-btn');
-  const btnClose = document.getElementById('install-modal-close');
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    if (btnNative) btnNative.hidden = false;
-  });
-  window.addEventListener('appinstalled', () => {
-    deferredInstallPrompt = null;
-    if (modal) modal.hidden = true;
-    showToast(I18N[currentLang].install.installedToast, 'ok');
-  });
-  function openModal() {
-    if (!modal) return;
-    if (btnNative) btnNative.hidden = !deferredInstallPrompt;
-    modal.hidden = false;
-    if (btnClose) btnClose.focus();
-  }
-  function closeModal() {
-    if (modal) modal.hidden = true;
-  }
-  async function triggerInstall() {
-    if (deferredInstallPrompt) {
-      deferredInstallPrompt.prompt();
-      try { await deferredInstallPrompt.userChoice; } catch {  }
-      deferredInstallPrompt = null;
-      if (btnNative) btnNative.hidden = true;
-      return;
-    }
-    openModal();
-  }
-  if (btnHeader) btnHeader.addEventListener('click', triggerInstall);
-  if (btnDrawer) btnDrawer.addEventListener('click', triggerInstall);
-  if (btnNative) btnNative.addEventListener('click', async () => {
-    if (deferredInstallPrompt) {
-      deferredInstallPrompt.prompt();
-      deferredInstallPrompt = null;
-      closeModal();
-    } else {
-      showToast(I18N[currentLang].install.alreadyToast, 'info');
-    }
-  });
-  if (btnClose) btnClose.addEventListener('click', closeModal);
-  if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal && !modal.hidden) closeModal();
-  });
-}
 function matchChatIntent(text) {
   const t = text.toLowerCase();
   if (/site|landing|página|pagina|web|seo|portf/.test(t)) return 'sites';
@@ -710,31 +333,6 @@ const corusState = {
   lastIntent: 'fallback',
   thinkingTimer: null,
 };
-function isWithinBusinessHours() {
-  const cfg = SITE_CONFIG.corus.businessHours;
-  const holidays = (SITE_CONFIG.schedule && SITE_CONFIG.schedule.holidays) || {};
-  try {
-    const now = new Date();
-    const parts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: cfg.timeZone,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      hour12: false,
-      weekday: 'short',
-    }).formatToParts(now);
-    const get = (t) => (parts.find((p) => p.type === t) || {}).value || '';
-    const dateKey = `${get('year')}-${get('month')}-${get('day')}`;
-    if (holidays[dateKey]) return false;
-    const wkMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-    const dow = wkMap[get('weekday')];
-    const hour = Number(get('hour')) % 24;
-    return cfg.openDays.includes(dow) && hour >= cfg.startHour && hour < cfg.endHour;
-  } catch {
-    return true;
-  }
-}
 function preloadCorusStates() {
   if (corusState.preloaded) return;
   corusState.preloaded = true;
@@ -778,12 +376,6 @@ function buildCorusSummaryText() {
     .replace('{detail}', detail)
     .replace('{cityLine}', cityLine)
     .replace('{noteLine}', noteLine);
-}
-function makeEl(tag, className, text) {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  if (typeof text === 'string') el.textContent = text;
-  return el;
 }
 function renderCorusBody() {
   const body = document.getElementById('chat-body');
@@ -1231,94 +823,24 @@ function bindRevealElements() {
 }
 function initStudioClock() {
   const out = document.getElementById('studio-clock');
-  if (!out) return;
   const update = () => {
-    try {
-      out.textContent = new Intl.DateTimeFormat('pt-BR', {
-        timeZone: SITE_CONFIG.schedule.timeZone,
-        hour: '2-digit',
-        minute: '2-digit',
-      }).format(new Date());
-    } catch {  }
+    if (out) {
+      try {
+        out.textContent = new Intl.DateTimeFormat('pt-BR', {
+          timeZone: SITE_CONFIG.schedule.timeZone,
+          hour: '2-digit',
+          minute: '2-digit',
+        }).format(new Date());
+      } catch {  }
+    }
+    updateOperationalStatus();
   };
   update();
   setInterval(update, 30000);
 }
-let openEmailModalFn = null;
-function initEmailModal() {
-  const modal = document.getElementById('email-modal-backdrop');
-  const closeBtn = document.getElementById('email-modal-close');
-  const gmailBtn = document.getElementById('email-opt-gmail');
-  const outlookBtn = document.getElementById('email-opt-outlook');
-  const mailtoBtn = document.getElementById('email-opt-mailto');
-  const copyBtn = document.getElementById('email-opt-copy');
-  if (!modal) return;
-  let lastTrigger = null;
-  const openModal = ({ subject, body = '', triggerEl = null } = {}) => {
-    const email = SITE_CONFIG.channels.email;
-    const d = I18N[currentLang].emailModal;
-    const subj = subject || d.defaultSubject;
-    const bodyParam = body ? `&body=${encodeURIComponent(body)}` : '';
-    if (gmailBtn) gmailBtn.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(subj)}${bodyParam}`;
-    if (outlookBtn) outlookBtn.href = `https://outlook.live.com/mail/0/deeplink/compose?to=${encodeURIComponent(email)}&subject=${encodeURIComponent(subj)}${bodyParam}`;
-    if (mailtoBtn) mailtoBtn.href = `mailto:${email}?subject=${encodeURIComponent(subj)}${bodyParam}`;
-    lastTrigger = triggerEl || document.activeElement;
-    modal.hidden = false;
-    if (closeBtn) closeBtn.focus();
-  };
-  openEmailModalFn = openModal;
-  const closeModal = () => {
-    if (modal.hidden) return;
-    modal.hidden = true;
-    if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
-  };
-  const copyFallback = (text) => {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.left = '-9999px';
-    document.body.appendChild(ta);
-    ta.select();
-    let ok = false;
-    try { ok = document.execCommand('copy'); } catch { ok = false; }
-    ta.remove();
-    return ok;
-  };
-  if (copyBtn) {
-    copyBtn.addEventListener('click', async () => {
-      const email = SITE_CONFIG.channels.email;
-      const d = I18N[currentLang].emailModal;
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(email);
-          showToast(d.copiedToast, 'ok');
-          return;
-        }
-        throw new Error('clipboard unavailable');
-      } catch {
-        if (copyFallback(email)) showToast(d.copiedToast, 'ok');
-        else showToast(d.copyFallbackToast, 'info');
-      }
-    });
-  }
-  if (gmailBtn) gmailBtn.addEventListener('click', () => setTimeout(closeModal, 60));
-  if (outlookBtn) outlookBtn.addEventListener('click', () => setTimeout(closeModal, 60));
-  if (closeBtn) closeBtn.addEventListener('click', closeModal);
-  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !modal.hidden) closeModal();
-  });
-  document.querySelectorAll('a[data-email-trigger]').forEach((link) => {
-    link.addEventListener('click', (e) => {
-      e.preventDefault();
-      openModal({ triggerEl: link });
-    });
-  });
-}
 async function ensureSchedulerLoaded() {
   if (schedulerApi) return schedulerApi;
-  const mod = await import('./scheduler.b4195701.js');
+  const mod = await import('./scheduler.e2e4f42a.js');
   schedulerApi = mod.initScheduler({ getLang: () => currentLang, showToast, openEmailModal: openEmailModalFn });
   return schedulerApi;
 }
@@ -1354,37 +876,6 @@ function initLazyScheduler() {
     a.addEventListener('click', load);
   });
 }
-function registerServiceWorker() {
-  if (!SITE_CONFIG.flags.enablePwa || !('serviceWorker' in navigator)) return;
-  if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') return;
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
-  });
-}
-function initBootLoader() {
-  const loader = document.getElementById('boot-loader');
-  const fill = document.getElementById('boot-bar-fill');
-  const status = document.getElementById('boot-status-text');
-  const pct = document.getElementById('boot-pct');
-  if (!loader) return;
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    loader.classList.add('is-done');
-    return;
-  }
-  const steps = [
-    { p: 36, t: 'INIT // CONDITOR.CORE', d: 80 },
-    { p: 72, t: 'MOD // WEB · HW · DIGITAL', d: 340 },
-    { p: 100, t: 'SYS // READY', d: 680 },
-  ];
-  for (const s of steps) {
-    setTimeout(() => {
-      if (fill) fill.style.width = `${s.p}%`;
-      if (status) status.textContent = s.t;
-      if (pct) pct.textContent = `${s.p}%`;
-    }, s.d);
-  }
-  setTimeout(() => loader.classList.add('is-done'), 940);
-}
 function initBrandFilm() {
   const video = document.getElementById('conditor-film');
   const frame = document.getElementById('film-frame');
@@ -1401,38 +892,38 @@ function initBrandFilm() {
   };
   video.addEventListener('play', () => {
     setFilmStatus(true);
-    if (audioPlaying && !userExplicitlyPaused) {
-      pausedByVideo = true;
-      pauseAmbientPlayback();
-      hideVolumePopover();
-    }
+    if (!pausedByVideo && audioApi.pauseForVideo()) pausedByVideo = true;
   });
   const resumeIfNeeded = () => {
     setFilmStatus(false);
-    if (pausedByVideo && !userExplicitlyPaused) {
+    if (pausedByVideo) {
       pausedByVideo = false;
-      startAmbientPlayback().then((ok) => {
-        if (ok && !userExplicitlyPaused) showVolumePopover(2000);
-      });
-    } else {
-      pausedByVideo = false;
+      audioApi.resumeAfterVideo();
     }
   };
   video.addEventListener('pause', resumeIfNeeded);
   video.addEventListener('ended', resumeIfNeeded);
 }
 document.addEventListener('DOMContentLoaded', () => {
-  initBootLoader();
+  initBootLoader([
+    { p: 36, t: 'INIT // CONDITOR.CORE', d: 80 },
+    { p: 72, t: 'MOD // WEB · HW · DIGITAL', d: 340 },
+    { p: 100, t: 'SYS // READY', d: 680 },
+  ], 940);
   currentLang = getInitialLang();
-  applyTheme(getInitialTheme());
-  applyLanguage(currentLang);
+  applyTheme(getInitialTheme(), false);
+  applyLanguage(currentLang, false);
   const themeBtn = document.getElementById('theme-toggle');
   if (themeBtn) themeBtn.addEventListener('click', () => {
-    runViewTransition(() => applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'));
+    runViewTransition(() => applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light', true));
   });
   const langBtn = document.getElementById('lang-toggle');
   if (langBtn) langBtn.addEventListener('click', () => {
-    runViewTransition(() => applyLanguage(currentLang === 'pt-BR' ? 'en-US' : 'pt-BR'));
+    runViewTransition(() => applyLanguage(currentLang === 'pt-BR' ? 'en-US' : 'pt-BR', true));
+  });
+  watchCrossTabPreferences({
+    onTheme: (nextTheme) => applyTheme(nextTheme, false),
+    onLang: (nextLang) => applyLanguage(nextLang, false),
   });
   document.querySelectorAll('[data-schematic-tab]').forEach((tab) => {
     tab.addEventListener('click', () => updateHeroSchematic(tab.dataset.schematicTab));
@@ -1445,10 +936,12 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   initFrontFilters();
   initMobileDrawer();
-  initAudioToggle();
+  audioApi = initAmbientAudio({ getLang: () => currentLang, bootDurationMs: 940 });
   initBrandFilm();
-  initInstallPwa();
-  initEmailModal();
+  initInstallPwa({ getLang: () => currentLang });
+  const emailApi = initEmailModal({ getLang: () => currentLang });
+  openEmailModalFn = emailApi.openModal;
+  backToTopApi = initBackToTop({ getLang: () => currentLang });
   initQuickChat();
   initMouseAnd3DEffects();
   bindSpotlightCards();
