@@ -38,10 +38,11 @@ function minifyCss(css) {
 }
 
 function stripJsCommentsLightweight(js) {
-  // Remove comentários de bloco /* ... */ e linhas de comentário inteiras com segurança (sem tocar strings/URLs)
+  // Remove block comments, full-line comments, and per-line indentation safely (source uses single-line strings only)
   return js
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/^[ \t]*\/\/.*$/gm, '')
+    .replace(/^[ \t]+|[ \t]+$/gm, '')
     .replace(/\n{2,}/g, '\n')
     .trim();
 }

@@ -504,6 +504,49 @@ export function initAmbientAudio({ getLang, bootDurationMs = 0 }) {
   };
 }
 
+/* ---- Accessibility Helpers: Inert Overlays & APG Tablist Keyboard ---- */
+
+const INERT_SELECTORS = '.skip-link, header.site-header, main, footer.site-footer, #mobile-drawer, #back-to-top, #chat-trigger, #chat-panel';
+
+/**
+ * Marks page landmarks inert while a modal or navigation drawer is open so
+ * keyboard focus and screen readers cannot escape behind the overlay.
+ * Leaves #toast-region live so status announcements still speak cleanly.
+ */
+export function setBackgroundInert(active, keepEls = []) {
+  const keep = new Set((Array.isArray(keepEls) ? keepEls : [keepEls]).filter(Boolean));
+  document.querySelectorAll(INERT_SELECTORS).forEach((el) => {
+    if (keep.has(el)) return;
+    el.inert = Boolean(active);
+  });
+}
+
+/**
+ * Adds WAI-ARIA Authoring Practices arrow-key navigation (Left/Right/Home/End)
+ * to every [role="tablist"] container inside root.
+ */
+export function bindTablistKeyboard(root = document) {
+  root.querySelectorAll('[role="tablist"]').forEach((list) => {
+    if (list.dataset.kbdBound === '1') return;
+    list.dataset.kbdBound = '1';
+    list.addEventListener('keydown', (e) => {
+      const tabs = [...list.querySelectorAll('[role="tab"]:not([disabled])')];
+      if (!tabs.length) return;
+      const idx = tabs.indexOf(document.activeElement);
+      if (idx === -1) return;
+      let next = -1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabs.length - 1;
+      if (next === -1) return;
+      e.preventDefault();
+      tabs[next].focus();
+      tabs[next].click();
+    });
+  });
+}
+
 /* ---- Shared Email Composer Modal ---- */
 
 export function initEmailModal({ getLang, syncStaticLabels = false }) {
@@ -545,12 +588,14 @@ export function initEmailModal({ getLang, syncStaticLabels = false }) {
     lastTrigger = triggerEl || document.activeElement;
     syncLanguage();
     modal.hidden = false;
+    setBackgroundInert(true, modal);
     if (closeBtn) closeBtn.focus();
   };
 
   const closeModal = () => {
     if (modal.hidden) return;
     modal.hidden = true;
+    setBackgroundInert(false);
     if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
   };
 
@@ -619,7 +664,10 @@ export function initInstallPwa({ getLang, syncStaticLabels = false }) {
 
   window.addEventListener('appinstalled', () => {
     deferredPrompt = null;
-    if (modal) modal.hidden = true;
+    if (modal && !modal.hidden) {
+      modal.hidden = true;
+      setBackgroundInert(false);
+    }
     const lang = getLang();
     showToast(I18N[lang].install.installedToast, 'ok', lang);
   });
@@ -630,13 +678,18 @@ export function initInstallPwa({ getLang, syncStaticLabels = false }) {
     lastTrigger = triggerEl || document.activeElement;
     syncLanguage();
     modal.hidden = false;
+    setBackgroundInert(true, modal);
     if (btnClose) btnClose.focus();
   };
 
   const closeModal = () => {
     if (!modal || modal.hidden) return;
     modal.hidden = true;
-    if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
+    setBackgroundInert(false);
+    const target = (lastTrigger && lastTrigger.offsetParent !== null)
+      ? lastTrigger
+      : (document.getElementById('menu-open') || btnHeader);
+    if (target && typeof target.focus === 'function') target.focus();
   };
 
   const triggerInstall = async (triggerEl) => {

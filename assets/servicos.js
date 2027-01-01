@@ -25,11 +25,14 @@ import {
   initInstallPwa,
   initBackToTop,
   registerServiceWorker,
+  bindTablistKeyboard,
 } from './shared.js';
 
 const PF_I18N = {
   'pt-BR': {
     title: 'Portfólio — Conditor Tecnologia',
+    metaDesc: 'Portfólio da Conditor Tecnologia: conheça os cases da Magic Bakery e do Corgi Store em vídeo e acompanhe os próximos projetos em Sites, Landing Pages, Sistemas, Apps, Add-ons, Bots, Hardware & Overclock e Digital.',
+    ogLocale: 'pt_BR',
     navHome: 'Início',
     navServices: 'Portfólio',
     navSchedule: 'Agendar',
@@ -40,7 +43,7 @@ const PF_I18N = {
     marqueeSystems: 'SISTEMAS',
     eyebrow: 'PORTFÓLIO CONDITOR · ATIVO & EM EXPANSÃO',
     heroTitle: 'Projetos entregues e portfólio em expansão.',
-    heroLead: 'Conheça os projetos já publicados pela Conditor em Sites, Landing Pages, Sistemas, Apps, Addons, Bots, Hardware & Overclock e Digital — com os cases da Magic Bakery e do Corgi Store no ar e novas entregas entrando continuamente.',
+    heroLead: 'Conheça os projetos já publicados pela Conditor em Sites, Landing Pages, Sistemas, Apps, Add-ons, Bots, Hardware & Overclock e Digital — com os cases da Magic Bakery e do Corgi Store no ar e novas entregas entrando continuamente.',
     badge: 'PORTFÓLIO ATIVO · 2 CASES NO AR · NOVOS EM BREVE',
     ctaPrimary: 'Solicitar seu projeto',
     ctaBack: 'Voltar para a home',
@@ -69,7 +72,7 @@ const PF_I18N = {
     corgiBadge: 'CASE 02 · PUBLICADO',
     corgiTag: 'ADDON OPEN SOURCE · BLENDER',
     corgiTitle: 'Corgi Store — Addon para Blender',
-    corgiDesc: 'Addon open source para Blender 4.2 que prepara conteúdo personalizado de The Sims 4 e gera arquivos prontos pro Sims 4 Studio, criado pela Conditor.',
+    corgiDesc: 'Addon open source para Blender 4.2 que prepara conteúdo personalizado de The Sims 4 e gera arquivos prontos para o Sims 4 Studio, criado pela Conditor.',
     corgiPill1: 'Blender 4.2',
     corgiPill2: 'Open Source',
     corgiPill3: 'Python',
@@ -99,6 +102,12 @@ const PF_I18N = {
     footerEmail: 'E-mail',
     corusTrigger: 'Guia rápido',
     corusSend: 'Enviar',
+    navAria: 'Navegação principal',
+    filtersAria: 'Filtrar projetos do portfólio',
+    logoHomeAria: 'Conditor Tecnologia — voltar ao início',
+    audioVolumeAria: 'Volume da música ambiente',
+    corusOpenAria: 'Abrir guia rápido',
+    corusCloseAria: 'Fechar guia rápido',
     chatInputAria: 'Pergunta',
     skipToContent: 'Pular para o conteúdo principal',
     proverb: '“Consagre ao Senhor tudo o que você faz, e os seus planos serão bem-sucedidos.” — Provérbios 16:3',
@@ -108,10 +117,12 @@ const PF_I18N = {
   },
   'en-US': {
     title: 'Portfolio — Conditor Tecnologia',
+    metaDesc: 'Conditor Tecnologia portfolio: watch the Magic Bakery and Corgi Store video cases and follow upcoming work across Websites, Landing Pages, Systems, Apps, Add-ons, Bots, Hardware & Overclocking and Digital.',
+    ogLocale: 'en_US',
     navHome: 'Home',
     navServices: 'Portfolio',
     navSchedule: 'Schedule',
-    navMusic: 'Sound',
+    navMusic: 'Audio',
     navApp: 'App',
     marqueeActive: 'LIVE PORTFOLIO',
     marqueeSites: 'WEBSITES',
@@ -177,6 +188,12 @@ const PF_I18N = {
     footerEmail: 'Email',
     corusTrigger: 'Quick guide',
     corusSend: 'Send',
+    navAria: 'Main navigation',
+    filtersAria: 'Filter portfolio projects',
+    logoHomeAria: 'Conditor Tecnologia — back to home',
+    audioVolumeAria: 'Ambient music volume',
+    corusOpenAria: 'Open quick guide',
+    corusCloseAria: 'Close quick guide',
     chatInputAria: 'Question',
     skipToContent: 'Skip to main content',
     proverb: '“Commit to the Lord whatever you do, and he will establish your plans.” — Proverbs 16:3',
@@ -273,6 +290,14 @@ function applyLang(nextLang, persist = true) {
   const d = PF_I18N[lang];
   document.documentElement.lang = lang;
   document.title = d.title;
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc && d.metaDesc) metaDesc.setAttribute('content', d.metaDesc);
+  const ogTitle = document.querySelector('meta[property="og:title"]');
+  if (ogTitle) ogTitle.setAttribute('content', d.title);
+  const ogDesc = document.querySelector('meta[property="og:description"]');
+  if (ogDesc && d.metaDesc) ogDesc.setAttribute('content', d.metaDesc);
+  const ogLocale = document.querySelector('meta[property="og:locale"]');
+  if (ogLocale && d.ogLocale) ogLocale.setAttribute('content', d.ogLocale);
   document.querySelectorAll('[data-pf]').forEach((el) => {
     const val = d[el.dataset.pf];
     if (typeof val === 'string') el.textContent = val.replace('{year}', String(new Date().getFullYear()));
@@ -863,6 +888,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   initFilters();
+  bindTablistKeyboard(document);
   init3DAndScroll();
   initFeaturedCase();
   initCorus();

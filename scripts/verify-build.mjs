@@ -116,7 +116,7 @@ async function main() {
   for (const k of ptKeys) if (!enKeys.has(k)) fail(`Chave ausente em en-US: ${k}`);
   for (const k of enKeys) if (!ptKeys.has(k)) fail(`Chave ausente em pt-BR: ${k}`);
 
-  for (const attr of ['data-i18n', 'data-i18n-placeholder', 'data-i18n-aria']) {
+  for (const attr of ['data-i18n', 'data-i18n-placeholder', 'data-i18n-aria', 'data-i18n-alt']) {
     const re = new RegExp(`${attr}="([^"]+)"`, 'g');
     for (const m of html.matchAll(re)) {
       const key = m[1];

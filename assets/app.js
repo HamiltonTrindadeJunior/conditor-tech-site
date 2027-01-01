@@ -26,6 +26,8 @@ import {
   initInstallPwa,
   initBackToTop,
   registerServiceWorker,
+  setBackgroundInert,
+  bindTablistKeyboard,
 } from './shared.js';
 
 let currentLang = 'pt-BR';
@@ -249,6 +251,10 @@ function applyLanguage(lang, persist = true) {
     const val = lookupKey(d, el.dataset.i18nAria);
     if (typeof val === 'string') el.setAttribute('aria-label', val);
   });
+  document.querySelectorAll('[data-i18n-alt]').forEach((el) => {
+    const val = lookupKey(d, el.dataset.i18nAlt);
+    if (typeof val === 'string') el.setAttribute('alt', val);
+  });
 
   const langBtn = document.getElementById('lang-toggle');
   if (langBtn) {
@@ -313,30 +319,34 @@ function initMobileDrawer() {
       backdrop.classList.add('is-open');
     });
     openBtn.setAttribute('aria-expanded', 'true');
-    document.body.classList.add('no-scroll');
+    setBackgroundInert(true, [drawer, backdrop]);
     const first = drawer.querySelector(focusableSel);
     if (first) first.focus();
   }
 
-  function closeDrawer() {
+  function closeDrawer({ restoreFocus = true } = {}) {
     if (openRaf) { cancelAnimationFrame(openRaf); openRaf = 0; }
     drawer.classList.remove('is-open');
     backdrop.classList.remove('is-open');
     openBtn.setAttribute('aria-expanded', 'false');
-    document.body.classList.remove('no-scroll');
+    setBackgroundInert(false);
     setTimeout(() => {
       if (!drawer.classList.contains('is-open')) {
         drawer.hidden = true;
         backdrop.hidden = true;
       }
     }, 180);
-    if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+    if (restoreFocus && lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
   }
 
   openBtn.addEventListener('click', openDrawer);
-  closeBtn.addEventListener('click', closeDrawer);
-  backdrop.addEventListener('click', closeDrawer);
-  drawer.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeDrawer));
+  closeBtn.addEventListener('click', () => closeDrawer());
+  backdrop.addEventListener('click', () => closeDrawer());
+  drawer.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => closeDrawer()));
+  const drawerInstallBtn = document.getElementById('install-app-drawer');
+  if (drawerInstallBtn) {
+    drawerInstallBtn.addEventListener('click', () => closeDrawer({ restoreFocus: false }));
+  }
 
   document.addEventListener('keydown', (e) => {
     if (drawer.hidden) return;
@@ -1034,6 +1044,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   initFrontFilters();
+  bindTablistKeyboard(document);
   initMobileDrawer();
   audioApi = initAmbientAudio({ getLang: () => currentLang, bootDurationMs: 940 });
   initBrandFilm();

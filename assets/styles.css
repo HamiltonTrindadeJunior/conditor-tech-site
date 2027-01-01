@@ -2478,4 +2478,244 @@ html[data-theme="light"] .back-to-top {
   }
 }
 
+/* ============================================================================
+   Pass 2 Polish: Overscroll Containment, Typography, Touch Targets,
+   Forced-Colors (WHCM), and Print Stylesheet
+   ============================================================================ */
+
+/* ---- Prevent scroll chaining behind open modals, drawers, and chat ---- */
+.modal-backdrop,
+.drawer-backdrop,
+.mobile-drawer,
+.install-modal,
+.chat-body {
+  overscroll-behavior: contain;
+}
+
+.mobile-drawer {
+  overflow-y: auto;
+  padding-bottom: max(2rem, env(safe-area-inset-bottom, 0px));
+}
+
+.install-modal {
+  max-height: min(88dvh, 640px);
+  overflow-y: auto;
+}
+
+/* ---- Typographic balance and orphan control ---- */
+.section-title,
+.front-title,
+.closing-title,
+.portfolio-bridge-title,
+.founder-name,
+.method-title,
+.pf-featured-title,
+.pf-card-title {
+  text-wrap: balance;
+}
+
+.hero-lead,
+.section-lead,
+.front-summary,
+.founder-prose,
+.faq-answer,
+.review-quote,
+.method-desc,
+.pf-featured-desc,
+.pf-card-desc {
+  text-wrap: pretty;
+}
+
+/* ---- Generous interactive & touch hit areas (preserving 320px fit) ---- */
+.bp-tab {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.filter-tab {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cal-nav-btn {
+  min-width: 38px;
+  min-height: 38px;
+}
+
+.cal-day {
+  min-height: 40px;
+}
+
+.slot-btn {
+  min-height: 42px;
+}
+
+.volume-slider {
+  height: 34px;
+}
+
+.corus-route-btn {
+  min-height: 48px;
+}
+
+.chat-chip,
+.corus-option-btn {
+  min-height: 34px;
+}
+
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+
+.site-footer--compact .footer-links a {
+  min-height: 28px;
+}
+
+@media (pointer: coarse) {
+  .bp-tab,
+  .filter-tab,
+  .cal-nav-btn,
+  .cal-day,
+  .slot-btn {
+    min-height: 44px;
+  }
+
+  .cal-nav-btn {
+    min-width: 44px;
+  }
+
+  .chat-chip,
+  .corus-option-btn {
+    min-height: 40px;
+    padding-inline: 0.72rem;
+  }
+
+  .footer-links a {
+    min-height: 40px;
+  }
+
+  .site-footer--compact .footer-links a {
+    min-height: 36px;
+  }
+}
+
+@media (pointer: coarse) and (min-width: 360px) {
+  .site-header .icon-toggle,
+  .site-header .menu-open-btn {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}
+
+/* ---- High-contrast / Windows Forced Colors support ---- */
+@media (forced-colors: active) {
+  .btn-primary,
+  .filter-tab.is-active,
+  .bp-tab.is-active,
+  .cal-day.is-selected,
+  .slot-btn[aria-pressed="true"],
+  .quick-chat-trigger,
+  .back-to-top {
+    border: 2px solid ButtonText;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+/* ---- Clean monochrome print layout ---- */
+@media print {
+  body::after,
+  .boot-loader,
+  .cursor-glow,
+  .cursor-dot,
+  .site-header,
+  .scroll-progress,
+  .drawer-backdrop,
+  .mobile-drawer,
+  .back-to-top,
+  .quick-chat-trigger,
+  .chat-panel,
+  .modal-backdrop,
+  .toast-region,
+  .mobile-summary-strip,
+  .hero-grid-bg,
+  .pf-marquee-band,
+  .pf-gyro-stage,
+  .film-stage,
+  .pf-video-stage,
+  video {
+    display: none !important;
+  }
+
+  body,
+  .section,
+  .section-alt,
+  .front-row,
+  .review-card,
+  .founder-plate,
+  .coverage-card,
+  .closing-band,
+  .site-footer,
+  .pf-featured-case,
+  .pf-card,
+  .pf-cta-banner,
+  .portfolio-bridge {
+    background: #FFFFFF !important;
+    color: #111111 !important;
+    box-shadow: none !important;
+  }
+
+  .section-lead,
+  .hero-lead,
+  .front-summary,
+  .founder-prose,
+  .faq-answer,
+  .footer-text,
+  .footer-proverb,
+  .meta-k,
+  .field-hint {
+    color: #333333 !important;
+  }
+
+  .eyebrow,
+  .footer-col-title,
+  .footer-holiday {
+    color: #000000 !important;
+  }
+
+  .section {
+    padding-block: 1.5rem;
+    border-color: #CCCCCC !important;
+  }
+
+  .front-row,
+  .review-card,
+  .faq-item,
+  .pf-featured-case,
+  .pf-card,
+  .founder-plate {
+    break-inside: avoid;
+    border-color: #CCCCCC !important;
+  }
+
+  html.js-reveal [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+
 
