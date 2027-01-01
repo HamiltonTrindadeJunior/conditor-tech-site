@@ -1,0 +1,13 @@
+{
+  "name": "conditor-tech-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static HTTP server for the Conditor Tecnologia production build (dist/) on Cloud Run.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "build": "node scripts/build.mjs --prod"
+  }
+}
